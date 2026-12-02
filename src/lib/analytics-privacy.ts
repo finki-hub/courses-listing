@@ -25,16 +25,17 @@ const isOneOf =
   (...allowed: readonly string[]) =>
   (value: unknown): value is string =>
     typeof value === 'string' && allowed.includes(value);
-// Reduces the SDK's page URL to origin and pathname; query, hash and credentials never leave the page.
+// Reduces the SDK's page URL to its origin. The app is a single page served for
+// any path, so the path (like the query, hash and credentials) is never sent.
 const pageFields = (url: unknown): Record<string, string> | undefined => {
   if (typeof url !== 'string') return undefined;
   try {
-    const { host, pathname, protocol } = new URL(url);
+    const { host, protocol } = new URL(url);
     if (protocol !== 'http:' && protocol !== 'https:') return undefined;
     return {
-      $current_url: `${protocol}//${host}${pathname}`,
+      $current_url: `${protocol}//${host}/`,
       $host: host,
-      $pathname: pathname,
+      $pathname: '/',
     };
   } catch {
     return undefined;

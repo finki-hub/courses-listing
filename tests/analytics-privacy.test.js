@@ -509,7 +509,7 @@ test('new feature events keep only well-formed values', () => {
   );
 });
 
-test('pageviews keep only origin and pathname of the page URL', () => {
+test('pageviews keep only the origin of the page URL', () => {
   const result = sanitizeAnalyticsEvent(
     {
       event: '$pageview',
@@ -532,11 +532,11 @@ test('pageviews keep only origin and pathname of the page URL', () => {
   assert.deepEqual(result, {
     event: '$pageview',
     properties: {
-      $current_url: 'https://courses.example:8443/path/',
+      $current_url: 'https://courses.example:8443/',
       $device_id: ID,
       $host: 'courses.example:8443',
       $lib: 'web',
-      $pathname: '/path/',
+      $pathname: '/',
       $process_person_profile: false,
       $session_id: ID,
       analytics_schema_version: 2,
