@@ -25,10 +25,27 @@ const isOneOf =
   (...allowed: readonly string[]) =>
   (value: unknown): value is string =>
     typeof value === 'string' && allowed.includes(value);
+// Reduces the SDK's page URL to origin and pathname; query, hash and credentials never leave the page.
+const pageFields = (url: unknown): Record<string, string> | undefined => {
+  if (typeof url !== 'string') return undefined;
+  try {
+    const { host, pathname, protocol } = new URL(url);
+    if (protocol !== 'http:' && protocol !== 'https:') return undefined;
+    return {
+      $current_url: `${protocol}//${host}${pathname}`,
+      $host: host,
+      $pathname: pathname,
+    };
+  } catch {
+    return undefined;
+  }
+};
+
 const EVENT_FIELDS: Record<
   string,
   Record<string, (value: unknown) => boolean>
 > = {
+  $pageview: {},
   catalog_query_intent: { result_count: isCount },
   catalog_refinement: { result_count: isCount },
   course_saved: { result_id: isString, saved: isBoolean },
@@ -72,6 +89,12 @@ export const sanitizeAnalyticsEvent = (
     if (validate(input[field])) properties[field] = input[field];
   }
 
+  if (event.event === '$pageview') {
+    const page = pageFields(input['$current_url']);
+    if (!page) return null;
+    Object.assign(properties, page);
+  }
+
   for (const field of ID_FIELDS) {
     if (isUuid(input[field])) properties[field] = input[field];
   }
@@ -105,7 +128,7 @@ export const createAnalyticsConfig = (
   capture_exceptions: false,
   capture_heatmaps: false,
   capture_pageleave: false,
-  capture_pageview: false,
+  capture_pageview: 'history_change',
   capture_performance: false,
   disable_capture_url_hashes: true,
   disable_conversations: true,

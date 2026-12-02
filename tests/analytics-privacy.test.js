@@ -349,7 +349,6 @@ test('real SDK serializes only approved captures; remote replay and opt-out stay
   for (const field of [
     'autocapture',
     'capture_exceptions',
-    'capture_pageview',
     'capture_pageleave',
     'capture_performance',
     'capture_heatmaps',
@@ -358,6 +357,7 @@ test('real SDK serializes only approved captures; remote replay and opt-out stay
   ]) {
     assert.equal(sdk.config[field], false);
   }
+  assert.equal(sdk.config.capture_pageview, 'history_change');
   assert.equal(sdk.config.disable_session_recording, true);
   assert.equal(sdk.config.disable_external_dependency_loading, true);
   assert.equal(sdk.config.advanced_disable_flags, true);
@@ -379,7 +379,6 @@ test('real SDK serializes only approved captures; remote replay and opt-out stay
   });
   for (const event of [
     '$autocapture',
-    '$pageview',
     '$pageleave',
     '$snapshot',
     'catalog_search',
@@ -508,4 +507,54 @@ test('new feature events keep only well-formed values', () => {
     sanitizeProperties('course_saved', { extra: PRIVATE, saved: true }).extra,
     undefined,
   );
+});
+
+test('pageviews keep only origin and pathname of the page URL', () => {
+  const result = sanitizeAnalyticsEvent(
+    {
+      event: '$pageview',
+      properties: {
+        $current_url: 'https://user:pass@courses.example:8443/path/?q=1#frag',
+        $device_id: ID,
+        $host: PRIVATE,
+        $pathname: PRIVATE,
+        $referrer: PRIVATE_URL,
+        $referring_domain: PRIVATE,
+        $session_id: ID,
+        navigation_type: PRIVATE,
+        sim: PRIVATE,
+      },
+      uuid: ID,
+    },
+    TOKEN,
+    REVISION,
+  );
+  assert.deepEqual(result, {
+    event: '$pageview',
+    properties: {
+      $current_url: 'https://courses.example:8443/path/',
+      $device_id: ID,
+      $host: 'courses.example:8443',
+      $lib: 'web',
+      $pathname: '/path/',
+      $process_person_profile: false,
+      $session_id: ID,
+      analytics_schema_version: 2,
+      app_revision: REVISION,
+      service: 'courses-listing',
+      token: TOKEN,
+    },
+    uuid: ID,
+  });
+  assert.equal(JSON.stringify(result).includes(PRIVATE), false);
+  const root = sanitizeProperties('$pageview', { $current_url: PRIVATE_URL });
+  assert.equal(root.$current_url, 'https://courses.example/');
+  assert.equal(root.$pathname, '/');
+  for (const $current_url of [
+    undefined,
+    '',
+    'not a url',
+    'ftp://courses.example/x',
+  ])
+    assert.equal(sanitizeProperties('$pageview', { $current_url }), undefined);
 });

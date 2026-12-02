@@ -23,7 +23,6 @@ export const initAnalytics = (): void => {
         import.meta.env['VITE_APP_REVISION'],
       ),
     );
-    posthog.register({ service: 'courses-listing' });
     return posthog;
   });
 };
