@@ -7,7 +7,7 @@ const readEnv = (value: unknown): string =>
   typeof value === 'string' ? value : '';
 
 export const initAnalytics = (): void => {
-  const key = readEnv(import.meta.env['VITE_POSTHOG_KEY']);
+  const key = readEnv(import.meta.env['VITE_POSTHOG_KEY']).trim();
 
   if (key === '') return;
 
