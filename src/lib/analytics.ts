@@ -17,8 +17,9 @@ export const initAnalytics = (): void => {
   void startAnalytics(async () => {
     const [{ posthog }] = await Promise.all([
       import('posthog-js'),
-      // Bundled because external scripts are never loaded.
-      import('posthog-js/dist/web-vitals'),
+      // Bundled because external scripts are never loaded. Optional: a failed
+      // chunk only loses web vitals, not the rest of analytics.
+      import('posthog-js/dist/web-vitals').catch(() => undefined),
     ]);
     posthog.init(
       key,
