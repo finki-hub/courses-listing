@@ -11,17 +11,14 @@ export const initAnalytics = (): void => {
 
   if (key === '') return;
 
-  const host = readEnv(import.meta.env['VITE_POSTHOG_HOST']);
+  const host =
+    readEnv(import.meta.env['VITE_POSTHOG_HOST']).trim() || DEFAULT_HOST;
 
   void startAnalytics(async () => {
     const { posthog } = await import('posthog-js');
     posthog.init(
       key,
-      createAnalyticsConfig(
-        key,
-        host === '' ? DEFAULT_HOST : host,
-        import.meta.env['VITE_APP_REVISION'],
-      ),
+      createAnalyticsConfig(key, host, import.meta.env['VITE_APP_REVISION']),
     );
     return posthog;
   });

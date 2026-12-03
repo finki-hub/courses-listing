@@ -79,6 +79,8 @@ export const sanitizeAnalyticsEvent = (
   if (!fields) return null;
   const { properties: input } = event;
   const properties: Record<string, unknown> = {
+    // Ask PostHog not to resolve the request IP to a location.
+    $geoip_disable: true,
     $lib: 'web',
     $process_person_profile: false,
     analytics_schema_version: 2,
@@ -142,8 +144,12 @@ export const createAnalyticsConfig = (
   // These transports do not use event before_send.
   logs: { beforeSend: () => null, captureConsoleLogs: false },
   metrics: { beforeSend: () => null, network: false },
+  // Keep identifiers in memory only: no cookie or storage, so a visitor is not
+  // followed across page loads or sibling subdomains.
+  persistence: 'memory',
   person_profiles: 'never',
   rageclick: false,
+  respect_dnt: true,
   save_campaign_params: false,
   save_referrer: false,
 });

@@ -2,7 +2,11 @@ import type { PostHog } from 'posthog-js';
 
 type AnalyticsClient = Pick<PostHog, 'capture'>;
 type AnalyticsProperties = Record<string, unknown>;
-type QueuedEvent = { event: string; properties?: AnalyticsProperties };
+type QueuedEvent = {
+  event: string;
+  properties?: AnalyticsProperties;
+  timestamp: Date;
+};
 type Schedule = (run: () => void) => void;
 
 // Events sent before the SDK finishes loading wait here. The cap bounds memory
@@ -41,14 +45,16 @@ export const capture = (
 
   // Keep the newest events: later clicks matter more than early refinements.
   if (state.queue.length >= MAX_QUEUED_EVENTS) state.queue.shift();
-  state.queue.push({ event, properties });
+  // Keep the capture time so the flushed event is not dated to the SDK load.
+  // eslint-disable-next-line unicorn/prefer-temporal -- PostHog's capture options take a Date.
+  state.queue.push({ event, properties, timestamp: new Date() });
 };
 
 const flush = (client: AnalyticsClient): void => {
   state.client = client;
   state.pending = false;
-  for (const { event, properties } of state.queue.splice(0)) {
-    client.capture(event, properties);
+  for (const { event, properties, timestamp } of state.queue.splice(0)) {
+    client.capture(event, properties, { timestamp });
   }
 };
 
