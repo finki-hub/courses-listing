@@ -11,6 +11,7 @@ import {
 
 const ID = '11111111-1111-4111-8111-111111111111';
 const REVISION = 'a'.repeat(40);
+const VERSION = /^\d+\.\d+\.\d+$/u;
 const TOKEN = 'test-public-key';
 const PRIVATE = 'TEST_PRIVATE_STUDY_PLAN';
 const PRIVATE_URL = `https://courses.example/?sim=${PRIVATE}&utm_source=${PRIVATE}#${PRIVATE}`;
@@ -84,6 +85,7 @@ test('allowlist rebuilds both payload levels and preserves only event-specific f
       properties: {
         ...business,
         $device_id: ID,
+        $geoip_disable: true,
         $lib: 'web',
         $lib_version: '1.434.8',
         $process_person_profile: false,
@@ -127,6 +129,7 @@ test('malformed nested business/technical fields cannot carry URL metadata', () 
     'INVALID',
   );
   assert.deepEqual(result.properties, {
+    $geoip_disable: true,
     $lib: 'web',
     $process_person_profile: false,
     analytics_schema_version: 2,
@@ -304,6 +307,7 @@ const exerciseSearchPayloads = async (t, sdk, requests) => {
     assert.equal('query' in properties, false);
     assert.equal(properties.analytics_schema_version, 2);
     assert.equal(properties.$process_person_profile, false);
+    assert.equal(properties.$geoip_disable, true);
   }
 };
 
@@ -339,8 +343,7 @@ test('real SDK serializes only approved captures; remote replay and opt-out stay
       return config.before_send(event);
     },
     disable_compression: true,
-    // Test isolation and inspectable real SDK JSON serialization.
-    persistence: 'memory',
+    // Inspectable real SDK JSON serialization.
     request_batching: false,
   });
   t.after(async () => {
@@ -361,6 +364,9 @@ test('real SDK serializes only approved captures; remote replay and opt-out stay
   assert.equal(sdk.config.disable_session_recording, true);
   assert.equal(sdk.config.disable_external_dependency_loading, true);
   assert.equal(sdk.config.advanced_disable_flags, true);
+  assert.equal(config.persistence, 'memory');
+  assert.equal(sdk.config.persistence, 'memory');
+  assert.equal(sdk.config.respect_dnt, true);
   assert.equal(config.logs.beforeSend({ body: PRIVATE }), null);
   assert.equal(config.metrics.beforeSend({ name: PRIVATE }), null);
   sdk.sessionRecording.onRemoteConfig({
@@ -437,8 +443,25 @@ test('real SDK serializes only approved captures; remote replay and opt-out stay
     assert.equal(payload.batch.length, 1);
     assert.equal(payload.batch[0].properties.app_revision, REVISION);
     assert.equal(payload.batch[0].properties.analytics_schema_version, 2);
+    assert.equal(payload.batch[0].properties.$geoip_disable, true);
+    assert.equal(payload.batch[0].properties.$lib, 'web');
+    assert.match(payload.batch[0].properties.$lib_version, VERSION);
   }
   await exerciseSearchPayloads(t, sdk, requests);
+  // A queued event flushed later keeps its original capture time on the wire.
+  const capturedAt = 1_767_225_600_000;
+  sdk.capture(
+    'search_zero_results',
+    {},
+    // eslint-disable-next-line unicorn/prefer-temporal -- PostHog's capture options take a Date.
+    { timestamp: new Date(capturedAt) },
+  );
+  await Promise.resolve();
+  await Promise.resolve();
+  assert.equal(
+    JSON.parse(requests.at(-1).body).batch[0].timestamp,
+    '2026-01-01T00:00:00.000Z',
+  );
   const sentCount = requests.length;
   sdk.opt_out_capturing();
   assert.equal(sdk.has_opted_out_capturing(), true);
@@ -534,6 +557,7 @@ test('pageviews keep only the origin of the page URL', () => {
     properties: {
       $current_url: 'https://courses.example:8443/',
       $device_id: ID,
+      $geoip_disable: true,
       $host: 'courses.example:8443',
       $lib: 'web',
       $pathname: '/',

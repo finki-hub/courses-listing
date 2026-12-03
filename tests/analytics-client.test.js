@@ -13,8 +13,8 @@ const createRecorder = () => {
   const events = [];
   return {
     client: {
-      capture: (event, properties) => {
-        events.push({ event, properties });
+      capture: (event, properties, options) => {
+        events.push({ event, properties, timestamp: options?.timestamp });
       },
     },
     events,
@@ -47,17 +47,44 @@ test('events wait for the scheduled load, then flush in order', async () => {
   runScheduled();
   await started;
   assert.equal(loads, 1);
-  assert.deepEqual(events, [
-    { event: 'catalog_query_intent', properties: { result_count: 1 } },
-    { event: 'search_zero_results', properties: undefined },
-  ]);
+  assert.deepEqual(
+    events.map(({ event, properties }) => ({ event, properties })),
+    [
+      { event: 'catalog_query_intent', properties: { result_count: 1 } },
+      { event: 'search_zero_results', properties: undefined },
+    ],
+  );
   capture('result_clicked', { position: 2 });
   assert.deepEqual(events.at(-1), {
     event: 'result_clicked',
     properties: { position: 2 },
+    timestamp: undefined,
   });
   await startAnalytics(() => Promise.reject(new Error('second start')));
   assert.equal(loads, 1);
+});
+
+test('queued events keep the time they were captured', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: 1_767_225_600_000 });
+  const { capture, startAnalytics } = await loadClient();
+  const { client, events } = createRecorder();
+  let runScheduled;
+  const started = startAnalytics(
+    () => Promise.resolve(client),
+    (run) => {
+      runScheduled = run;
+    },
+  );
+  capture('catalog_query_intent', { result_count: 1 });
+  t.mock.timers.tick(5_000);
+  capture('search_zero_results');
+  t.mock.timers.tick(5_000);
+  runScheduled();
+  await started;
+  assert.deepEqual(
+    events.map(({ timestamp }) => timestamp.getTime()),
+    [1_767_225_600_000, 1_767_225_605_000],
+  );
 });
 
 test('a failed load discards queued events and later captures', async () => {
