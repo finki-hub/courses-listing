@@ -25,6 +25,20 @@ const isOneOf =
   (...allowed: readonly string[]) =>
   (value: unknown): value is string =>
     typeof value === 'string' && allowed.includes(value);
+const isVital = (value: unknown): value is number =>
+  typeof value === 'number' && Number.isFinite(value) && value >= 0;
+// Only the metric values: the `_event` objects carry URLs and DOM targets.
+const WEB_VITALS_FIELDS: Record<string, (value: unknown) => boolean> = {
+  $web_vitals_CLS_value: isVital,
+  $web_vitals_FCP_value: isVital,
+  $web_vitals_INP_value: isVital,
+  $web_vitals_LCP_value: isVital,
+};
+const hasVital = (input: Record<string, unknown>): boolean =>
+  Object.entries(WEB_VITALS_FIELDS).some(([field, validate]) =>
+    validate(input[field]),
+  );
+const PAGE_EVENTS = new Set(['$pageview', '$web_vitals']);
 // Reduces the SDK's page URL to its origin. The app is a single page served for
 // any path, so the path (like the query, hash and credentials) is never sent.
 const pageFields = (url: unknown): Record<string, string> | undefined => {
@@ -47,6 +61,7 @@ const EVENT_FIELDS: Record<
   Record<string, (value: unknown) => boolean>
 > = {
   $pageview: {},
+  $web_vitals: WEB_VITALS_FIELDS,
   catalog_query_intent: { result_count: isCount },
   catalog_refinement: { result_count: isCount },
   course_saved: { result_id: isString, saved: isBoolean },
@@ -65,6 +80,21 @@ const EVENT_FIELDS: Record<
   simulator_shared: {},
 };
 
+const copyTechnicalFields = (
+  input: Record<string, unknown>,
+  properties: Record<string, unknown>,
+): void => {
+  for (const field of ID_FIELDS) {
+    if (isUuid(input[field])) properties[field] = input[field];
+  }
+  if (
+    typeof input['$lib_version'] === 'string' &&
+    VERSION_PATTERN.test(input['$lib_version'])
+  ) {
+    properties['$lib_version'] = input['$lib_version'];
+  }
+};
+
 // Rebuild both levels rather than recursively redacting an open-ended SDK payload.
 // In particular, top-level $set/$set_once can bypass property-only sanitization.
 export const sanitizeAnalyticsEvent = (
@@ -78,6 +108,8 @@ export const sanitizeAnalyticsEvent = (
     : undefined;
   if (!fields) return null;
   const { properties: input } = event;
+  // A report without any valid metric carries nothing worth sending.
+  if (event.event === '$web_vitals' && !hasVital(input)) return null;
   const properties: Record<string, unknown> = {
     // Ask PostHog not to resolve the request IP to a location.
     $geoip_disable: true,
@@ -92,21 +124,13 @@ export const sanitizeAnalyticsEvent = (
     if (validate(input[field])) properties[field] = input[field];
   }
 
-  if (event.event === '$pageview') {
+  if (PAGE_EVENTS.has(event.event)) {
     const page = pageFields(input['$current_url']);
     if (!page) return null;
     Object.assign(properties, page);
   }
 
-  for (const field of ID_FIELDS) {
-    if (isUuid(input[field])) properties[field] = input[field];
-  }
-  if (
-    typeof input['$lib_version'] === 'string' &&
-    VERSION_PATTERN.test(input['$lib_version'])
-  ) {
-    properties['$lib_version'] = input['$lib_version'];
-  }
+  copyTechnicalFields(input, properties);
 
   return {
     event: event.event,
@@ -132,7 +156,11 @@ export const createAnalyticsConfig = (
   capture_heatmaps: false,
   capture_pageleave: false,
   capture_pageview: 'history_change',
-  capture_performance: false,
+  capture_performance: {
+    network_timing: false,
+    web_vitals: true,
+    web_vitals_attribution: false,
+  },
   disable_capture_url_hashes: true,
   disable_conversations: true,
   disable_external_dependency_loading: true,

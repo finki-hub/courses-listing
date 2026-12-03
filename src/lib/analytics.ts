@@ -6,6 +6,14 @@ const DEFAULT_HOST = 'https://eu.i.posthog.com';
 const readEnv = (value: unknown): string =>
   typeof value === 'string' ? value : '';
 
+const loadWebVitals = async (): Promise<void> => {
+  try {
+    await import('posthog-js/dist/web-vitals');
+  } catch {
+    // Without the bundle the SDK only skips web vitals.
+  }
+};
+
 export const initAnalytics = (): void => {
   const key = readEnv(import.meta.env['VITE_POSTHOG_KEY']).trim();
 
@@ -15,7 +23,12 @@ export const initAnalytics = (): void => {
     readEnv(import.meta.env['VITE_POSTHOG_HOST']).trim() || DEFAULT_HOST;
 
   void startAnalytics(async () => {
-    const { posthog } = await import('posthog-js');
+    const [{ posthog }] = await Promise.all([
+      import('posthog-js'),
+      // Bundled because external scripts are never loaded. Optional: a failed
+      // chunk only loses web vitals, not the rest of analytics.
+      loadWebVitals(),
+    ]);
     posthog.init(
       key,
       createAnalyticsConfig(key, host, import.meta.env['VITE_APP_REVISION']),
