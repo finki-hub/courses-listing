@@ -353,7 +353,6 @@ test('real SDK serializes only approved captures; remote replay and opt-out stay
     'autocapture',
     'capture_exceptions',
     'capture_pageleave',
-    'capture_performance',
     'capture_heatmaps',
     'save_campaign_params',
     'save_referrer',
@@ -361,6 +360,11 @@ test('real SDK serializes only approved captures; remote replay and opt-out stay
     assert.equal(sdk.config[field], false);
   }
   assert.equal(sdk.config.capture_pageview, 'history_change');
+  assert.deepEqual(sdk.config.capture_performance, {
+    network_timing: false,
+    web_vitals: true,
+    web_vitals_attribution: false,
+  });
   assert.equal(sdk.config.disable_session_recording, true);
   assert.equal(sdk.config.disable_external_dependency_loading, true);
   assert.equal(sdk.config.advanced_disable_flags, true);
@@ -581,4 +585,92 @@ test('pageviews keep only the origin of the page URL', () => {
     'ftp://courses.example/x',
   ])
     assert.equal(sanitizeProperties('$pageview', { $current_url }), undefined);
+});
+
+test('web vitals keep only finite non-negative metric values and the page origin', () => {
+  const result = sanitizeAnalyticsEvent(
+    {
+      event: '$web_vitals',
+      properties: {
+        $current_url: 'https://user:pass@courses.example/path/?q=1#frag',
+        $device_id: ID,
+        $pathname: PRIVATE,
+        $web_vitals_CLS_value: 0.05,
+        $web_vitals_FCP_value: NaN,
+        $web_vitals_INP_event: { target: PRIVATE_URL },
+        $web_vitals_INP_value: 0,
+        $web_vitals_LCP_event: { url: PRIVATE_URL },
+        $web_vitals_LCP_value: 1_234.5,
+        $web_vitals_TTFB_value: 10,
+        sim: PRIVATE,
+      },
+      uuid: ID,
+    },
+    TOKEN,
+    REVISION,
+  );
+  assert.deepEqual(result, {
+    event: '$web_vitals',
+    properties: {
+      $current_url: 'https://courses.example/',
+      $device_id: ID,
+      $geoip_disable: true,
+      $host: 'courses.example',
+      $lib: 'web',
+      $pathname: '/',
+      $process_person_profile: false,
+      $web_vitals_CLS_value: 0.05,
+      $web_vitals_INP_value: 0,
+      $web_vitals_LCP_value: 1_234.5,
+      analytics_schema_version: 2,
+      app_revision: REVISION,
+      service: 'courses-listing',
+      token: TOKEN,
+    },
+    uuid: ID,
+  });
+  assert.equal(JSON.stringify(result).includes(PRIVATE), false);
+  for (const value of [-1, Infinity, '1', null, {}]) {
+    assert.equal(
+      sanitizeAnalyticsEvent(
+        {
+          event: '$web_vitals',
+          properties: {
+            $current_url: PRIVATE_URL,
+            $web_vitals_LCP_value: value,
+          },
+          uuid: ID,
+        },
+        TOKEN,
+        REVISION,
+      ),
+      null,
+    );
+  }
+  assert.equal(
+    sanitizeAnalyticsEvent(
+      {
+        event: '$web_vitals',
+        properties: { $web_vitals_LCP_value: 1 },
+        uuid: ID,
+      },
+      TOKEN,
+      REVISION,
+    ),
+    null,
+  );
+});
+
+test('importing the web vitals bundle registers the SDK extension', async (t) => {
+  // The bundle attaches to the browser window, so provide one first.
+  const window = {};
+  Object.defineProperty(globalThis, 'window', {
+    configurable: true,
+    value: window,
+  });
+  t.after(() => Reflect.deleteProperty(globalThis, 'window'));
+  await import('posthog-js/dist/web-vitals.js');
+  const extensions = window.__PosthogExtensions__;
+  assert.equal(typeof extensions.postHogWebVitalsCallbacks.onLCP, 'function');
+  assert.equal(typeof extensions.loadWebVitalsCallbacks, 'function');
 });

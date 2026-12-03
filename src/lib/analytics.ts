@@ -15,7 +15,11 @@ export const initAnalytics = (): void => {
     readEnv(import.meta.env['VITE_POSTHOG_HOST']).trim() || DEFAULT_HOST;
 
   void startAnalytics(async () => {
-    const { posthog } = await import('posthog-js');
+    const [{ posthog }] = await Promise.all([
+      import('posthog-js'),
+      // Bundled because external scripts are never loaded.
+      import('posthog-js/dist/web-vitals'),
+    ]);
     posthog.init(
       key,
       createAnalyticsConfig(key, host, import.meta.env['VITE_APP_REVISION']),
