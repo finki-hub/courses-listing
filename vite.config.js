@@ -4,16 +4,13 @@ import { writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import process from 'node:process';
 
+import { getCoursePages } from './src/lib/course-page-data.ts';
 import { localizeHtml } from './src/lib/page-metadata.ts';
 
 const posthogModulePattern = /node_modules[\\/]posthog-js[\\/]/u;
 
 const SITE_URL = 'https://courses.finki-hub.com';
 const COURSES_URL = 'https://data.finki-hub.com/catalog/courses.json';
-
-// The same link value as getCourseLinkValue: either accreditation's code, or the name.
-const courseLinkValue = (course) =>
-  [course['2023-code'], course['2018-code']].find(Boolean) ?? course.name;
 
 const escapeXml = (value) =>
   value
@@ -29,22 +26,13 @@ const fetchCourses = async () => {
   return response.json();
 };
 
-// Every course is its own page (`/?course=CODE`); a failed fetch is retried,
-// and still publishes the listing itself.
-const fetchCourseUrls = async (attempts = 3) => {
+// A failed fetch is retried, and still publishes the listing itself.
+const fetchCourseList = async (attempts = 3) => {
   try {
-    const courses = await fetchCourses();
-    return [
-      ...new Set(
-        courses.map(
-          (course) =>
-            `${SITE_URL}/?course=${encodeURIComponent(courseLinkValue(course))}`,
-        ),
-      ),
-    ];
+    return await fetchCourses();
   } catch (error) {
-    if (attempts > 1) return fetchCourseUrls(attempts - 1);
-    process.emitWarning(`sitemap: courses unavailable (${String(error)})`);
+    if (attempts > 1) return fetchCourseList(attempts - 1);
+    process.emitWarning(`seo files: courses unavailable (${String(error)})`);
     return [];
   }
 };
@@ -55,7 +43,18 @@ const seoFiles = {
   async writeBundle(options, bundle) {
     const index = bundle['index.html'];
     if (index?.type !== 'asset' || !options.dir) return;
-    const urls = [`${SITE_URL}/`, ...(await fetchCourseUrls())];
+    // Every course is its own page (`/?course=CODE`); _worker.js fills in its
+    // metadata from course-pages.json.
+    const coursePages = getCoursePages(await fetchCourseList());
+    const urls = [
+      `${SITE_URL}/`,
+      ...new Set(Object.values(coursePages).map((page) => page.url)),
+    ];
+    // eslint-disable-next-line security/detect-non-literal-fs-filename -- Vite's own output directory.
+    writeFileSync(
+      join(options.dir, 'course-pages.json'),
+      JSON.stringify(coursePages),
+    );
     // eslint-disable-next-line security/detect-non-literal-fs-filename -- Vite's own output directory.
     writeFileSync(
       join(options.dir, 'sitemap.xml'),
