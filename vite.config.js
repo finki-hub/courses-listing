@@ -21,15 +21,19 @@ const escapeXml = (value) =>
     .replaceAll('<', '&lt;')
     .replaceAll('>', '&gt;');
 
-// Every course is its own page (`/?course=CODE`); a failed fetch still
-// publishes the listing itself.
-const fetchCourseUrls = async () => {
+const fetchCourses = async () => {
+  const response = await fetch(COURSES_URL, {
+    signal: AbortSignal.timeout(15_000),
+  });
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  return response.json();
+};
+
+// Every course is its own page (`/?course=CODE`); a failed fetch is retried,
+// and still publishes the listing itself.
+const fetchCourseUrls = async (attempts = 3) => {
   try {
-    const response = await fetch(COURSES_URL, {
-      signal: AbortSignal.timeout(15_000),
-    });
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    const courses = await response.json();
+    const courses = await fetchCourses();
     return [
       ...new Set(
         courses.map(
@@ -39,6 +43,7 @@ const fetchCourseUrls = async () => {
       ),
     ];
   } catch (error) {
+    if (attempts > 1) return fetchCourseUrls(attempts - 1);
     process.emitWarning(`sitemap: courses unavailable (${String(error)})`);
     return [];
   }
