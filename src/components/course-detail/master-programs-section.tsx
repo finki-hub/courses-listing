@@ -1,5 +1,6 @@
 import { For, Show } from 'solid-js';
 
+import { StatusBadge } from '@/components/ui/status-badge';
 import { interpolate } from '@/lib/i18n';
 import { useLanguage } from '@/lib/LanguageProvider';
 import {
@@ -7,6 +8,10 @@ import {
   groupProgramEntries,
   type ProgramCourse,
 } from '@/lib/master-programs';
+import {
+  isInactiveAccreditation,
+  type ListingAccreditation,
+} from '@/types/course';
 
 type MasterProgramsSectionProps = {
   entries: readonly ProgramCourse[];
@@ -94,5 +99,101 @@ export const MasterProgramsSection = (props: MasterProgramsSectionProps) => {
         )}
       </For>
     </div>
+  );
+};
+
+type AccreditationPrograms = {
+  readonly accreditation: ListingAccreditation;
+  readonly entries: readonly ProgramCourse[];
+};
+
+const AccreditationHeading = (props: {
+  accreditation: ListingAccreditation;
+}) => {
+  const { t } = useLanguage();
+  return (
+    <span class="inline-flex flex-wrap items-center gap-1.5 text-xs font-medium">
+      {interpolate(t().detail.accreditationYear, {
+        year: props.accreditation,
+      })}
+      <Show when={isInactiveAccreditation(props.accreditation)}>
+        <StatusBadge
+          size="sm"
+          tone="warning"
+        >
+          {t().detail.inactiveAccreditation}
+        </StatusBadge>
+      </Show>
+    </span>
+  );
+};
+
+// The programs that list the course in each accreditation: the one the
+// listing shows first and open, the others folded away below it.
+export const MasterAccreditationPrograms = (props: {
+  error: boolean;
+  groups: readonly AccreditationPrograms[];
+  loading: boolean;
+  programTitle: (code: string) => string;
+  selected: ListingAccreditation;
+}) => {
+  const ordered = () => [
+    ...props.groups.filter((group) => group.accreditation === props.selected),
+    ...props.groups.filter((group) => group.accreditation !== props.selected),
+  ];
+  const single = () =>
+    props.groups.length === 1 &&
+    props.groups[0]?.accreditation === props.selected;
+  return (
+    <Show
+      fallback={
+        <MasterProgramsSection
+          entries={[]}
+          error={props.error}
+          loading={props.loading}
+          programTitle={props.programTitle}
+        />
+      }
+      when={props.groups.length > 0}
+    >
+      <div class="space-y-4">
+        <For each={ordered()}>
+          {(group) => (
+            <Show
+              fallback={
+                <details class="group space-y-2">
+                  <summary class="text-muted-foreground hover:text-foreground w-fit cursor-pointer">
+                    <AccreditationHeading accreditation={group.accreditation} />
+                  </summary>
+                  <div class="mt-2">
+                    <MasterProgramsSection
+                      entries={group.entries}
+                      error={false}
+                      loading={false}
+                      programTitle={props.programTitle}
+                    />
+                  </div>
+                </details>
+              }
+              when={group.accreditation === props.selected}
+            >
+              <div class="space-y-2">
+                <Show when={!single()}>
+                  <p class="text-muted-foreground">
+                    <AccreditationHeading accreditation={group.accreditation} />
+                  </p>
+                </Show>
+                <MasterProgramsSection
+                  entries={group.entries}
+                  error={false}
+                  loading={false}
+                  programTitle={props.programTitle}
+                />
+              </div>
+            </Show>
+          )}
+        </For>
+      </div>
+    </Show>
   );
 };

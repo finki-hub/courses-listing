@@ -6,7 +6,7 @@ import { getCourseHref, isPlainClick } from '@/lib/course-metadata';
 import { interpolate } from '@/lib/i18n';
 import { useLanguage } from '@/lib/LanguageProvider';
 import {
-  type Accreditation,
+  type CatalogAccreditation,
   type CourseRaw,
   getCourseName,
   getCourseTags,
@@ -25,7 +25,7 @@ import {
 } from './course-table-row';
 
 type CourseCardProps = {
-  accreditation: Accreditation | null;
+  accreditation: CatalogAccreditation | null;
   course: CourseRaw;
   facts: CourseRowFacts;
   onClick: () => void;

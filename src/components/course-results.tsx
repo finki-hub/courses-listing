@@ -15,7 +15,7 @@ import {
 import { interpolate, type Translations } from '@/lib/i18n';
 import { useLanguage } from '@/lib/LanguageProvider';
 import { SMALL_SCREEN_QUERY, useMediaQuery } from '@/lib/use-media-query';
-import { type Accreditation, type CourseRaw } from '@/types/course';
+import { type CatalogAccreditation, type CourseRaw } from '@/types/course';
 
 import { CourseCard } from './course-card';
 import {
@@ -109,7 +109,7 @@ const MASTER_HEADS: readonly ColumnHead[] = [
 ];
 
 type CourseResultsProps = {
-  readonly accreditation: Accreditation | null;
+  readonly accreditation: CatalogAccreditation | null;
   readonly courses: readonly CourseRaw[];
   readonly getFacts: (course: CourseRaw) => CourseRowFacts;
   readonly isSaved: (course: CourseRaw) => boolean;

@@ -26,7 +26,6 @@ export type FilterChipKind =
 
 // Filters the master's view doesn't have.
 const UNDERGRADUATE_ONLY: ReadonlySet<FilterChipKind> = new Set([
-  'accreditation',
   'level',
   'semester',
   'tag',

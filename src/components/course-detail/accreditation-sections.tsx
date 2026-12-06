@@ -5,6 +5,7 @@ import { PrerequisiteText } from '@/components/course-detail/prerequisite-text';
 import { ProgramStates } from '@/components/course-detail/program-states';
 import { ExternalLink } from '@/components/ui/icons';
 import { SectionHeader } from '@/components/ui/page-header';
+import { StatusBadge } from '@/components/ui/status-badge';
 import { capture } from '@/lib/analytics-client';
 import {
   type AccreditationDetails,
@@ -16,29 +17,42 @@ import {
 import { getStudyProgramName, getTagLabel, interpolate } from '@/lib/i18n';
 import { useLanguage } from '@/lib/LanguageProvider';
 import {
-  type Accreditation,
+  CATALOG_ACCREDITATIONS,
+  type CatalogAccreditation,
   type CourseRaw,
   getCourseTags,
+  isInactiveAccreditation,
 } from '@/types/course';
 
-const ACCREDITATIONS: readonly Accreditation[] = ['2023', '2018'];
+const ACCREDITATIONS = CATALOG_ACCREDITATIONS;
 
 const FINKI_SUBJECT_BASE = 'https://www.finki.ukim.mk/mk/subject/';
 // The full names behind the program abbreviations, folded away: hovering
-// an abbreviation shows its name too, but touch screens cannot hover.
+// an abbreviation shows its name too, but touch screens cannot hover. An
+// abbreviation the 2013 accreditation used for another program is listed
+// with each name.
 const ProgramLegend = (props: { details: AccreditationDetails[] }) => {
   const { t } = useLanguage();
   const programs = createMemo(() => {
-    const seen = new Map<string, string>();
+    const seen = new Map<string, [string, string]>();
     for (const entry of props.details) {
       for (const group of entry.programGroups) {
         for (const program of group.programs) {
-          const name = getStudyProgramName(program.program, t());
-          if (name !== undefined) seen.set(program.label, name);
+          const name = getStudyProgramName(
+            program.program,
+            t(),
+            entry.accreditation,
+          );
+          if (name !== undefined)
+            seen.set(
+              `${program.label}
+${name}`,
+              [program.label, name],
+            );
         }
       }
     }
-    return [...seen];
+    return seen.values().toArray();
   });
   return (
     <Show when={programs().length > 0}>
@@ -187,10 +201,10 @@ export const AccreditationSections = (props: AccreditationSectionsProps) => {
         ]),
       ),
   );
-  const courseNames = (accreditation: Accreditation) => [
+  const courseNames = (accreditation: CatalogAccreditation) => [
     ...(indexes().get(accreditation)?.keys() ?? []),
   ];
-  const openCourse = (accreditation: Accreditation, name: string) => {
+  const openCourse = (accreditation: CatalogAccreditation, name: string) => {
     const course = indexes().get(accreditation)?.get(name);
     if (!course) return;
     capture('related_course_opened', {
@@ -249,7 +263,11 @@ export const AccreditationSections = (props: AccreditationSectionsProps) => {
           />
           <Fact label={t().detail.accreditations}>
             {details()
-              .map((entry) => entry.accreditation)
+              .map((entry) =>
+                isInactiveAccreditation(entry.accreditation)
+                  ? `${entry.accreditation} (${t().detail.inactiveAccreditation.toLowerCase()})`
+                  : entry.accreditation,
+              )
               .join(', ')}
           </Fact>
           <Show when={details().some((entry) => entry.channel)}>
@@ -269,14 +287,29 @@ export const AccreditationSections = (props: AccreditationSectionsProps) => {
             <For each={details().filter((entry) => entry.programGroups.length)}>
               {(entry) => (
                 <div class="space-y-1.5">
-                  <Show when={many()}>
-                    <p class="text-muted-foreground text-xs font-medium">
+                  <Show
+                    when={
+                      many() || isInactiveAccreditation(entry.accreditation)
+                    }
+                  >
+                    <p class="text-muted-foreground flex flex-wrap items-center gap-1.5 text-xs font-medium">
                       {interpolate(t().detail.accreditationYear, {
                         year: entry.accreditation,
                       })}
+                      <Show when={isInactiveAccreditation(entry.accreditation)}>
+                        <StatusBadge
+                          size="sm"
+                          tone="warning"
+                        >
+                          {t().detail.inactiveAccreditation}
+                        </StatusBadge>
+                      </Show>
                     </p>
                   </Show>
-                  <ProgramStates groups={entry.programGroups} />
+                  <ProgramStates
+                    accreditation={entry.accreditation}
+                    groups={entry.programGroups}
+                  />
                 </div>
               )}
             </For>

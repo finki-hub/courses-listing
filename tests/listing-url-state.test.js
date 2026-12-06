@@ -85,9 +85,11 @@ test('defaults are omitted so URLs stay short', () => {
 
 test('invalid values fall back to defaults', () => {
   assert.deepEqual(
-    parse('acc=2013&level=4&season=spring&sort=credits&dir=up&tags=,unknown,'),
+    parse('acc=2010&level=4&season=spring&sort=credits&dir=up&tags=,unknown,'),
     DEFAULT_STATE,
   );
+  // The deactivated 2013 accreditation can still be linked.
+  assert.equal(parse('acc=2013').accreditation, '2013');
   // An unknown sort column resets the direction instead of keeping it.
   assert.deepEqual(parse('sort=credits&dir=desc'), DEFAULT_STATE);
   assert.deepEqual(

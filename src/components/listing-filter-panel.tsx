@@ -10,6 +10,7 @@ import { ChevronDown } from '@/components/ui/icons';
 import { InfoTip } from '@/components/ui/info-tip';
 import { SegmentedControl } from '@/components/ui/segmented-control';
 import { Select } from '@/components/ui/select';
+import { ALERT_STYLES } from '@/lib/alert-styles';
 import { getListingPrograms } from '@/lib/course-facts';
 import { type ProgramStateFilter } from '@/lib/course-filters';
 import { getStudyProgramName, interpolate } from '@/lib/i18n';
@@ -19,8 +20,16 @@ import {
   getActiveFilterSections,
 } from '@/lib/listing-filter-chips';
 import { type ListingFilters } from '@/lib/listing-url-state';
+import { DEFAULT_MASTER_ACCREDITATION } from '@/lib/master-programs';
 import { LEVEL_CREDIT_LIMITS } from '@/lib/simulator';
-import { type Accreditation, STUDY_PROGRAM_LABELS } from '@/types/course';
+import {
+  CATALOG_ACCREDITATIONS,
+  getCurriculumAccreditation,
+  isInactiveAccreditation,
+  type ListingAccreditation,
+  MASTER_ACCREDITATIONS,
+  STUDY_PROGRAM_LABELS,
+} from '@/types/course';
 
 const SEMESTERS = [1, 2, 3, 4, 5, 6, 7, 8] as const;
 
@@ -157,7 +166,7 @@ export type ListingFilterPanelProps = {
   /** Master's programs; without them, the accreditation's study programs. */
   readonly masterPrograms?: ReadonlyArray<{ label: string; value: string }>;
   readonly onShareSaved: () => Promise<boolean>;
-  readonly onSwitchAccreditation: (accreditation: Accreditation) => void;
+  readonly onSwitchAccreditation: (accreditation: ListingAccreditation) => void;
   readonly onToggleTag: (tag: string) => void;
   readonly onUpdate: (patch: Partial<ListingFilters>) => void;
   /** How many courses the student has saved. */
@@ -170,6 +179,10 @@ type SectionProps = ListingFilterPanelProps & { readonly active: boolean };
 const CurriculumSection = (props: SectionProps) => {
   const { t } = useLanguage();
   const master = () => props.masterPrograms !== undefined;
+  const inactive = () => {
+    const accreditation = props.filters.accreditation;
+    return accreditation !== null && isInactiveAccreditation(accreditation);
+  };
   const levelInfo = () =>
     interpolate(t().filters.levelInfo, {
       l1: LEVEL_CREDIT_LIMITS[1] ?? 0,
@@ -182,17 +195,34 @@ const CurriculumSection = (props: SectionProps) => {
       section="curriculum"
       title={t().filters.sections.curriculum}
     >
-      <Show when={!master()}>
-        <FilterField label={t().filters.accreditation}>
-          <AccreditationSwitch
-            accreditation={props.filters.accreditation}
-            onClear={() => {
-              const current = props.filters.accreditation;
-              if (current !== null) props.onSwitchAccreditation(current);
-            }}
-            onSelect={props.onSwitchAccreditation}
-          />
-        </FilterField>
+      {/* The master's view always shows one accreditation's programs. */}
+      <FilterField label={t().filters.accreditation}>
+        <AccreditationSwitch
+          accreditation={
+            master()
+              ? (props.filters.accreditation ?? DEFAULT_MASTER_ACCREDITATION)
+              : props.filters.accreditation
+          }
+          onClear={
+            master()
+              ? undefined
+              : () => {
+                  const current = props.filters.accreditation;
+                  if (current !== null) props.onSwitchAccreditation(current);
+                }
+          }
+          onSelect={props.onSwitchAccreditation}
+          size="sm"
+          years={master() ? MASTER_ACCREDITATIONS : CATALOG_ACCREDITATIONS}
+        />
+      </FilterField>
+      <Show when={inactive()}>
+        <p
+          class={ALERT_STYLES.warning}
+          role="note"
+        >
+          {t().filters.inactiveAccreditationNote}
+        </p>
       </Show>
       <FilterField label={t().filters.season}>
         <SegmentedControl
@@ -228,18 +258,21 @@ const CurriculumSection = (props: SectionProps) => {
             value={props.filters.semester}
           />
         </FilterField>
-        <FilterField
-          info={levelInfo()}
-          label={t().filters.level}
-        >
-          <CourseLevelFilter
-            class={SEGMENTED_WIDTH}
-            onSelect={(level) => {
-              props.onUpdate({ level });
-            }}
-            value={props.filters.level}
-          />
-        </FilterField>
+        {/* The 2013 accreditation had no course levels. */}
+        <Show when={!inactive()}>
+          <FilterField
+            info={levelInfo()}
+            label={t().filters.level}
+          >
+            <CourseLevelFilter
+              class={SEGMENTED_WIDTH}
+              onSelect={(level) => {
+                props.onUpdate({ level });
+              }}
+              value={props.filters.level}
+            />
+          </FilterField>
+        </Show>
       </Show>
       <Show when={props.credits.length > 0}>
         <FilterField label={t().filters.credits}>
@@ -267,12 +300,18 @@ const ProgramSection = (props: SectionProps) => {
   const label = () => stackedLabel(t().filters.program);
   const studyProgramLabel = (code: string) => {
     const short = STUDY_PROGRAM_LABELS[code] ?? code;
-    const name = getStudyProgramName(code, t());
+    const name = getStudyProgramName(
+      code,
+      t(),
+      props.filters.accreditation ?? undefined,
+    );
     return name === undefined ? short : `${short}: ${name}`;
   };
   const options = () =>
     props.masterPrograms ??
-    getListingPrograms(props.filters.accreditation).map((code) => ({
+    getListingPrograms(
+      getCurriculumAccreditation(props.filters.accreditation),
+    ).map((code) => ({
       label: studyProgramLabel(code),
       value: code,
     }));

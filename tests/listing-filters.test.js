@@ -9,6 +9,7 @@ const {
   getCurrentEnrollment,
   getDistinctCredits,
   getLatestEnrollmentYears,
+  getListingPrograms,
   isInactiveCourse,
 } = await import('../src/lib/course-facts.ts');
 const { filterCourses, sortCourses } =
@@ -187,9 +188,10 @@ test('chips list active filters and remove them one by one', () => {
 });
 
 test("the master's view never shows undergraduate-only chips", () => {
+  // Its accreditation is its own: a chosen one shows, as in the listing.
   const filters = {
     ...DEFAULT_LISTING_FILTERS,
-    accreditation: '2023',
+    accreditation: '2018',
     cycle: 'master',
     level: 2,
     semester: 3,
@@ -198,7 +200,7 @@ test("the master's view never shows undergraduate-only chips", () => {
   };
   assert.deepEqual(
     getFilterChips(filters).map((chip) => chip.kind),
-    ['staff'],
+    ['accreditation', 'staff'],
   );
 });
 
@@ -211,4 +213,36 @@ test('a course code follows the accreditation it is shown by', () => {
   assert.equal(getCourseCode(both, null), 'F23L2W001');
   assert.equal(getCourseCode(both, '2018'), 'F18L2W001');
   assert.equal(getCourseCode(RETIRED, null), undefined);
+});
+
+test('the deactivated 2013 accreditation keeps its program codes apart', () => {
+  // A 2013-only course on the 2013 program that shares the 2018 code "ke".
+  const old = {
+    '2013-available': 'TRUE',
+    '2013-credits': '6',
+    '2013-semester': '2',
+    '2013-state-ke': 'задолжителен',
+    '2018-available': 'FALSE',
+    '2023-available': 'FALSE',
+    name: 'Old',
+    professors: '',
+  };
+  const courses = [...COURSES, old];
+  const match = (criteria) =>
+    names(
+      filterCourses(courses, {
+        ...DEFAULT_LISTING_FILTERS,
+        searchTerm: '',
+        tags: new Set(),
+        ...criteria,
+      }),
+    );
+
+  assert.deepEqual(match({ semester: 2 }), ['Old']);
+  assert.deepEqual(match({ accreditation: '2013' }), ['Old']);
+  assert.deepEqual(match({ accreditation: '2013', program: 'ke' }), ['Old']);
+  // Without an accreditation, "ke" is the active program of that code.
+  assert.deepEqual(match({ program: 'ke' }), []);
+  assert.equal(getListingPrograms(null).includes('asi'), false);
+  assert.equal(getListingPrograms('2013').includes('asi'), true);
 });

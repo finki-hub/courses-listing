@@ -21,6 +21,8 @@ const COURSE = {
 
 const DESCRIPTION_START = /^Веб програмирање · F23L3W024 · /u;
 
+const OLD_DESCRIPTION = /Семестар 5/u;
+
 const MASTERS_COURSE = { cycle: 'second', name: 'Data <Engineering>' };
 
 test('course pages carry the metadata and Course data the server injects', () => {
@@ -50,4 +52,19 @@ test('a course without a code is found by its name, and its data stays inside th
   assert.equal(course.name, 'Data <Engineering>');
   assert.equal(course.courseCode, undefined);
   assert.equal(course.numberOfCredits, undefined);
+});
+
+test('a course only in the deactivated 2013 accreditation keeps its facts', () => {
+  const old = {
+    '2013-credits': '6',
+    '2013-prerequisite': 'Структурно програмирање',
+    '2013-semester': '5',
+    name: 'Интернет програмирање',
+  };
+  const page = getCoursePages([old])[coursePageKey('Интернет програмирање')];
+  assert.ok(page);
+  const course = JSON.parse(page.jsonLd);
+  assert.equal(course.numberOfCredits, 6);
+  assert.equal(course.coursePrerequisites, 'Структурно програмирање');
+  assert.match(page.description, OLD_DESCRIPTION);
 });

@@ -8684,6 +8684,21 @@
         "code": "SI23_2"
       },
       "semester": 4
+    },
+    {
+      "code": null,
+      "course": {
+        "degree_cycle": "second",
+        "name": "Data Engineering"
+      },
+      "credits": 6,
+      "group": "named",
+      "group_name": "Изборни",
+      "kind": "elective",
+      "program": {
+        "code": "KN13_1"
+      },
+      "semester": 2
     }
   ]
 }

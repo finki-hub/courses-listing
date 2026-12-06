@@ -61,7 +61,7 @@ export const ListingToolbar = (props: ListingToolbarProps) => {
       <div class="flex min-w-0 flex-1 flex-col gap-3 sm:flex-row sm:items-center lg:gap-6">
         <SegmentedControl
           aria-label={stackedLabel(t().masters.cycle)}
-          class="w-full shrink-0 sm:w-auto lg:w-[16.5rem]"
+          class="w-full shrink-0 sm:w-auto lg:w-[17rem]"
           fill
           items={[
             {

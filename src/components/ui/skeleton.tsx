@@ -29,7 +29,7 @@ const ListingRows = () => (
       <Skeleton class="h-10 w-full sm:w-64" />
       <Skeleton class="h-10 w-full sm:flex-1" />
     </div>
-    <div class="lg:grid lg:grid-cols-[16.5rem_minmax(0,1fr)] lg:gap-6">
+    <div class="lg:grid lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-6">
       <Skeleton class="hidden h-96 rounded-lg lg:block" />
       <div class="bg-card space-y-px overflow-hidden rounded-lg border">
         <For each={ROW_INDEXES}>

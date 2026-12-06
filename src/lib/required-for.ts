@@ -4,7 +4,7 @@ import {
 } from '@/lib/prerequisite-graph';
 import { compareBySemesterAndName } from '@/lib/simulator';
 import {
-  type Accreditation,
+  type CatalogAccreditation,
   type CourseRaw,
   getAccreditationInfo,
 } from '@/types/course';
@@ -19,7 +19,7 @@ import {
  */
 export const buildRequiredFor = (
   courses: readonly CourseRaw[],
-  accreditation: Accreditation,
+  accreditation: CatalogAccreditation,
 ): ReadonlyMap<string, readonly string[]> => {
   // Courses by the name their accreditation's prerequisites write.
   const graphCourses = new Map<string, GraphCourse>();

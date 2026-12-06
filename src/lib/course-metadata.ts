@@ -12,12 +12,16 @@ export const getCoursePageDetail =
   (language) => {
     const t = translations[language];
     const name = getCourseName(course, null, language);
-    const credits = [course['2023-credits'], course['2018-credits']].find(
-      Boolean,
-    );
-    const semester = [course['2023-semester'], course['2018-semester']].find(
-      Boolean,
-    );
+    const credits = [
+      course['2023-credits'],
+      course['2018-credits'],
+      course['2013-credits'],
+    ].find(Boolean);
+    const semester = [
+      course['2023-semester'],
+      course['2018-semester'],
+      course['2013-semester'],
+    ].find(Boolean);
     const facts = [
       getCourseLinkValue(course) === course.name
         ? undefined

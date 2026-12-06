@@ -72,10 +72,14 @@ export const getTagLabel = (tag: string, t: Translations): string =>
     ? t.tagLabels[tag as keyof Translations['tagLabels']]
     : tag;
 
+// A program's name in its accreditation: 2013 reused some codes (ke, pit)
+// for programs that differ from the later ones.
 export const getStudyProgramName = (
   program: string,
   t: Translations,
-): string | undefined =>
-  Object.hasOwn(t.studyPrograms, program)
-    ? t.studyPrograms[program as keyof Translations['studyPrograms']]
-    : undefined;
+  accreditation?: string,
+): string | undefined => {
+  const names: Record<string, string> =
+    accreditation === '2013' ? t.studyPrograms2013 : t.studyPrograms;
+  return Object.hasOwn(names, program) ? names[program] : undefined;
+};

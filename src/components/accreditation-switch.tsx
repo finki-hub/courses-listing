@@ -1,28 +1,42 @@
 import { useLanguage } from '@/lib/LanguageProvider';
-import { type Accreditation } from '@/types/course';
+import {
+  ACTIVE_ACCREDITATIONS,
+  isInactiveAccreditation,
+  type ListingAccreditation,
+} from '@/types/course';
 
 import { SegmentedControl } from './ui/segmented-control';
 
-const ACCREDITATION_ITEMS = [
-  { label: '2023', value: '2023' },
-  { label: '2018', value: '2018' },
-] as const;
-
-type AccreditationSwitchProps = {
-  accreditation: Accreditation | null;
+type AccreditationSwitchProps<T extends ListingAccreditation> = {
+  accreditation: null | T;
   /** Shows an explicit "All" option that clears the accreditation. */
   onClear?: () => void;
-  onSelect: (accreditation: Accreditation) => void;
+  onSelect: (accreditation: T) => void;
+  size?: 'md' | 'sm';
+  /** The accreditations offered, newest first; by default the active ones. */
+  years?: readonly T[];
 };
 
-export const AccreditationSwitch = (props: AccreditationSwitchProps) => {
+// Deactivated accreditations say so in their tooltip and accessible name.
+export const AccreditationSwitch = <T extends ListingAccreditation>(
+  props: AccreditationSwitchProps<T>,
+) => {
   const { t } = useLanguage();
+  const items = () =>
+    (props.years ?? (ACTIVE_ACCREDITATIONS as readonly T[])).map((year) => ({
+      description: isInactiveAccreditation(year)
+        ? t().filters.inactiveAccreditation
+        : undefined,
+      label: year,
+      value: year,
+    }));
   return (
     <SegmentedControl
       allLabel={props.onClear ? t().common.all : undefined}
-      items={ACCREDITATION_ITEMS}
+      items={items()}
       onClear={props.onClear}
       onSelect={props.onSelect}
+      size={props.size}
       value={props.accreditation}
     />
   );

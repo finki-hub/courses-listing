@@ -195,6 +195,15 @@
       "ects": 180,
       "title": "Висок стручен програмер",
       "title_en": "Bachelor of Applied Science in programming"
+    },
+    {
+      "code": "KN13_1",
+      "cycle": "second",
+      "ects": 120,
+      "title": "Магистер по компјутерски науки",
+      "title_en": "Master of Computer Science",
+      "accreditation": "2013",
+      "active": false
     }
   ]
 }

@@ -19,7 +19,7 @@ test.describe('course listing', () => {
   test('search narrows the list and survives a reload', async ({ page }) => {
     await page.goto('/');
     const count = page.getByText(COURSE_COUNT);
-    await expect(count).toHaveText('178 courses');
+    await expect(count).toHaveText('179 courses');
 
     await page
       .getByRole('textbox', { name: 'Search courses' })
@@ -72,11 +72,11 @@ test.describe('course listing', () => {
     await expect(page).toHaveURL(MASTER_PARAM);
 
     const count = page.getByText(COURSE_COUNT);
-    await expect(count).toHaveText('193 courses');
+    await expect(count).toHaveText('192 courses');
 
-    // A program narrows the list to its own courses.
-    await page.goto('/?cycle=master&prog=DS23_1');
-    await expect(count).not.toHaveText('193 courses');
+    // A program's required courses narrow the list.
+    await page.goto('/?cycle=master&prog=DS23_1&pstate=required');
+    await expect(count).not.toHaveText('192 courses');
     await expect(page.getByText(COURSE_COUNT)).not.toHaveText('0 courses');
   });
 

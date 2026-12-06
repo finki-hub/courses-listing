@@ -77,7 +77,8 @@ type ActiveFilterChipsProps = {
   readonly onRemove: (chip: FilterChip) => void;
   /** How the master's view names its programs. */
   readonly programLabel?: ProgramLabel;
-  readonly resultCount: number;
+  /** Unknown while the results wait for data. */
+  readonly resultCount: number | undefined;
 };
 
 // The result count, then every active filter as a removable chip.
@@ -92,10 +93,12 @@ export const ActiveFilterChips = (props: ActiveFilterChipsProps) => {
         aria-live="polite"
         class="text-muted-foreground"
       >
-        {formatCount(t().listing.resultCount, {
-          count: props.resultCount,
-          language: language(),
-        })}
+        <Show when={props.resultCount !== undefined}>
+          {formatCount(t().listing.resultCount, {
+            count: props.resultCount ?? 0,
+            language: language(),
+          })}
+        </Show>
       </span>
       <Show when={chips().length > 0}>
         <span

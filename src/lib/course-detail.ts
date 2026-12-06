@@ -1,7 +1,7 @@
 import { findCourseMentions } from '@/lib/prerequisite';
 import { getProgramStateKind, type ProgramStateKind } from '@/lib/simulator';
 import {
-  type Accreditation,
+  type CatalogAccreditation,
   type CourseRaw,
   getAccreditationInfo,
   getCourseCredits,
@@ -11,7 +11,7 @@ import {
 } from '@/types/course';
 
 export type AccreditationDetails = {
-  accreditation: Accreditation;
+  accreditation: CatalogAccreditation;
   channel: boolean;
   code: string | undefined;
   credits: number;
@@ -41,7 +41,7 @@ const CHANNEL_VALUES: ReadonlySet<string> = new Set(['1', 'TRUE']);
 // The study programs of an accreditation, grouped by how they offer the course.
 export const getProgramStateGroups = (
   course: CourseRaw,
-  accreditation: Accreditation,
+  accreditation: CatalogAccreditation,
 ): ProgramStateGroup[] => {
   const groups = new Map<ProgramStateKind, ProgramStateGroup['programs']>();
   for (const program of getStudyPrograms(accreditation)) {
@@ -60,7 +60,7 @@ export const getProgramStateGroups = (
 
 export const getAccreditationDetails = (
   course: CourseRaw,
-  accreditation: Accreditation,
+  accreditation: CatalogAccreditation,
 ): AccreditationDetails | undefined => {
   const info = getAccreditationInfo(course, accreditation);
   if (!info) return undefined;
@@ -119,7 +119,7 @@ export const linkPrerequisiteText = (
 // Each accreditation's courses by the name its prerequisites use.
 export const indexCoursesByName = (
   courses: CourseRaw[],
-  accreditation: Accreditation,
+  accreditation: CatalogAccreditation,
 ): Map<string, CourseRaw> => {
   const index = new Map<string, CourseRaw>();
   for (const course of courses) {
@@ -131,13 +131,16 @@ export const indexCoursesByName = (
 
 // One field's values across accreditations, with the accreditations that
 // share each, so a value both agree on is shown once.
-export type DetailValue = { accreditations: Accreditation[]; value: string };
+export type DetailValue = {
+  accreditations: CatalogAccreditation[];
+  value: string;
+};
 
 export const groupDetailValues = (
   details: readonly AccreditationDetails[],
   pick: (entry: AccreditationDetails) => number | string | undefined,
 ): DetailValue[] => {
-  const groups = new Map<string, Accreditation[]>();
+  const groups = new Map<string, CatalogAccreditation[]>();
   for (const entry of details) {
     const raw = pick(entry);
     const value = raw === undefined ? '' : String(raw).trim();
