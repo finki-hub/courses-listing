@@ -1,8 +1,7 @@
-import { type CourseRaw, getCourseName } from '@/types/course';
-
-import { interpolate, translations } from './i18n';
-import { COURSE_QUERY_PARAM, getCourseLinkValue } from './listing-url-state';
-import { type PageDetail, SITE_URL } from './page-metadata';
+import { type CourseRaw, getCourseName } from '../types/course.ts';
+import { interpolate, translations } from './i18n.ts';
+import { COURSE_QUERY_PARAM, getCourseLinkValue } from './listing-url-state.ts';
+import { type PageDetail, SITE_URL } from './page-metadata.ts';
 
 // The shareable, indexable address of a course: the listing with it open.
 export const getCourseHref = (course: CourseRaw): string =>
