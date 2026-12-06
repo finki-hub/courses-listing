@@ -276,13 +276,9 @@ export const collectCourseNames = (node: PrereqNode): string[] => {
  * Build a human-readable status description of each prerequisite node,
  * showing whether it is met or not (with emoji indicators).
  *
- * Elective courses that appear as prerequisites are marked as "not a
- * prerequisite" and skipped.
- *
  * @param node - The prerequisite node to describe
  * @param ctx - The evaluation context
  * @param options - Prerequisite description options
- * @param options.electives - Elective course names to skip
  * @param options.t - The active translations
  * @param options.courseName - How a course name is shown; as written by default
  * @returns A list of description lines
@@ -292,19 +288,15 @@ export const describePrereqNode = (
   ctx: EvalContext,
   options: {
     courseName?: (name: string) => string;
-    electives: Set<string>;
     t: Translations;
   },
 ): string[] => {
-  const { electives, t } = options;
+  const { t } = options;
   switch (node.type) {
     case 'and':
       return node.children.flatMap((c) => describePrereqNode(c, ctx, options));
     case 'course': {
       const course = options.courseName?.(node.name) ?? node.name;
-      if (electives.has(node.name)) {
-        return [interpolate(t.prereqDescription.elective, { course })];
-      }
       const st = ctx.statuses[node.name];
       const info = ctx.courseInfoMap.get(node.name);
       const diff = info ? ctx.courseSemester - info.semester : 2;

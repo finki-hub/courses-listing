@@ -4,8 +4,6 @@ import { type CourseInfo, parsePrerequisite } from '@/lib/prerequisite';
 import {
   buildSimulatorCourse,
   compareBySemesterAndName,
-  isRequired,
-  pruneElectivePrereqs,
   type SimulatorCourse,
 } from '@/lib/simulator';
 import {
@@ -35,28 +33,13 @@ export const useSimulatorCourses = (
     return courses;
   });
 
-  const electiveCourses = createMemo(() => {
-    const set = new Set<string>();
-    for (const c of simulatorCourses()) {
-      if (c.programState && !isRequired(c.programState)) {
-        set.add(c.name);
-      }
-    }
-    return set;
-  });
-
   const parsedCourses = createMemo<SimulatorCourse[]>(() => {
     const list = simulatorCourses();
     const names = list.map((c) => c.name);
-    const electives = electiveCourses();
-    return list.map((c) => {
-      const rawPrereqNode = parsePrerequisite(c.prerequisite, names);
-      return {
-        ...c,
-        prereqNode: pruneElectivePrereqs(rawPrereqNode, electives),
-        rawPrereqNode,
-      };
-    });
+    return list.map((c) => ({
+      ...c,
+      prereqNode: parsePrerequisite(c.prerequisite, names),
+    }));
   });
 
   const courseInfoMap = createMemo<Map<string, CourseInfo>>(() => {
@@ -71,5 +54,5 @@ export const useSimulatorCourses = (
     return map;
   });
 
-  return { courseInfoMap, electiveCourses, parsedCourses };
+  return { courseInfoMap, parsedCourses };
 };
