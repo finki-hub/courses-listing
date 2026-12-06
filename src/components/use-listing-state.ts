@@ -27,6 +27,9 @@ import {
 
 const SEARCH_URL_DELAY_MS = 300;
 
+const inactive = (accreditation: CatalogAccreditation | null): boolean =>
+  accreditation !== null && isInactiveAccreditation(accreditation);
+
 const sanitizeLinkedFilters = (filters: ListingFilters): ListingFilters => {
   if (filters.cycle === 'master') {
     return {
@@ -46,13 +49,12 @@ const sanitizeLinkedFilters = (filters: ListingFilters): ListingFilters => {
   const keepsProgram =
     filters.program === null ||
     getListingPrograms(accreditation).includes(filters.program);
+  // The deactivated accreditation's courses have no levels.
+  const level = inactive(accreditation) ? null : filters.level;
   return keepsProgram
-    ? { ...filters, accreditation }
-    : { ...filters, accreditation, program: null, programState: null };
+    ? { ...filters, accreditation, level }
+    : { ...filters, accreditation, level, program: null, programState: null };
 };
-
-const inactive = (accreditation: CatalogAccreditation | null): boolean =>
-  accreditation !== null && isInactiveAccreditation(accreditation);
 
 // Listing filters and sort, restored from and mirrored to the URL.
 export const useListingState = () => {

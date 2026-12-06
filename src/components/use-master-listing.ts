@@ -112,7 +112,7 @@ export const useMasterListing = (
 
   const entries = (course: CourseRaw): readonly ProgramCourse[] =>
     getProgramEntries(index(), course);
-  const accreditationOf = (code: string): string | undefined => {
+  const accreditationOf = (code: string): ListingAccreditation | undefined => {
     const program = programs().get(code);
     return program === undefined ? undefined : getProgramAccreditation(program);
   };
@@ -172,6 +172,8 @@ export const useMasterListing = (
     loading: masterData.loading,
     masterCourses,
     matches,
+    // The accreditation a master's program belongs to, if the data has it.
+    programAccreditation: accreditationOf,
     programCodes: createMemo(() => masterPrograms().map(({ code }) => code)),
     programEcts: (code: string): null | number =>
       programs().get(code)?.ects ?? null,

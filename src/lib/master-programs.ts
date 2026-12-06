@@ -119,13 +119,28 @@ export const DEFAULT_MASTER_ACCREDITATION: ListingAccreditation = '2023';
 
 const CODE_YEAR = /(?<year>\d{2})_\d+$/u;
 
+const LISTING_ACCREDITATIONS: ReadonlySet<string> = new Set([
+  '2011',
+  '2013',
+  '2018',
+  '2023',
+]);
+
+const isListingAccreditation = (
+  value: string | undefined,
+): value is ListingAccreditation =>
+  value !== undefined && LISTING_ACCREDITATIONS.has(value);
+
 // A program's accreditation, else the year in its code (KN18_1 is 2018).
+// A program that names neither is listed with the newest, so it and its
+// courses never drop out of the master's view.
 export const getProgramAccreditation = (
   program: DegreeProgram,
-): string | undefined => {
-  if (program.accreditation) return program.accreditation;
+): ListingAccreditation => {
   const year = CODE_YEAR.exec(program.code)?.groups?.['year'];
-  return year === undefined ? undefined : `20${year}`;
+  const value =
+    program.accreditation ?? (year === undefined ? undefined : `20${year}`);
+  return isListingAccreditation(value) ? value : DEFAULT_MASTER_ACCREDITATION;
 };
 
 export const getMasterPrograms = (

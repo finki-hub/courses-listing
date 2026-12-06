@@ -35,6 +35,16 @@ type EnrollmentHistoryTableProps = {
 
 export const EnrollmentHistoryTable = (props: EnrollmentHistoryTableProps) => {
   const { language, t } = useLanguage();
+  // From the newest year back to the course's first one with students: the
+  // catalog's history starts long before most courses did.
+  const years = () => {
+    const oldest = Math.max(
+      ...props.metrics.entries.map((entry) =>
+        ACADEMIC_YEARS.indexOf(entry.year),
+      ),
+    );
+    return oldest < 0 ? ACADEMIC_YEARS : ACADEMIC_YEARS.slice(0, oldest + 1);
+  };
   return (
     <div class="bg-card rounded-lg border">
       <Table>
@@ -48,7 +58,7 @@ export const EnrollmentHistoryTable = (props: EnrollmentHistoryTableProps) => {
           </TableRow>
         </TableHeader>
         <TableBody>
-          <For each={ACADEMIC_YEARS}>
+          <For each={years()}>
             {(year) => {
               const entry = () =>
                 props.metrics.entries.find((item) => item.year === year);

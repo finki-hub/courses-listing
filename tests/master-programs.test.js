@@ -11,6 +11,7 @@ const {
   getMasterCredits,
   getMasterPrograms,
   getMasterSeason,
+  getProgramAccreditation,
   getProgramEntries,
   getProgramTitle,
   groupProgramEntries,
@@ -184,4 +185,14 @@ test('a program without a degree title goes by its name', () => {
   };
   assert.equal(getProgramTitle(program, 'EDU13_1', 'mk'), 'Едукација со ИКТ');
   assert.equal(getProgramTitle(program, 'EDU13_1', 'en'), 'Едукација со ИКТ');
+});
+
+test("a program's accreditation falls back to its code, then the newest", () => {
+  assert.equal(getProgramAccreditation(degreeProgram('KN18_1', null)), '2018');
+  assert.equal(
+    getProgramAccreditation(degreeProgram('KN11_2', '2011')),
+    '2011',
+  );
+  // Neither recorded nor in the code: never dropped from the master's view.
+  assert.equal(getProgramAccreditation(degreeProgram('DS', null)), '2023');
 });

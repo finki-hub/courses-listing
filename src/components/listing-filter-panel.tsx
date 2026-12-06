@@ -303,7 +303,7 @@ const ProgramSection = (props: SectionProps) => {
     const name = getStudyProgramName(
       code,
       t(),
-      props.filters.accreditation ?? undefined,
+      getCurriculumAccreditation(props.filters.accreditation),
     );
     return name === undefined ? short : `${short}: ${name}`;
   };

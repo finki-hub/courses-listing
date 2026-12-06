@@ -92,4 +92,15 @@ test.describe('accreditations', () => {
     await older.getByText('Accreditation 2013').click();
     await expect(older.getByText('KN13_1')).toBeVisible();
   });
+
+  test('links keep their meaning across accreditations', async ({ page }) => {
+    // 2013 courses have no levels: a linked level is dropped.
+    await page.goto('/?acc=2013&level=2');
+    await expect(page.getByText(COURSE_COUNT)).toHaveText('1 course');
+
+    // A master's program from before the picker opens its accreditation.
+    await page.goto('/?cycle=master&prog=KN13_1');
+    await expect(page).toHaveURL(MASTER_2013_PARAM);
+    await expect(page.getByText(COURSE_COUNT)).toHaveText('1 course');
+  });
 });

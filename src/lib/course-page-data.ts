@@ -40,7 +40,11 @@ export const getCoursePageData = (course: CourseRaw): CoursePageData => {
     '@context': 'https://schema.org',
     '@type': 'Course',
     alternateName: firstValue(course['name-en']),
-    courseCode: firstValue(course['2023-code'], course['2018-code']),
+    courseCode: firstValue(
+      course['2023-code'],
+      course['2018-code'],
+      course['2013-code'],
+    ),
     coursePrerequisites: firstValue(
       course['2023-prerequisite'],
       course['2018-prerequisite'],

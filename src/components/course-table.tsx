@@ -197,7 +197,9 @@ const useListingSearchAnalytics = (deps: AnalyticsDeps) =>
     };
   });
 
-// A linked master's program that the data doesn't know matches nothing.
+// A linked master's program of another accreditation than the default
+// opens that accreditation (links from before the picker name no
+// accreditation); one the data doesn't know matches nothing.
 const useDropUnknownProgram = (
   listing: ReturnType<typeof useListingState>,
   masters: MasterListing,
@@ -207,14 +209,20 @@ const useDropUnknownProgram = (
     () =>
       [
         listing.filters().program,
+        listing.filters().accreditation,
         master(),
         masters.loaded(),
         masters.programCodes(),
       ] as const,
-    ([program, isMaster, loaded, codes]) => {
-      if (program !== null && isMaster && loaded && !codes.includes(program)) {
-        listing.updateFilters({ program: null, programState: null });
-      }
+    ([program, chosen, isMaster, loaded, codes]) => {
+      if (program === null || !isMaster || !loaded || codes.includes(program))
+        return;
+      const accreditation = masters.programAccreditation(program);
+      listing.updateFilters(
+        chosen === null && accreditation !== undefined
+          ? { accreditation }
+          : { program: null, programState: null },
+      );
     },
   );
 };
