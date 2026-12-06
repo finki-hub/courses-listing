@@ -474,8 +474,11 @@ export const sq = {
       description:
         'Zgjidhni akreditimin dhe programin e studimit ku jeni regjistruar. Mund t’i ndryshoni më vonë.',
       dismiss: 'Jo tani',
-      passedHint:
-        '{count} lëndë të detyrueshme të semestrave të mëparshëm janë shënuar si të kaluara. Shënoni edhe lëndët zgjedhore që keni kaluar.',
+      passedHint: {
+        one: '{count} lëndë e detyrueshme e semestrave të mëparshëm është shënuar si e kaluar. Shënoni edhe lëndët zgjedhore që keni kaluar.',
+        other:
+          '{count} lëndë të detyrueshme të semestrave të mëparshëm janë shënuar si të kaluara. Shënoni edhe lëndët zgjedhore që keni kaluar.',
+      },
       program: 'Programi i studimit',
       semester: 'Në cilin semestër jeni?',
       semesterInfo:

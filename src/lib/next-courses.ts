@@ -64,6 +64,24 @@ export const getReferenceYear = (
     courses.some((course) => getEnrollmentForYear(course.raw, year) > 0),
   );
 
+// The prerequisite graph depends only on the course list, which stays the
+// same while statuses and filters change, so it is built once per list.
+const unlocksCache = new WeakMap<
+  readonly SimulatorCourse[],
+  ReadonlyMap<string, readonly string[]>
+>();
+const getUnlocks = (
+  courses: readonly SimulatorCourse[],
+): ReadonlyMap<string, readonly string[]> => {
+  let unlocks = unlocksCache.get(courses);
+  // eslint-disable-next-line e18e/prefer-get-or-insert -- WeakMap.prototype.getOrInsertComputed is Baseline newly-available (Feb 2026), unsupported on Safari < 26.2, and this build ships no runtime polyfill.
+  if (!unlocks) {
+    unlocks = buildPrerequisiteGraph(courses).unlocks;
+    unlocksCache.set(courses, unlocks);
+  }
+  return unlocks;
+};
+
 const isCandidate = (course: SimulatorCourse, context: NextCoursesContext) => {
   const status = context.statuses[course.name];
   const required = isRequired(course.programState);
@@ -103,7 +121,7 @@ export const rankNextCourses = (
 ): { items: NextCourse[]; year: AcademicYear | undefined } => {
   const candidates = courses.filter((course) => isCandidate(course, context));
   const year = getReferenceYear(candidates);
-  const { unlocks } = buildPrerequisiteGraph(courses);
+  const unlocks = getUnlocks(courses);
   const items = candidates
     .map((course) => ({
       course,

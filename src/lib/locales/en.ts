@@ -465,8 +465,11 @@ export const en = {
       description:
         'Choose the accreditation and study program you are enrolled in. You can change them later.',
       dismiss: 'Not now',
-      passedHint:
-        '{count} required courses of your earlier semesters are marked as passed. Mark the electives you passed as well.',
+      passedHint: {
+        one: '{count} required course of your earlier semesters is marked as passed. Mark the electives you passed as well.',
+        other:
+          '{count} required courses of your earlier semesters are marked as passed. Mark the electives you passed as well.',
+      },
       program: 'Study program',
       semester: 'Which semester are you in?',
       semesterInfo:

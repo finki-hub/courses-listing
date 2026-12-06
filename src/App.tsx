@@ -72,11 +72,21 @@ const PAGE_VALUES: ReadonlySet<string> = new Set([
 
 const isPage = (value: string): value is Page => PAGE_VALUES.has(value);
 
-// Starts loading a lazy tab before it is opened.
 const PAGE_PRELOADS: Partial<Record<Page, () => Promise<unknown>>> = {
   equivalencies: CourseEquivalencies.preload,
   prerequisites: PrerequisiteExplorer.preload,
   simulator: EnrollmentSimulator.preload,
+};
+
+// Starts loading a lazy tab before it is opened. A failed load is ignored
+// here: `lazy` forgets it, so opening the tab tries again and shows the
+// error boundary if it still fails.
+const preloadPage = async (page: Page): Promise<void> => {
+  try {
+    await PAGE_PRELOADS[page]?.();
+  } catch {
+    // Retried when the tab is opened.
+  }
 };
 
 const PAGE_ICONS: Record<Page, (props: IconProps) => JSX.Element> = {
@@ -264,10 +274,10 @@ const App = () => {
                     setPage(tab.value);
                   }}
                   onFocus={() => {
-                    void PAGE_PRELOADS[tab.value]?.();
+                    void preloadPage(tab.value);
                   }}
                   onPointerEnter={() => {
-                    void PAGE_PRELOADS[tab.value]?.();
+                    void preloadPage(tab.value);
                   }}
                   type="button"
                 >

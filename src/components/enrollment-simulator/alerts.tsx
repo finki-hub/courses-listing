@@ -2,7 +2,7 @@ import { Show } from 'solid-js';
 
 import { ALERT_STYLES } from '@/lib/alert-styles';
 import { useCourseNames } from '@/lib/course-names-context';
-import { interpolate } from '@/lib/i18n';
+import { formatCount, interpolate } from '@/lib/i18n';
 import { useLanguage } from '@/lib/LanguageProvider';
 import { type GraduationEligibility } from '@/lib/simulator';
 
@@ -114,14 +114,17 @@ export const ElectivesHint = (props: {
   onDismiss: () => void;
   onShowElectives: () => void;
 }) => {
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
   return (
     <div
       class={`${ALERT_STYLES.info} flex flex-wrap items-center justify-between gap-x-3 gap-y-2`}
       role="status"
     >
       <span>
-        {interpolate(t().simulator.setup.passedHint, { count: props.count })}
+        {formatCount(t().simulator.setup.passedHint, {
+          count: props.count,
+          language: language(),
+        })}
       </span>
       <span class="flex flex-wrap gap-2">
         <button

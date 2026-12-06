@@ -24,8 +24,6 @@ import {
 const ACCREDITATIONS: readonly Accreditation[] = ['2023', '2018'];
 
 const FINKI_SUBJECT_BASE = 'https://www.finki.ukim.mk/mk/subject/';
-// The FINKI Hub server; the course data says whether a course has a channel
-// there, not the channel itself.
 // The full names behind the program abbreviations, folded away: hovering
 // an abbreviation shows its name too, but touch screens cannot hover.
 const ProgramLegend = (props: { details: AccreditationDetails[] }) => {
@@ -63,6 +61,8 @@ const ProgramLegend = (props: { details: AccreditationDetails[] }) => {
   );
 };
 
+// The FINKI Hub server; the course data says whether a course has a channel
+// there, not the channel itself.
 export const FINKI_HUB_DISCORD_URL =
   'https://discord.gg/finki-studenti-810997107376914444';
 

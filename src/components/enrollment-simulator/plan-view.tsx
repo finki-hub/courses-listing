@@ -1,10 +1,10 @@
 import { type JSX } from '@solidjs/web';
-import { For, Show } from 'solid-js';
+import { createMemo, For, Show } from 'solid-js';
 
 import { EmptyState } from '@/components/ui/empty-state';
 import { CalendarRange } from '@/components/ui/icons';
 import { SectionHeader } from '@/components/ui/page-header';
-import { Select } from '@/components/ui/select';
+import { Select, type SelectOption } from '@/components/ui/select';
 import { useCourseNames } from '@/lib/course-names-context';
 import { interpolate } from '@/lib/i18n';
 import { useLanguage } from '@/lib/LanguageProvider';
@@ -71,18 +71,33 @@ export const PlanView = (props: PlanViewProps) => {
       : interpolate(t().simulator.semesterTitle, { semester });
   };
 
-  // The courses still to place that can go in a semester (by its season),
-  // regardless of the filters that narrow the list beside the semesters.
-  const addable = (semester: number) =>
-    props.addable
-      .filter((course) =>
-        getPlanOptions(course, props.start).includes(semester),
-      )
+  // For each semester, the courses still to place that can go in it (by its
+  // season), regardless of the filters that narrow the list beside the
+  // semesters. Built once per change, for every semester at once.
+  const addableBySemester = createMemo(() => {
+    const options = props.addable
       .map((course) => ({
         label: names().courseName(course.name),
+        semesters: getPlanOptions(course, props.start),
         value: course.name,
       }))
       .toSorted((a, b) => LABEL_COLLATOR.compare(a.label, b.label));
+    const bySemester = new Map<number, SelectOption[]>();
+    for (const { label, semesters, value } of options) {
+      for (const semester of semesters) {
+        let list = bySemester.get(semester);
+        // eslint-disable-next-line e18e/prefer-get-or-insert -- Map.prototype.getOrInsert is Baseline newly-available (Feb 2026), unsupported on Safari < 26.2, and this build ships no runtime polyfill.
+        if (!list) {
+          list = [];
+          bySemester.set(semester, list);
+        }
+        list.push({ label, value });
+      }
+    }
+    return bySemester;
+  });
+  const addable = (semester: number): SelectOption[] =>
+    addableBySemester().get(semester) ?? [];
 
   const nothingPlanned = () =>
     props.evaluation.semesters.every((entry) => entry.courses.length === 0);

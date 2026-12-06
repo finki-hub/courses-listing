@@ -4,7 +4,8 @@ import { onCleanup } from 'solid-js';
 export const SEARCH_SHORTCUT_ATTRIBUTE = 'data-search-shortcut';
 export const SEARCH_SHORTCUT_KEY = '/';
 
-const TYPING_SELECTOR = 'input, textarea, select, [contenteditable="true"]';
+const TYPING_SELECTOR =
+  'input, textarea, select, [contenteditable]:not([contenteditable="false"])';
 
 /**
  * Whether a key press should move focus to the search: a plain `/` typed
@@ -49,10 +50,15 @@ const findVisibleSearch = (): HTMLInputElement | undefined =>
     ),
   ].find((input) => !input.disabled && input.getClientRects().length > 0);
 
+// Only a shown dialog counts, in case one stays mounted while closed.
+const hasVisibleDialog = (): boolean =>
+  [...document.querySelectorAll('[role="dialog"]')].some(
+    (dialog) => dialog.getClientRects().length > 0,
+  );
+
 const onKeyDown = (event: KeyboardEvent) => {
   // An open dialog owns the keyboard; the page's search sits behind it.
-  if (!isSearchShortcut(event) || document.querySelector('[role="dialog"]'))
-    return;
+  if (!isSearchShortcut(event) || hasVisibleDialog()) return;
   const input = findVisibleSearch();
   if (!input) return;
   event.preventDefault();

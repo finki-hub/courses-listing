@@ -464,8 +464,11 @@ export const tr = {
       description:
         'Kayıtlı olduğunuz akreditasyonu ve öğrenim programını seçin. Daha sonra değiştirebilirsiniz.',
       dismiss: 'Şimdi değil',
-      passedHint:
-        'Önceki yarıyıllarınızın {count} zorunlu dersi geçilmiş olarak işaretlendi. Geçtiğiniz seçmeli dersleri de işaretleyin.',
+      passedHint: {
+        one: 'Önceki yarıyıllarınızın {count} zorunlu dersi geçilmiş olarak işaretlendi. Geçtiğiniz seçmeli dersleri de işaretleyin.',
+        other:
+          'Önceki yarıyıllarınızın {count} zorunlu dersi geçilmiş olarak işaretlendi. Geçtiğiniz seçmeli dersleri de işaretleyin.',
+      },
       program: 'Öğrenim programı',
       semester: 'Kaçıncı yarıyıldasınız?',
       semesterInfo:
