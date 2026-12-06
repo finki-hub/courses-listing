@@ -18,9 +18,10 @@ const fetchCoursePages = async (env, url) => {
 };
 
 // Concurrent requests share one fetch; it never rejects.
-const loadCoursePages = (env, url) => {
+const loadCoursePages = async (env, url) => {
   cache.coursePages ??= fetchCoursePages(env, url);
-  return cache.coursePages;
+  const pages = await cache.coursePages;
+  return pages ?? {};
 };
 
 const setContent = (value) => ({

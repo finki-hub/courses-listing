@@ -18,7 +18,7 @@ const FINKI = {
   sameAs: 'https://finki.ukim.mk',
 };
 
-const LESS_THAN_ESCAPE = '\\u003C';
+const LESS_THAN_ESCAPE = String.raw`\u003C`;
 
 const firstValue = (...values: Array<string | undefined>) =>
   values.find((value) => value !== undefined && value.trim() !== '');
