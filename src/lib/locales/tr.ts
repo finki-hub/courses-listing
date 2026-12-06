@@ -44,6 +44,7 @@ export const tr = {
     prerequisites: 'Ön koşullar',
     professors: 'Öğretim üyeleri',
     programs: 'Öğrenim programları',
+    programsLegend: 'Kısaltmaların anlamı',
     requiredFor: 'Şunlar için gerekli',
     showAllRequired: 'Tümünü göster ({count})',
     showFewerRequired: 'Daha az göster',
@@ -246,11 +247,15 @@ export const tr = {
   nextCourses: {
     credits: '{credits} kredi',
     description:
-      'Sonra alabileceğiniz dersler: henüz alınmamış, ön koşulları sağlanmış ve seviye sınırları içinde. Önce zorunlu dersler, ardından yarıyıla ve alan öğrenci sayısına göre seçmeli dersler gelir.',
+      'Sonra alabileceğiniz dersler: henüz alınmamış, ön koşulları sağlanmış ve seviye sınırları içinde. Önce zorunlu dersler, ardından yarıyıla göre seçmeli dersler gelir; bir yarıyıl içinde önce daha fazla dersin önünü açanlar, sonra daha çok öğrencinin aldıkları gelir.',
     empty: 'Bu yarıyılda alınabilecek ders yok.',
     enrolled: '{year} yılında {count} öğrenci',
     forSeason: { summer: 'Bahar yarıyılı', winter: 'Güz yarıyılı' },
     markListened: 'Kayıtlı işaretle',
+    unlocks: {
+      one: '{count} dersin önünü açar',
+      other: '{count} dersin önünü açar',
+    },
     upcoming: '(bir sonraki)',
   },
   pageIntro: {
@@ -260,6 +265,8 @@ export const tr = {
       'Sonra hangi derslere kaydolabileceğinizi görmek, kredilerinizi takip etmek ve gelecek dönemleri planlamak için aldığınız veya geçtiğiniz dersleri işaretleyin.',
   },
   planner: {
+    addCourse: 'Ders ekle…',
+    addTo: '{semester} için ders ekle',
     addToPlan: 'Plana ekle',
     description:
       'Henüz almadığınız dersleri kalan yarıyıllarınıza planlayın. Daha önce planlanan dersler sonrakiler için geçilmiş sayılır; her ders yalnızca kendi dönemindeki yarıyıllara konabilir.',
@@ -456,7 +463,14 @@ export const tr = {
       choose: 'Bir program seçin',
       description:
         'Kayıtlı olduğunuz akreditasyonu ve öğrenim programını seçin. Daha sonra değiştirebilirsiniz.',
+      dismiss: 'Şimdi değil',
+      passedHint:
+        'Önceki yarıyıllarınızın {count} zorunlu dersi geçilmiş olarak işaretlendi. Geçtiğiniz seçmeli dersleri de işaretleyin.',
       program: 'Öğrenim programı',
+      semester: 'Kaçıncı yarıyıldasınız?',
+      semesterInfo:
+        'Önceki yarıyılların zorunlu dersleri geçilmiş olarak işaretlenir; yalnızca istisnaları düzeltirsiniz.',
+      showElectives: 'Seçmelileri göster',
       start: 'Başla',
       title: 'Simülatörü ayarlayın',
     },

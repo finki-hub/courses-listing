@@ -8,6 +8,8 @@ type PageHeaderProps = {
   actions?: JSX.Element;
   class?: string;
   description?: string;
+  /** Hides the description on phones, where it pushes the content down. */
+  descriptionDesktopOnly?: boolean;
   title: string;
 };
 
@@ -22,7 +24,12 @@ export const PageHeader = (props: PageHeaderProps) => (
     <div class="min-w-0 space-y-1">
       <h2 class="text-page font-semibold">{props.title}</h2>
       <Show when={props.description}>
-        <p class="text-muted-foreground max-w-prose text-sm">
+        <p
+          class={cn(
+            'text-muted-foreground max-w-prose text-sm',
+            props.descriptionDesktopOnly && 'hidden sm:block',
+          )}
+        >
           {props.description}
         </p>
       </Show>

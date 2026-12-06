@@ -43,13 +43,19 @@ const CourseButton = (props: {
 };
 
 // A course's name as the accreditation wrote it, under its translation, so a
-// rename still shows when both names translate the same.
-const WrittenName = (props: { name: string }) => {
+// rename still shows when both names translate the same. `emphasized` makes
+// it as prominent as the translation when it is the only visible change.
+const WrittenName = (props: { emphasized?: boolean; name: string }) => {
   const names = useCourseNames();
   return (
     <Show when={names().courseName(props.name) !== props.name}>
       <span
-        class="text-muted-foreground text-xs text-pretty"
+        class={cn(
+          'text-pretty',
+          props.emphasized
+            ? 'text-foreground text-sm font-medium'
+            : 'text-muted-foreground text-xs',
+        )}
         lang="mk"
       >
         {props.name}
@@ -77,13 +83,23 @@ const AccreditationLabel = (props: { children: JSX.Element }) => (
 const Side = (props: {
   accreditation: Accreditation;
   code: string | undefined;
+  /** Whether the written name is the only sign of the rename. */
+  emphasizeWritten?: boolean;
   name: string;
   onOpen: OpenEquivalencyCourse;
 }) => (
   <div class="flex min-w-0 flex-col gap-1">
     <AccreditationLabel>{props.accreditation}</AccreditationLabel>
-    <CourseButton {...props} />
-    <WrittenName name={props.name} />
+    <CourseButton
+      accreditation={props.accreditation}
+      code={props.code}
+      name={props.name}
+      onOpen={props.onOpen}
+    />
+    <WrittenName
+      emphasized={props.emphasizeWritten}
+      name={props.name}
+    />
     <Code code={props.code} />
   </div>
 );
@@ -94,6 +110,11 @@ const RenamedCard = (props: {
   pair: EquivalencyPair;
 }) => {
   const { t } = useLanguage();
+  const names = useCourseNames();
+  // When both names translate the same, the written names carry the rename.
+  const translatesSame = () =>
+    names().courseName(props.pair.accreditation2018.name) ===
+    names().courseName(props.pair.accreditation2023.name);
   return (
     <article class={cn(CARD_CLASS, 'border-warning-border')}>
       <span class={cn(TAG_CLASS, 'bg-warning-soft text-warning')}>
@@ -103,6 +124,7 @@ const RenamedCard = (props: {
         <Side
           accreditation="2018"
           code={props.pair.accreditation2018.code}
+          emphasizeWritten={translatesSame()}
           name={props.pair.accreditation2018.name}
           onOpen={props.onOpen}
         />
@@ -116,6 +138,7 @@ const RenamedCard = (props: {
         <Side
           accreditation="2023"
           code={props.pair.accreditation2023.code}
+          emphasizeWritten={translatesSame()}
           name={props.pair.accreditation2023.name}
           onOpen={props.onOpen}
         />

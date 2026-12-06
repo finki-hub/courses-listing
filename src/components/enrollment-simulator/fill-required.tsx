@@ -1,4 +1,4 @@
-import { createSignal } from 'solid-js';
+import { createSignal, Show } from 'solid-js';
 
 import { Wand2 } from '@/components/ui/icons';
 import { InfoTip } from '@/components/ui/info-tip';
@@ -44,13 +44,12 @@ export const FillRequired = (props: FillRequiredProps) => {
           {t().planner.fill}
         </button>
         <InfoTip text={t().planner.fillInfo} />
-        <span class="text-muted-foreground text-sm">
-          {props.remaining === 0
-            ? t().planner.nothingToFill
-            : interpolate(t().planner.unplannedRequired, {
-                count: props.remaining,
-              })}
-        </span>
+        {/* The count of what is left shows once, in the plan summary below. */}
+        <Show when={props.remaining === 0}>
+          <span class="text-muted-foreground text-sm">
+            {t().planner.nothingToFill}
+          </span>
+        </Show>
       </div>
       <undo.Notice
         message={interpolate(t().planner.filled, { count: added() })}

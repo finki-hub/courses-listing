@@ -1,4 +1,5 @@
 import { type CourseStatus } from '@/lib/prerequisite';
+import { buildPrerequisiteGraph } from '@/lib/prerequisite-graph';
 import {
   compareBySemesterAndName,
   getExclusiveProjectBlocker,
@@ -17,6 +18,8 @@ export type NextCourse = {
   course: SimulatorCourse;
   enrollment: number;
   required: boolean;
+  /** How many courses name this one in their prerequisite. */
+  unlocks: number;
 };
 
 export type NextCoursesContext = {
@@ -78,6 +81,7 @@ const isCandidate = (course: SimulatorCourse, context: NextCoursesContext) => {
 const compareNextCourses = (a: NextCourse, b: NextCourse) =>
   Number(b.required) - Number(a.required) ||
   a.course.semester - b.course.semester ||
+  b.unlocks - a.unlocks ||
   (a.required ? 0 : b.enrollment - a.enrollment) ||
   compareBySemesterAndName(a.course, b.course);
 
@@ -85,7 +89,8 @@ const compareNextCourses = (a: NextCourse, b: NextCourse) =>
  * The courses a student can enrol in next: not yet taken, prerequisites met,
  * level limit not reached, offered in the given season and, optionally, of
  * the given level. Required courses
- * come first by semester; electives follow by semester, then by how many
+ * come first by semester; electives follow by semester. Within a semester,
+ * courses that open up more courses come first, then electives by how many
  * students enrolled in the reference year.
  *
  * @param courses - The simulator courses
@@ -98,11 +103,13 @@ export const rankNextCourses = (
 ): { items: NextCourse[]; year: AcademicYear | undefined } => {
   const candidates = courses.filter((course) => isCandidate(course, context));
   const year = getReferenceYear(candidates);
+  const { unlocks } = buildPrerequisiteGraph(courses);
   const items = candidates
     .map((course) => ({
       course,
       enrollment: year ? getEnrollmentForYear(course.raw, year) : 0,
       required: isRequired(course.programState),
+      unlocks: unlocks.get(course.name)?.length ?? 0,
     }))
     .toSorted(compareNextCourses);
   return { items, year };

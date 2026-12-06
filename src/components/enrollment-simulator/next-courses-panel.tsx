@@ -17,6 +17,7 @@ import { type NextCourse, type Season } from '@/lib/next-courses';
 import { getProgramStateKind } from '@/lib/simulator';
 import { type AcademicYear, getCourseTags } from '@/types/course';
 
+import { CourseNameButton } from './course-detail';
 import { PROGRAM_STATE_TONES, ROW_ACTION_CLASS } from './course-styles';
 
 type NextCoursesPanelProps = {
@@ -41,6 +42,12 @@ export const NextCoursesPanel = (props: NextCoursesPanelProps) => {
         semester: item.course.semester,
       }),
       interpolate(t().nextCourses.credits, { credits: item.course.credits }),
+      item.unlocks > 0
+        ? formatCount(t().nextCourses.unlocks, {
+            count: item.unlocks,
+            language: language(),
+          })
+        : undefined,
       item.enrollment > 0 && props.year
         ? interpolate(t().nextCourses.enrolled, {
             count: formatNumber(item.enrollment, language()),
@@ -80,9 +87,7 @@ export const NextCoursesPanel = (props: NextCoursesPanelProps) => {
               return (
                 <li class="grid gap-x-4 gap-y-2 px-3 py-2.5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:px-4">
                   <div class="min-w-0 space-y-1">
-                    <div class="text-sm font-medium leading-snug">
-                      {names().courseName(item.course.name)}
-                    </div>
+                    <CourseNameButton course={item.course} />
                     <div class="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
                       <Show when={kind()}>
                         {(k) => (

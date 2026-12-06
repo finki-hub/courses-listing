@@ -14,6 +14,7 @@ import {
 } from '@/lib/simulator-view';
 import { cn } from '@/lib/utils';
 
+import { CourseNameButton } from './course-detail';
 import { getStatusClass, PROGRAM_STATE_TONES } from './course-styles';
 
 const SHORT_STATUS_LABELS: Record<
@@ -82,14 +83,10 @@ export const CourseStatusRow = (props: CourseStatusRowProps) => {
       )}
     >
       <div class="min-w-0 space-y-1">
-        <div
-          class={cn(
-            'text-sm font-medium leading-snug',
-            locked() && 'text-muted-foreground',
-          )}
-        >
-          {name()}
-        </div>
+        <CourseNameButton
+          class={cn(locked() && 'text-muted-foreground')}
+          course={props.course}
+        />
         <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
           <Show when={kind()}>
             {(k) => (
@@ -98,6 +95,16 @@ export const CourseStatusRow = (props: CourseStatusRowProps) => {
               </StatusBadge>
             )}
           </Show>
+          {/* The same facts the plan view lists, so a course reads alike in
+              every view. */}
+          <span class="text-muted-foreground text-xs whitespace-nowrap">
+            {interpolate(t().nextCourses.credits, {
+              credits: props.course.credits,
+            })}
+            <Show when={props.course.level > 0}>
+              {' · '}L{props.course.level}
+            </Show>
+          </span>
           <Show when={props.atLimit && !locked()}>
             <span class="text-warning text-xs">
               {interpolate(t().simulator.locked.limit, {

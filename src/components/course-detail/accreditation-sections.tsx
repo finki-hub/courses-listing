@@ -13,7 +13,7 @@ import {
   groupDetailValues,
   indexCoursesByName,
 } from '@/lib/course-detail';
-import { getTagLabel, interpolate } from '@/lib/i18n';
+import { getStudyProgramName, getTagLabel, interpolate } from '@/lib/i18n';
 import { useLanguage } from '@/lib/LanguageProvider';
 import {
   type Accreditation,
@@ -26,6 +26,43 @@ const ACCREDITATIONS: readonly Accreditation[] = ['2023', '2018'];
 const FINKI_SUBJECT_BASE = 'https://www.finki.ukim.mk/mk/subject/';
 // The FINKI Hub server; the course data says whether a course has a channel
 // there, not the channel itself.
+// The full names behind the program abbreviations, folded away: hovering
+// an abbreviation shows its name too, but touch screens cannot hover.
+const ProgramLegend = (props: { details: AccreditationDetails[] }) => {
+  const { t } = useLanguage();
+  const programs = createMemo(() => {
+    const seen = new Map<string, string>();
+    for (const entry of props.details) {
+      for (const group of entry.programGroups) {
+        for (const program of group.programs) {
+          const name = getStudyProgramName(program.program, t());
+          if (name !== undefined) seen.set(program.label, name);
+        }
+      }
+    }
+    return [...seen];
+  });
+  return (
+    <Show when={programs().length > 0}>
+      <details class="text-xs">
+        <summary class="text-muted-foreground hover:text-foreground w-fit cursor-pointer">
+          {t().detail.programsLegend}
+        </summary>
+        <dl class="mt-1.5 grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1">
+          <For each={programs()}>
+            {([label, name]) => (
+              <>
+                <dt class="font-medium">{label}</dt>
+                <dd>{name}</dd>
+              </>
+            )}
+          </For>
+        </dl>
+      </details>
+    </Show>
+  );
+};
+
 export const FINKI_HUB_DISCORD_URL =
   'https://discord.gg/finki-studenti-810997107376914444';
 
@@ -243,6 +280,7 @@ export const AccreditationSections = (props: AccreditationSectionsProps) => {
                 </div>
               )}
             </For>
+            <ProgramLegend details={details()} />
           </div>
         </DetailSection>
       </Show>

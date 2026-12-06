@@ -119,9 +119,23 @@ export const RequiredForSection = (props: RequiredForSectionProps) => {
               const accreditation = () => list.accreditations[0] ?? '2023';
               return (
                 <div class="space-y-1.5">
-                  <Show when={lists().length > 1}>
+                  {/* Named whenever the list does not hold for every
+                      accreditation the course is in, so a 2018-only
+                      prerequisite does not read as a 2023 one. */}
+                  <Show
+                    when={
+                      lists().length > 1 ||
+                      list.accreditations.length < details().length
+                    }
+                  >
                     <p class="text-muted-foreground text-xs font-medium">
-                      {list.accreditations.join(', ')}
+                      {list.accreditations.length > 1
+                        ? interpolate(t().detail.accreditationYears, {
+                            years: list.accreditations.join(', '),
+                          })
+                        : interpolate(t().detail.accreditationYear, {
+                            year: accreditation(),
+                          })}
                     </p>
                   </Show>
                   <RequiredForList

@@ -26,7 +26,7 @@ export type PrerequisiteSegment = { course?: string; text: string };
 
 export type ProgramStateGroup = {
   kind: ProgramStateKind;
-  programs: Array<{ label: string; state: string }>;
+  programs: Array<{ label: string; program: string; state: string }>;
 };
 
 const PROGRAM_STATE_ORDER: readonly ProgramStateKind[] = [
@@ -49,7 +49,7 @@ export const getProgramStateGroups = (
     const kind = getProgramStateKind(state);
     if (state === undefined || kind === undefined) continue;
     const label = STUDY_PROGRAM_LABELS[program] ?? program;
-    groups.set(kind, [...(groups.get(kind) ?? []), { label, state }]);
+    groups.set(kind, [...(groups.get(kind) ?? []), { label, program, state }]);
   }
 
   return PROGRAM_STATE_ORDER.filter((kind) => groups.has(kind)).map((kind) => ({

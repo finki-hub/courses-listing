@@ -44,6 +44,7 @@ export const en = {
     prerequisites: 'Prerequisites',
     professors: 'Professors',
     programs: 'Study programs',
+    programsLegend: 'What the abbreviations mean',
     requiredFor: 'Required for',
     showAllRequired: 'Show all {count}',
     showFewerRequired: 'Show fewer',
@@ -246,7 +247,7 @@ export const en = {
   nextCourses: {
     credits: '{credits} credits',
     description:
-      'Courses you can take next: not yet taken, prerequisites met and within the level limits. Required courses come first, then electives by semester and by how many students took them.',
+      'Courses you can take next: not yet taken, prerequisites met and within the level limits. Required courses come first, then electives by semester; within a semester, courses that open up more courses come first, then the ones more students took.',
     empty: 'No courses are available in this semester.',
     enrolled: '{count} students in {year}',
     forSeason: {
@@ -254,6 +255,10 @@ export const en = {
       winter: 'Winter semester',
     },
     markListened: 'Mark enrolled',
+    unlocks: {
+      one: 'Opens up {count} course',
+      other: 'Opens up {count} courses',
+    },
     upcoming: '(the next one)',
   },
   pageIntro: {
@@ -263,6 +268,8 @@ export const en = {
       'Mark the courses you have taken to see what you can enroll in next, track your credits and plan the semesters ahead.',
   },
   planner: {
+    addCourse: 'Add a course…',
+    addTo: 'Add a course to {semester}',
     addToPlan: 'Add to plan',
     description:
       'Plan the courses you have not taken yet across your remaining semesters. Courses planned earlier count as passed for the later ones; each course can go only in semesters of its season.',
@@ -457,7 +464,14 @@ export const en = {
       choose: 'Choose a program',
       description:
         'Choose the accreditation and study program you are enrolled in. You can change them later.',
+      dismiss: 'Not now',
+      passedHint:
+        '{count} required courses of your earlier semesters are marked as passed. Mark the electives you passed as well.',
       program: 'Study program',
+      semester: 'Which semester are you in?',
+      semesterInfo:
+        'Required courses of earlier semesters are marked as passed, so you only adjust the exceptions.',
+      showElectives: 'Show electives',
       start: 'Start',
       title: 'Set up the simulator',
     },

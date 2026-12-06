@@ -105,3 +105,44 @@ export const GraduationAlert = (props: GraduationAlertProps) => {
     </Show>
   );
 };
+
+// After a setup past the first semester: the required courses are marked,
+// and the electives the student passed are the part left to them.
+export const ElectivesHint = (props: {
+  /** How many required courses the setup marked as passed. */
+  count: number;
+  onDismiss: () => void;
+  onShowElectives: () => void;
+}) => {
+  const { t } = useLanguage();
+  return (
+    <div
+      class={`${ALERT_STYLES.info} flex flex-wrap items-center justify-between gap-x-3 gap-y-2`}
+      role="status"
+    >
+      <span>
+        {interpolate(t().simulator.setup.passedHint, { count: props.count })}
+      </span>
+      <span class="flex flex-wrap gap-2">
+        <button
+          class="bg-card text-foreground hover:bg-muted min-h-8 rounded-md border px-3 text-sm font-medium transition-colors"
+          onClick={() => {
+            props.onShowElectives();
+          }}
+          type="button"
+        >
+          {t().simulator.setup.showElectives}
+        </button>
+        <button
+          class="text-foreground hover:bg-muted min-h-8 rounded-md px-3 text-sm font-medium transition-colors"
+          onClick={() => {
+            props.onDismiss();
+          }}
+          type="button"
+        >
+          {t().simulator.setup.dismiss}
+        </button>
+      </span>
+    </div>
+  );
+};
