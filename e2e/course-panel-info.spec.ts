@@ -92,7 +92,7 @@ test.describe('last offered', () => {
     await page
       .getByRole('textbox', { name: 'Search courses' })
       .fill(AGENT_NAME);
-    await expect(page.getByRole('button', { name: AGENT_CARD })).toContainText(
+    await expect(page.getByRole('link', { name: AGENT_CARD })).toContainText(
       'Last: 2025/26',
     );
   });

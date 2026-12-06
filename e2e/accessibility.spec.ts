@@ -219,7 +219,7 @@ test.describe('keyboard', () => {
     page,
   }) => {
     await page.goto('/?q=advanced%20programming');
-    const course = page.getByRole('button', { name: ADVANCED_PROGRAMMING });
+    const course = page.getByRole('link', { name: ADVANCED_PROGRAMMING });
     await course.focus();
     await page.keyboard.press('Enter');
     await expect(page.getByRole('dialog')).toBeVisible();

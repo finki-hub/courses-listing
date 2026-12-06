@@ -177,13 +177,18 @@ const App = () => {
     <AppNavigationContext value={navigation}>
       <header class="bg-card border-b">
         <div class="container mx-auto flex min-h-16 items-center gap-3 py-2">
-          <img
-            alt={t().brand}
-            class="h-10 w-10 shrink-0 object-contain sm:h-11 sm:w-11"
-            height="129"
-            src="/logo-small.png"
-            width="144"
-          />
+          <a
+            class="shrink-0"
+            href="https://finki-hub.com"
+          >
+            <img
+              alt={t().brand}
+              class="block h-10 w-10 object-contain sm:h-11 sm:w-11"
+              height="129"
+              src="/logo-small.png"
+              width="144"
+            />
+          </a>
           <h1 class="min-w-0 flex-1 text-[15px] leading-tight font-bold tracking-tight wrap-break-word sm:text-lg">
             {t().appTitle}
           </h1>

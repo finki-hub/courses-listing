@@ -6,6 +6,7 @@ const COURSE_COUNT = /^\d+ courses?$/u;
 const QUERY_PARAM = /[?&]q=advanced/u;
 const COURSE_PARAM = /[?&]course=F23L3W140/u;
 const ANY_COURSE_PARAM = /course=/u;
+const COURSE_TITLE = /^Advanced programming · /u;
 const MASTER_PARAM = /[?&]cycle=master/u;
 // The table names the button after the course; phone cards add details.
 const ADVANCED_PROGRAMMING = /^Advanced programming(?: |$)/u;
@@ -31,17 +32,22 @@ test.describe('course listing', () => {
       page.getByRole('textbox', { name: 'Search courses' }),
     ).toHaveValue('advanced programming');
     await expect(
-      page.getByRole('button', { name: ADVANCED_PROGRAMMING }),
+      page.getByRole('link', { name: ADVANCED_PROGRAMMING }),
     ).toBeVisible();
   });
 
   test('a course opens in a linked dialog', async ({ page }) => {
     await page.goto('/');
-    await page.getByRole('button', { name: ADVANCED_PROGRAMMING }).click();
+    await page.getByRole('link', { name: ADVANCED_PROGRAMMING }).click();
 
     const dialog = page.getByRole('dialog', { name: 'Advanced programming' });
     await expect(dialog).toBeVisible();
     await expect(page).toHaveURL(COURSE_PARAM);
+    await expect(page).toHaveTitle(COURSE_TITLE);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      'href',
+      COURSE_PARAM,
+    );
     await expect(
       dialog.getByRole('heading', { name: 'Prerequisites' }),
     ).toBeVisible();
@@ -52,6 +58,7 @@ test.describe('course listing', () => {
     await page.keyboard.press('Escape');
     await expect(dialog).toBeHidden();
     await expect(page).not.toHaveURL(ANY_COURSE_PARAM);
+    await expect(page).not.toHaveTitle(COURSE_TITLE);
 
     await page.goto('/?course=F23L3W140');
     await expect(
@@ -194,7 +201,7 @@ test.describe('course listing', () => {
         return { left: rect.left, width: rect.width };
       });
     const before = await headerBox();
-    await page.locator('tbody td:first-child button').first().click();
+    await page.locator('tbody td:first-child a').first().click();
     await expect(page.getByRole('dialog')).toBeVisible();
     const after = await headerBox();
     expect(after.width).toBeCloseTo(before.width, 5);
