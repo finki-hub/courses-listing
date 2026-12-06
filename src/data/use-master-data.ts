@@ -10,7 +10,7 @@ import {
 const ITEMS_URL = 'https://data.finki-hub.com/items';
 
 const PROGRAMS_QUERY = new URLSearchParams({
-  fields: 'code,title,title_en,cycle,ects',
+  fields: 'code,title,title_en,name,name_en,cycle,ects,accreditation,active',
   limit: '-1',
   sort: 'code',
 });

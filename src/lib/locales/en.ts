@@ -39,6 +39,7 @@ export const en = {
     credits: 'Credits',
     description: 'Detailed course information',
     discordChannel: 'Channel on the FINKI Hub Discord',
+    inactiveAccreditation: 'Deactivated',
     noPrerequisites: 'No prerequisites',
     overview: 'Overview',
     prerequisites: 'Prerequisites',
@@ -129,6 +130,9 @@ export const en = {
     hideInactive: 'Hide inactive courses',
     hideInactiveInfo:
       'Hides courses marked as deactivated and courses that never had enrolled students.',
+    inactiveAccreditation: 'Deactivated: no longer enrolls students',
+    inactiveAccreditationNote:
+      'Deactivated accreditation: kept for reference, no longer enrolls students.',
     level: 'Level:',
     levelInfo:
       'Each course belongs to one of three levels: L1 introductory, L2 intermediate and L3 advanced.\nAmong electives, the simulator counts at most {l1} credits from L1 and {l2} credits from L2. L3 has no limit.',
@@ -506,6 +510,16 @@ export const en = {
     seis: 'Software Engineering and Information Systems (in English)',
     siis: 'Software Engineering and Information Systems',
     ssp: 'Professional Studies in Programming',
+  },
+  studyPrograms2013: {
+    asi: 'Academic Informatics Studies',
+    iki: 'Informatics and Computer Engineering',
+    info: 'Professional Informatics Studies',
+    ke: 'Computer Education',
+    kni: 'Computer Science and Engineering',
+    mt: 'Computer Networks Technologies',
+    pet: 'Applied E-Technologies',
+    pit: 'Professional Information Technologies Studies',
   },
   tagLabels: {
     ai: 'Artificial intelligence',

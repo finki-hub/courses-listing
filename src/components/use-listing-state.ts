@@ -1,6 +1,6 @@
 import { createEffect, createSignal } from 'solid-js';
 
-import { getListingPrograms } from '@/lib/course-facts';
+import { ALL_LISTING_PROGRAMS, getListingPrograms } from '@/lib/course-facts';
 import {
   getDefaultSortDirection,
   MASTER_SORT_COLUMNS,
@@ -16,26 +16,44 @@ import {
   type StudyCycle,
   writeListingUrlState,
 } from '@/lib/listing-url-state';
-import { type Accreditation, ALL_TAGS } from '@/types/course';
+import { DEFAULT_MASTER_ACCREDITATION } from '@/lib/master-programs';
+import {
+  ALL_TAGS,
+  type CatalogAccreditation,
+  getCurriculumAccreditation,
+  isInactiveAccreditation,
+  type ListingAccreditation,
+} from '@/types/course';
 
 const SEARCH_URL_DELAY_MS = 300;
+
+const inactive = (accreditation: CatalogAccreditation | null): boolean =>
+  accreditation !== null && isInactiveAccreditation(accreditation);
 
 const sanitizeLinkedFilters = (filters: ListingFilters): ListingFilters => {
   if (filters.cycle === 'master') {
     return {
       ...filters,
-      accreditation: null,
+      // The default accreditation is no filter: no chip, no URL parameter.
+      accreditation:
+        filters.accreditation === DEFAULT_MASTER_ACCREDITATION
+          ? null
+          : filters.accreditation,
       level: null,
       semester: null,
       tags: [],
     };
   }
+  // 2011 has master's programs only.
+  const accreditation = getCurriculumAccreditation(filters.accreditation);
   const keepsProgram =
     filters.program === null ||
-    getListingPrograms(filters.accreditation).includes(filters.program);
+    getListingPrograms(accreditation).includes(filters.program);
+  // The deactivated accreditation's courses have no levels.
+  const level = inactive(accreditation) ? null : filters.level;
   return keepsProgram
-    ? filters
-    : { ...filters, program: null, programState: null };
+    ? { ...filters, accreditation, level }
+    : { ...filters, accreditation, level, program: null, programState: null };
 };
 
 // Listing filters and sort, restored from and mirrored to the URL.
@@ -45,7 +63,7 @@ export const useListingState = () => {
     sortDirection: initialDirection,
     ...parsedFilters
   } = parseListingUrlState(new URL(location.href).searchParams, {
-    programs: getListingPrograms(null),
+    programs: ALL_LISTING_PROGRAMS,
     sortColumns: SORT_COLUMNS,
     tags: ALL_TAGS,
   });
@@ -114,15 +132,33 @@ export const useListingState = () => {
     }
   };
 
-  // A program missing from the chosen accreditation would match nothing.
-  const switchAccreditation = (value: Accreditation) => {
-    const accreditation = filters().accreditation === value ? null : value;
+  // A program missing from the chosen accreditation would match nothing, and
+  // the deactivated accreditation reuses some codes for other programs. Its
+  // courses have no levels.
+  const switchAccreditation = (value: ListingAccreditation) => {
+    // The master's view always shows one accreditation, the newest unless
+    // another is chosen, and its program codes belong to one accreditation.
+    if (filters().cycle === 'master') {
+      updateFilters({
+        accreditation: value === DEFAULT_MASTER_ACCREDITATION ? null : value,
+        program: null,
+        programState: null,
+      });
+      return;
+    }
+    const previous = getCurriculumAccreditation(filters().accreditation);
+    const chosen = getCurriculumAccreditation(value);
+    if (chosen === null) return;
+    const accreditation = previous === chosen ? null : chosen;
     const program = filters().program;
     const keepsProgram =
-      program === null || getListingPrograms(accreditation).includes(program);
+      program === null ||
+      (inactive(previous) === inactive(accreditation) &&
+        getListingPrograms(accreditation).includes(program));
     updateFilters({
       accreditation,
       ...(!keepsProgram && { program: null, programState: null }),
+      ...(inactive(accreditation) && { level: null }),
     });
   };
 

@@ -5,8 +5,28 @@ import type { Language } from '@/lib/i18n';
 const optionalString = z.string().optional();
 
 const courseSchema = z.object({
+  '2008/2009': optionalString,
+  '2009/2010': optionalString,
+  '2010/2011': optionalString,
   '2011/2012': optionalString,
   '2012/2013': optionalString,
+  // The 2013 accreditation: deactivated, without codes or levels so far.
+  '2013-available': optionalString,
+  '2013-channel': optionalString,
+  '2013-code': optionalString,
+  '2013-credits': optionalString,
+  '2013-level': optionalString,
+  '2013-name': optionalString,
+  '2013-prerequisite': optionalString,
+  '2013-semester': optionalString,
+  '2013-state-asi': optionalString,
+  '2013-state-iki': optionalString,
+  '2013-state-info': optionalString,
+  '2013-state-ke': optionalString,
+  '2013-state-kni': optionalString,
+  '2013-state-mt': optionalString,
+  '2013-state-pet': optionalString,
+  '2013-state-pit': optionalString,
   '2013/2014': optionalString,
   '2014/2015': optionalString,
   '2015/2016': optionalString,
@@ -106,6 +126,9 @@ export const ACADEMIC_YEARS = [
   '2013/2014',
   '2012/2013',
   '2011/2012',
+  '2010/2011',
+  '2009/2010',
+  '2008/2009',
 ] as const;
 
 export type AcademicYear = (typeof ACADEMIC_YEARS)[number];
@@ -129,7 +152,7 @@ export type SeasonFilter = 'summer' | 'winter' | null;
 
 export const getAccreditationInfo = (
   course: CourseRaw,
-  accreditation: Accreditation,
+  accreditation: CatalogAccreditation,
 ): AccreditationInfo | undefined => {
   const available = course[`${accreditation}-available`];
   if (available !== 'TRUE') return undefined;
@@ -156,7 +179,7 @@ const DEFAULT_CREDITS = 6;
 
 export const getCourseCredits = (
   course: CourseRaw,
-  accreditation: Accreditation,
+  accreditation: CatalogAccreditation,
 ): number => {
   const raw = course[`${accreditation}-credits`];
   if (raw) {
@@ -170,14 +193,72 @@ export const getCourseCredits = (
 // Accreditation
 // ---------------------------------------------------------------------------
 
+/**
+ * The accreditations students still study by: the simulator, the
+ * prerequisite map and the equivalencies use these.
+ */
 export type Accreditation = '2018' | '2023';
 
 export const isAccreditation = (v: string): v is Accreditation =>
   v === '2018' || v === '2023';
 
+/**
+ * Every accreditation in the catalog, including deactivated ones, for the
+ * listing and the course panel.
+ */
+export type CatalogAccreditation = '2013' | Accreditation;
+
+/**
+ * Every accreditation the listing can show: the master's programs also go
+ * back to 2011, which has no undergraduate curricula in the catalog.
+ */
+export type ListingAccreditation = '2011' | CatalogAccreditation;
+
+/** The master's programs' accreditations, newest first. */
+export const MASTER_ACCREDITATIONS: readonly ListingAccreditation[] = [
+  '2023',
+  '2018',
+  '2013',
+  '2011',
+];
+
+// The accreditation whose undergraduate curricula the catalog holds.
+export const getCurriculumAccreditation = (
+  accreditation: ListingAccreditation | null,
+): CatalogAccreditation | null =>
+  accreditation === '2011' ? null : accreditation;
+
+/** Newest first. */
+export const CATALOG_ACCREDITATIONS: readonly CatalogAccreditation[] = [
+  '2023',
+  '2018',
+  '2013',
+];
+
+export const ACTIVE_ACCREDITATIONS: readonly Accreditation[] = ['2023', '2018'];
+
+export const isCatalogAccreditation = (v: string): v is CatalogAccreditation =>
+  v === '2013' || isAccreditation(v);
+
+// Fully deactivated: no student studies by it any more.
+export const isInactiveAccreditation = (
+  accreditation: ListingAccreditation,
+): boolean => accreditation === '2013' || accreditation === '2011';
+
 // ---------------------------------------------------------------------------
 // Study programs
 // ---------------------------------------------------------------------------
+
+const STUDY_PROGRAMS_2013 = [
+  'asi',
+  'iki',
+  'info',
+  'ke',
+  'kni',
+  'mt',
+  'pet',
+  'pit',
+] as const;
 
 const STUDY_PROGRAMS_2018 = [
   'imb',
@@ -201,11 +282,17 @@ const STUDY_PROGRAMS_2023 = [
 ] as const;
 
 export const STUDY_PROGRAM_LABELS: Record<string, string> = {
+  asi: 'АСИ',
   ie: 'ИЕ',
+  iki: 'ИКИ',
   imb: 'ИМБ',
+  info: 'ИНФО',
   ke: 'КЕ',
   ki: 'КИ',
   kn: 'КН',
+  kni: 'КНИ',
+  mt: 'МТ',
+  pet: 'ПЕТ',
   pit: 'ПИТ',
   seis: 'СЕИС',
   siis: 'СИИС',
@@ -214,7 +301,7 @@ export const STUDY_PROGRAM_LABELS: Record<string, string> = {
 
 export const getCourseStateForProgram = (
   course: CourseRaw,
-  accreditation: Accreditation,
+  accreditation: CatalogAccreditation,
   program: string,
 ): string | undefined => {
   const key = `${accreditation}-state-${program}`;
@@ -223,27 +310,41 @@ export const getCourseStateForProgram = (
     : undefined;
 };
 
+const STUDY_PROGRAMS: Record<CatalogAccreditation, readonly string[]> = {
+  '2013': STUDY_PROGRAMS_2013,
+  '2018': STUDY_PROGRAMS_2018,
+  '2023': STUDY_PROGRAMS_2023,
+};
+
 export const getStudyPrograms = (
-  accreditation: Accreditation,
-): readonly string[] =>
-  accreditation === '2023' ? STUDY_PROGRAMS_2023 : STUDY_PROGRAMS_2018;
+  accreditation: CatalogAccreditation,
+): readonly string[] => STUDY_PROGRAMS[accreditation];
 
 // ---------------------------------------------------------------------------
 // Course accessors
 // ---------------------------------------------------------------------------
 
-export const getAccLabel = (course: CourseRaw): string => {
-  const labels: string[] = [];
-  if (getAccreditationInfo(course, '2023')) labels.push('2023');
-  if (getAccreditationInfo(course, '2018')) labels.push('2018');
-  return labels.join(', ');
-};
+// In no accreditation students still study by.
+export const isInDeactivatedOnly = (course: CourseRaw): boolean =>
+  CATALOG_ACCREDITATIONS.some((accreditation) =>
+    getAccreditationInfo(course, accreditation),
+  ) &&
+  CATALOG_ACCREDITATIONS.every(
+    (accreditation) =>
+      isInactiveAccreditation(accreditation) ||
+      !getAccreditationInfo(course, accreditation),
+  );
+
+export const getAccLabel = (course: CourseRaw): string =>
+  CATALOG_ACCREDITATIONS.filter((accreditation) =>
+    getAccreditationInfo(course, accreditation),
+  ).join(', ');
 
 // The official English name in English; otherwise the catalog name, the
 // accreditation's own when one is selected.
 export const getCourseName = (
   course: CourseRaw,
-  accreditation: Accreditation | null,
+  accreditation: CatalogAccreditation | null,
   language: Language = 'mk',
 ): string => {
   const english = course['name-en'];
@@ -256,6 +357,7 @@ export const getCourseName = (
 export const hasChannel = (course: CourseRaw): boolean =>
   course['2023-channel'] === '1' ||
   course['2018-channel'] === '1' ||
+  course['2013-channel'] === '1' ||
   course.channel === 'TRUE';
 
 export const HIGH_ENROLLMENT_THRESHOLD = 200;

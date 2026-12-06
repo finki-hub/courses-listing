@@ -34,7 +34,7 @@ export const SimulatorSettings = (props: SimulatorSettingsProps) => {
   const summary = () =>
     `${props.accreditation} · ${formatProgram(
       props.program,
-      getStudyProgramName(props.program, t()),
+      getStudyProgramName(props.program, t(), null),
     )}`;
 
   return (

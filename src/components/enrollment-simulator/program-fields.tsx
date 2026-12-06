@@ -40,7 +40,7 @@ export const ProgramFields = (props: ProgramFieldsProps) => {
   const programId = createUniqueId();
   const options = () =>
     getStudyPrograms(props.accreditation).map((program) => ({
-      label: formatProgram(program, getStudyProgramName(program, t())),
+      label: formatProgram(program, getStudyProgramName(program, t(), null)),
       value: program,
     }));
 

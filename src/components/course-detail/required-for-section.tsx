@@ -12,9 +12,9 @@ import { useCourseNames } from '@/lib/course-names-context';
 import { interpolate } from '@/lib/i18n';
 import { useLanguage } from '@/lib/LanguageProvider';
 import { buildRequiredFor } from '@/lib/required-for';
-import { type Accreditation, type CourseRaw } from '@/types/course';
+import { CATALOG_ACCREDITATIONS, type CourseRaw } from '@/types/course';
 
-const ACCREDITATIONS: readonly Accreditation[] = ['2023', '2018'];
+const ACCREDITATIONS = CATALOG_ACCREDITATIONS;
 // How many courses show before the rest are folded away.
 const COLLAPSED_COUNT = 8;
 const NAME_SEPARATOR = '\n';

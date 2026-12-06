@@ -8,12 +8,14 @@ import { type ListingFilters } from '@/lib/listing-url-state';
 import { buildCurriculum } from '@/lib/master-curriculum';
 import {
   buildProgramIndex,
+  DEFAULT_MASTER_ACCREDITATION,
   type DegreeProgram,
   formatProgramSummary,
   getMasterCreditOptions,
   getMasterCredits,
   getMasterPrograms,
   getMasterSeason,
+  getProgramAccreditation,
   getProgramEntries,
   getProgramTitle,
   isMasterCourse,
@@ -21,7 +23,18 @@ import {
   type ProgramCourse,
   summarizePrograms,
 } from '@/lib/master-programs';
-import { type CourseRaw, getCourseName } from '@/types/course';
+import {
+  type CourseRaw,
+  getCourseName,
+  type ListingAccreditation,
+  MASTER_ACCREDITATIONS,
+} from '@/types/course';
+
+// The accreditation the master's view shows: the chosen one, else the newest.
+export const getMasterAccreditation = (
+  filters: ListingFilters,
+): ListingAccreditation =>
+  filters.accreditation ?? DEFAULT_MASTER_ACCREDITATION;
 
 // Filters that need the programs to decide.
 export const hasProgramFilters = (filters: ListingFilters): boolean =>
@@ -30,11 +43,13 @@ export const hasProgramFilters = (filters: ListingFilters): boolean =>
   filters.season !== null ||
   filters.credits !== null;
 
-// The courses of each cycle, and for master's courses the programs that
-// list them, loaded the first time the master's view is shown.
+// The courses of each cycle, and for master's courses the programs of the
+// chosen accreditation that list them, loaded the first time the master's
+// view is shown.
 export const useMasterListing = (
   courses: Accessor<readonly CourseRaw[]>,
   isMaster: Accessor<boolean>,
+  accreditation: Accessor<ListingAccreditation>,
 ) => {
   const { language, t } = useLanguage();
   const masterData = useMasterData();
@@ -55,7 +70,22 @@ export const useMasterListing = (
     courses().filter((course) => !isMasterCourse(course)),
   );
 
-  const index = createMemo(() =>
+  const masterPrograms = createMemo(() =>
+    getMasterPrograms(loadedData()?.programs ?? [], accreditation()),
+  );
+  // Only the rows of the accreditation's programs: a course none of them
+  // lists is not in its master's view.
+  const index = createMemo(() => {
+    const codes = new Set(masterPrograms().map(({ code }) => code));
+    return buildProgramIndex(
+      (loadedData()?.programCourses ?? []).filter((row) =>
+        codes.has(row.program),
+      ),
+    );
+  });
+  // Every program's rows, for the course panel's history across
+  // accreditations.
+  const fullIndex = createMemo(() =>
     buildProgramIndex(loadedData()?.programCourses ?? []),
   );
   const programs = createMemo(
@@ -67,10 +97,6 @@ export const useMasterListing = (
         ]),
       ),
   );
-  const masterPrograms = createMemo(() =>
-    getMasterPrograms(loadedData()?.programs ?? []),
-  );
-
   // The course a program's row names: in the row's cycle, else by name.
   const coursesByName = createMemo(() => {
     const byName = new Map<string, CourseRaw>();
@@ -86,6 +112,18 @@ export const useMasterListing = (
 
   const entries = (course: CourseRaw): readonly ProgramCourse[] =>
     getProgramEntries(index(), course);
+  const accreditationOf = (code: string): ListingAccreditation | undefined => {
+    const program = programs().get(code);
+    return program === undefined ? undefined : getProgramAccreditation(program);
+  };
+  // The programs that list the course in each accreditation, newest first.
+  const entriesByAccreditation = (course: CourseRaw) => {
+    const all = getProgramEntries(fullIndex(), course);
+    return MASTER_ACCREDITATIONS.map((value) => ({
+      accreditation: value,
+      entries: all.filter((entry) => accreditationOf(entry.program) === value),
+    })).filter((group) => group.entries.length > 0);
+  };
   const getSeason: SeasonResolver = (course) =>
     getMasterSeason(entries(course));
   // A selected program's own credits, else the credits most programs give.
@@ -100,7 +138,8 @@ export const useMasterListing = (
   // failed), they match nothing and the results show why.
   const matches = (course: CourseRaw, filters: ListingFilters): boolean =>
     loaded()
-      ? matchesMasterCriteria(entries(course), {
+      ? entries(course).length > 0 &&
+        matchesMasterCriteria(entries(course), {
           credits: filters.credits,
           kind: filters.programState,
           program: filters.program,
@@ -109,6 +148,7 @@ export const useMasterListing = (
       : !hasProgramFilters(filters);
 
   return {
+    accreditation,
     creditOptions: createMemo(() =>
       getMasterCreditOptions(masterCourses(), index()),
     ),
@@ -123,6 +163,7 @@ export const useMasterListing = (
         },
       }),
     entries,
+    entriesByAccreditation,
     error: masterData.error,
     findCourse,
     getCredits,
@@ -131,6 +172,8 @@ export const useMasterListing = (
     loading: masterData.loading,
     masterCourses,
     matches,
+    // The accreditation a master's program belongs to, if the data has it.
+    programAccreditation: accreditationOf,
     programCodes: createMemo(() => masterPrograms().map(({ code }) => code)),
     programEcts: (code: string): null | number =>
       programs().get(code)?.ects ?? null,

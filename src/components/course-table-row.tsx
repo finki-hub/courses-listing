@@ -4,6 +4,7 @@ import { For, Show } from 'solid-js';
 
 import { SaveButton } from '@/components/saved-courses-ui';
 import { ChevronRight } from '@/components/ui/icons';
+import { StatusBadge } from '@/components/ui/status-badge';
 import { TableCell, TableRow } from '@/components/ui/table';
 import { getCourseHref, isPlainClick } from '@/lib/course-metadata';
 import { formatCompactYear, type Offering } from '@/lib/course-offering';
@@ -11,7 +12,7 @@ import { formatNumber, getTagLabel, interpolate } from '@/lib/i18n';
 import { useLanguage } from '@/lib/LanguageProvider';
 import { cn } from '@/lib/utils';
 import {
-  type Accreditation,
+  type CatalogAccreditation,
   type CourseRaw,
   getCourseName,
   getCourseTags,
@@ -32,6 +33,8 @@ export type CourseRowFacts = {
   /** The course code the accreditation shown gives it, if any. */
   readonly code?: string;
   readonly credits: number | undefined;
+  /** Only in a deactivated accreditation. */
+  readonly deactivated?: boolean;
   /** The accreditations, or the programs that list a master's course. */
   readonly label: string;
   /** 0 means not offered or not counted that year: shown as a dash. */
@@ -175,19 +178,30 @@ export const CourseTags = (props: { course: CourseRaw }) => {
 };
 
 // Under the name: the code and accreditations, or a master's programs.
-export const CourseSecondLine = (props: { facts: CourseRowFacts }) => (
-  <span class="text-muted-foreground flex flex-wrap items-baseline gap-x-2 text-xs">
-    <Show when={props.facts.code}>
-      {(code) => <span class="font-mono">{code()}</span>}
-    </Show>
-    <Show when={props.facts.label}>
-      <span>{props.facts.label}</span>
-    </Show>
-  </span>
-);
+export const CourseSecondLine = (props: { facts: CourseRowFacts }) => {
+  const { t } = useLanguage();
+  return (
+    <span class="text-muted-foreground flex flex-wrap items-baseline gap-x-2 text-xs">
+      <Show when={props.facts.code}>
+        {(code) => <span class="font-mono">{code()}</span>}
+      </Show>
+      <Show when={props.facts.label}>
+        <span>{props.facts.label}</span>
+      </Show>
+      <Show when={props.facts.deactivated}>
+        <StatusBadge
+          size="sm"
+          tone="warning"
+        >
+          {t().detail.inactiveAccreditation}
+        </StatusBadge>
+      </Show>
+    </span>
+  );
+};
 
 type CourseTableRowProps = {
-  accreditation: Accreditation | null;
+  accreditation: CatalogAccreditation | null;
   columns: readonly CourseColumn[];
   course: CourseRaw;
   facts: CourseRowFacts;

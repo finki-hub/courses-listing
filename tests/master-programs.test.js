@@ -9,7 +9,9 @@ const {
   formatProgramSummary,
   getEntrySeason,
   getMasterCredits,
+  getMasterPrograms,
   getMasterSeason,
+  getProgramAccreditation,
   getProgramEntries,
   getProgramTitle,
   groupProgramEntries,
@@ -143,4 +145,54 @@ test('a selected program decides the credits shown and filtered', () => {
   };
   assert.ok(matchesMasterCriteria(rows, criteria));
   assert.ok(!matchesMasterCriteria(rows, { ...criteria, credits: 6 }));
+});
+
+const degreeProgram = (code, accreditation) => ({
+  accreditation,
+  code,
+  cycle: 'second',
+  ects: 120,
+  title: null,
+  title_en: null,
+});
+
+test("master's programs are listed by accreditation", () => {
+  const programs = [
+    degreeProgram('KN23_1', '2023'),
+    degreeProgram('KN13_1', '2013'),
+    degreeProgram('KN11_1', '2011'),
+    // Without an accreditation, the year in the code decides.
+    degreeProgram('SI18_1', null),
+    { ...degreeProgram('KN', '2023'), cycle: 'first' },
+  ];
+  const codes = (accreditation) =>
+    getMasterPrograms(programs, accreditation).map(({ code }) => code);
+  assert.deepEqual(codes('2023'), ['KN23_1']);
+  assert.deepEqual(codes('2018'), ['SI18_1']);
+  assert.deepEqual(codes('2013'), ['KN13_1']);
+  assert.deepEqual(codes('2011'), ['KN11_1']);
+  assert.deepEqual(
+    getMasterPrograms(programs).map(({ code }) => code),
+    ['KN11_1', 'KN13_1', 'KN23_1', 'SI18_1'],
+  );
+});
+
+test('a program without a degree title goes by its name', () => {
+  const program = {
+    ...degreeProgram('EDU13_1', '2013'),
+    name: 'Едукација со ИКТ',
+    name_en: null,
+  };
+  assert.equal(getProgramTitle(program, 'EDU13_1', 'mk'), 'Едукација со ИКТ');
+  assert.equal(getProgramTitle(program, 'EDU13_1', 'en'), 'Едукација со ИКТ');
+});
+
+test("a program's accreditation falls back to its code, then the newest", () => {
+  assert.equal(getProgramAccreditation(degreeProgram('KN18_1', null)), '2018');
+  assert.equal(
+    getProgramAccreditation(degreeProgram('KN11_2', '2011')),
+    '2011',
+  );
+  // Neither recorded nor in the code: never dropped from the master's view.
+  assert.equal(getProgramAccreditation(degreeProgram('DS', null)), '2023');
 });

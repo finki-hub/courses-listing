@@ -39,6 +39,7 @@ export const tr = {
     credits: 'Kredi',
     description: 'Ayrıntılı ders bilgileri',
     discordChannel: 'FINKI Hub Discord sunucusunda kanal',
+    inactiveAccreditation: 'Devre dışı',
     noPrerequisites: 'Ön koşul yok',
     overview: 'Genel bakış',
     prerequisites: 'Ön koşullar',
@@ -129,6 +130,9 @@ export const tr = {
     hideInactive: 'Etkin olmayan dersleri gizle',
     hideInactiveInfo:
       'Devre dışı olarak işaretlenen ve hiç öğrenci kaydı olmamış dersleri gizler.',
+    inactiveAccreditation: 'Devre dışı: artık öğrenci kaydı yapılmıyor',
+    inactiveAccreditationNote:
+      'Devre dışı akreditasyon: başvuru için saklanır, artık öğrenci kaydı yapılmıyor.',
     level: 'Seviye:',
     levelInfo:
       'Her ders üç seviyeden birine aittir: L1 giriş, L2 orta ve L3 ileri düzey.\nSeçmeli derslerden simülatör L1 için en fazla {l1}, L2 için en fazla {l2} kredi sayar; L3 için sınır yoktur.',
@@ -505,6 +509,16 @@ export const tr = {
     seis: 'Software Engineering and Information Systems (İngilizce)',
     siis: 'Software Engineering and Information Systems',
     ssp: 'Professional Studies in Programming',
+  },
+  studyPrograms2013: {
+    asi: 'Akademik Bilişim Çalışmaları',
+    iki: 'Bilişim ve Bilgisayar Mühendisliği',
+    info: 'Mesleki Bilişim Çalışmaları',
+    ke: 'Bilgisayar Eğitimi',
+    kni: 'Bilgisayar Bilimi ve Mühendisliği',
+    mt: 'Bilgisayar Ağ Teknolojileri',
+    pet: 'Uygulamalı E-Teknolojiler',
+    pit: 'Mesleki Bilgi Teknolojileri Çalışmaları',
   },
   tagLabels: {
     ai: 'Yapay zekâ',

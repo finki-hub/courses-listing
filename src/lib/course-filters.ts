@@ -16,7 +16,9 @@ import {
 } from '@/lib/search-normalization';
 import { getProgramStateKind } from '@/lib/simulator';
 import {
-  type Accreditation,
+  ACTIVE_ACCREDITATIONS,
+  CATALOG_ACCREDITATIONS,
+  type CatalogAccreditation,
   type CourseLevelFilter,
   type CourseRaw,
   getAccLabel,
@@ -61,7 +63,7 @@ export const getDefaultSortDirection = (column: SortColumn): SortDirection =>
   column === 'popularity' ? 'desc' : 'asc';
 
 export type CourseFilterCriteria = {
-  readonly accreditation: Accreditation | null;
+  readonly accreditation: CatalogAccreditation | null;
   readonly channelOnly?: boolean;
   readonly credits?: null | number;
   readonly enrollmentYears?: EnrollmentYears;
@@ -113,7 +115,7 @@ const hasCurriculumCriteria = (criteria: CourseFilterCriteria): boolean =>
 // Curriculum filters must all hold within a single accreditation.
 const matchesAccreditation = (
   course: CourseRaw,
-  accreditation: Accreditation,
+  accreditation: CatalogAccreditation,
   criteria: CourseFilterCriteria,
 ): boolean => {
   const info = getAccreditationInfo(course, accreditation);
@@ -148,9 +150,16 @@ const matchesCurriculumFilters = (
 ): boolean => {
   if (!hasCurriculumCriteria(criteria)) return true;
 
-  const accreditations: readonly Accreditation[] =
+  // A program code names a program within an accreditation, and the
+  // deactivated accreditation reuses some codes, so a program alone matches
+  // in the active accreditations.
+  const anyAccreditation =
+    criteria.program === null || criteria.program === undefined
+      ? CATALOG_ACCREDITATIONS
+      : ACTIVE_ACCREDITATIONS;
+  const accreditations: readonly CatalogAccreditation[] =
     criteria.accreditation === null
-      ? ['2023', '2018']
+      ? anyAccreditation
       : [criteria.accreditation];
 
   return accreditations.some((accreditation) =>
@@ -204,9 +213,11 @@ export const getCourseIdentityFields = (course: CourseRaw): string[] =>
     course['name-en'],
     course['2023-name'],
     course['2018-name'],
+    course['2013-name'],
     course.abbreviation,
     course['2023-code'],
     course['2018-code'],
+    course['2013-code'],
   ].filter((value): value is string => Boolean(value));
 
 // Every value a course can be found by: its identity and teaching staff.
@@ -244,12 +255,12 @@ export const filterCourses = (
 const SORT_COLLATOR = new Intl.Collator();
 
 const getPrimaryCreditsOf =
-  (accreditation: Accreditation | null) =>
+  (accreditation: CatalogAccreditation | null) =>
   (course: CourseRaw): number | undefined =>
     getPrimaryCredits(course, accreditation);
 
 type SortConfig = {
-  readonly accreditation: Accreditation | null;
+  readonly accreditation: CatalogAccreditation | null;
   readonly column: SortColumn;
   readonly direction: SortDirection;
   readonly enrollmentYears?: EnrollmentYears;

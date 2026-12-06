@@ -5,8 +5,11 @@ import { StatusBadge } from '@/components/ui/status-badge';
 import { type ProgramStateGroup } from '@/lib/course-detail';
 import { getStudyProgramName } from '@/lib/i18n';
 import { useLanguage } from '@/lib/LanguageProvider';
+import { type CatalogAccreditation } from '@/types/course';
 
 type ProgramStatesProps = {
+  /** Program codes name different programs in some accreditations. */
+  accreditation: CatalogAccreditation;
   groups: ProgramStateGroup[];
 };
 
@@ -30,7 +33,11 @@ export const ProgramStates = (props: ProgramStatesProps) => {
                     <abbr
                       class="cursor-help no-underline"
                       title={[
-                        getStudyProgramName(program.program, t()),
+                        getStudyProgramName(
+                          program.program,
+                          t(),
+                          props.accreditation,
+                        ),
                         program.state,
                       ]
                         .filter(Boolean)

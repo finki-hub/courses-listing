@@ -39,6 +39,7 @@ export const sq = {
     credits: 'Kredite',
     description: 'Informacion i hollësishëm për lëndën',
     discordChannel: 'Kanal në Discord-in e FINKI Hub',
+    inactiveAccreditation: 'E çaktivizuar',
     noPrerequisites: 'Pa parakushte',
     overview: 'Përmbledhje',
     prerequisites: 'Parakushtet',
@@ -129,6 +130,9 @@ export const sq = {
     hideInactive: 'Fshih lëndët joaktive',
     hideInactiveInfo:
       'Fsheh lëndët e shënuara si të çaktivizuara dhe lëndët që nuk kanë pasur kurrë studentë të regjistruar.',
+    inactiveAccreditation: 'E çaktivizuar: nuk regjistron më studentë',
+    inactiveAccreditationNote:
+      'Akreditim i çaktivizuar: ruhet për referencë, nuk regjistron më studentë.',
     level: 'Niveli:',
     levelInfo:
       'Çdo lëndë i përket njërit prej tre niveleve: L1 hyrëse, L2 të mesme dhe L3 të avancuara.\nNga lëndët zgjedhore, simulatori numëron më së shumti {l1} kredite nga L1 dhe {l2} kredite nga L2; për L3 nuk ka kufi.',
@@ -515,6 +519,16 @@ export const sq = {
     seis: 'Software Engineering and Information Systems (në anglisht)',
     siis: 'Software Engineering and Information Systems',
     ssp: 'Professional Studies in Programming',
+  },
+  studyPrograms2013: {
+    asi: 'Studime akademike në informatikë',
+    iki: 'Informatikë dhe inxhinieri kompjuterike',
+    info: 'Studime profesionale në informatikë',
+    ke: 'Edukim kompjuterik',
+    kni: 'Shkenca kompjuterike dhe inxhinieri',
+    mt: 'Teknologji të rrjeteve kompjuterike',
+    pet: 'Zbatim i e-teknologjive',
+    pit: 'Studime profesionale në teknologji informative',
   },
   tagLabels: {
     ai: 'Inteligjenca artificiale',

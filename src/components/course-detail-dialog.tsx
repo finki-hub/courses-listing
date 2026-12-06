@@ -14,7 +14,7 @@ import {
   Fact,
 } from '@/components/course-detail/accreditation-sections';
 import { EnrollmentHistorySection } from '@/components/course-detail/enrollment-history-section';
-import { MasterProgramsSection } from '@/components/course-detail/master-programs-section';
+import { MasterAccreditationPrograms } from '@/components/course-detail/master-programs-section';
 import { RequiredForSection } from '@/components/course-detail/required-for-section';
 import { SaveButton } from '@/components/saved-courses-ui';
 import { ArrowLeft, Network } from '@/components/ui/icons';
@@ -27,14 +27,14 @@ import { useLanguage } from '@/lib/LanguageProvider';
 import { isMasterCourse } from '@/lib/master-programs';
 import { useSavedCourses } from '@/lib/saved-courses-store';
 import {
-  type Accreditation,
+  type CatalogAccreditation,
   type CourseRaw,
   getCourseName,
   hasChannel,
 } from '@/types/course';
 
 type CourseDetailDialogProps = {
-  accreditation: Accreditation | null;
+  accreditation: CatalogAccreditation | null;
   course: CourseRaw | null;
   // All courses, so prerequisites can open the courses they name.
   courses?: CourseRaw[];
@@ -231,7 +231,12 @@ export const CourseDetailDialog = (props: CourseDetailDialogProps) => {
   };
 
   const alternateName = (course: CourseRaw) =>
-    [course.name, course['2023-name'], course['2018-name']].find(
+    [
+      course.name,
+      course['2023-name'],
+      course['2018-name'],
+      course['2013-name'],
+    ].find(
       (name) => name !== undefined && name !== '' && name !== nameOf(course),
     );
 
@@ -313,11 +318,12 @@ export const CourseDetailDialog = (props: CourseDetailDialogProps) => {
                     </DetailSection>
                   </Show>
                   <DetailSection title={t().masters.programs}>
-                    <MasterProgramsSection
-                      entries={masters().entries(course())}
+                    <MasterAccreditationPrograms
                       error={masters().error()}
+                      groups={masters().entriesByAccreditation(course())}
                       loading={masters().loading()}
                       programTitle={masters().programTitle}
+                      selected={masters().accreditation()}
                     />
                   </DetailSection>
                 </>

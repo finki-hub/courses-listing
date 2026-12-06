@@ -30,16 +30,25 @@ export const coursePageKey = (value: string): string =>
 export const getCoursePageData = (course: CourseRaw): CoursePageData => {
   const detail = getCoursePageDetail(course)('mk');
   const credits = Number(
-    firstValue(course['2023-credits'], course['2018-credits']),
+    firstValue(
+      course['2023-credits'],
+      course['2018-credits'],
+      course['2013-credits'],
+    ),
   );
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Course',
     alternateName: firstValue(course['name-en']),
-    courseCode: firstValue(course['2023-code'], course['2018-code']),
+    courseCode: firstValue(
+      course['2023-code'],
+      course['2018-code'],
+      course['2013-code'],
+    ),
     coursePrerequisites: firstValue(
       course['2023-prerequisite'],
       course['2018-prerequisite'],
+      course['2013-prerequisite'],
     ),
     description: detail.description,
     inLanguage: 'mk',

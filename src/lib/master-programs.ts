@@ -1,7 +1,7 @@
 /* eslint-disable camelcase -- the data files use snake_case keys. */
 import { z } from 'zod/v4';
 
-import type { CourseRaw } from '@/types/course';
+import type { CourseRaw, ListingAccreditation } from '@/types/course';
 
 import {
   formatCount,
@@ -17,9 +17,14 @@ const nullableString = z.string().nullable();
 const nullableNumber = z.number().nullable();
 
 const degreeProgramSchema = z.object({
+  accreditation: nullableString.optional(),
+  active: z.boolean().nullish(),
   code: z.string(),
   cycle: nullableString,
   ects: nullableNumber,
+  /** The program's short name; some old programs have no degree title. */
+  name: nullableString.optional(),
+  name_en: nullableString.optional(),
   title: nullableString,
   title_en: nullableString,
 });
@@ -108,15 +113,52 @@ export const getProgramEntries = (
 ): readonly ProgramCourse[] =>
   index.get(courseKey(course.name, course.cycle)) ?? [];
 
+// The master's view shows one accreditation's programs at a time, the
+// newest unless another is chosen.
+export const DEFAULT_MASTER_ACCREDITATION: ListingAccreditation = '2023';
+
+const CODE_YEAR = /(?<year>\d{2})_\d+$/u;
+
+const LISTING_ACCREDITATIONS: ReadonlySet<string> = new Set([
+  '2011',
+  '2013',
+  '2018',
+  '2023',
+]);
+
+const isListingAccreditation = (
+  value: string | undefined,
+): value is ListingAccreditation =>
+  value !== undefined && LISTING_ACCREDITATIONS.has(value);
+
+// A program's accreditation, else the year in its code (KN18_1 is 2018).
+// A program that names neither is listed with the newest, so it and its
+// courses never drop out of the master's view.
+export const getProgramAccreditation = (
+  program: DegreeProgram,
+): ListingAccreditation => {
+  const year = CODE_YEAR.exec(program.code)?.groups?.['year'];
+  const value =
+    program.accreditation ?? (year === undefined ? undefined : `20${year}`);
+  return isListingAccreditation(value) ? value : DEFAULT_MASTER_ACCREDITATION;
+};
+
 export const getMasterPrograms = (
   programs: readonly DegreeProgram[],
+  accreditation?: ListingAccreditation,
 ): DegreeProgram[] =>
   programs
-    .filter((program) => program.cycle === MASTER_CYCLE)
+    .filter(
+      (program) =>
+        program.cycle === MASTER_CYCLE &&
+        (accreditation === undefined ||
+          getProgramAccreditation(program) === accreditation),
+    )
     .toSorted((a, b) => CODE_COLLATOR.compare(a.code, b.code));
 
 // English shows the English title; other languages the Macedonian one,
-// falling back to English for programs taught only in English.
+// falling back to English for programs taught only in English. A program
+// without a degree title goes by its name.
 export const getProgramTitle = (
   program: DegreeProgram | undefined,
   code: string,
@@ -125,9 +167,13 @@ export const getProgramTitle = (
   if (!program) return code;
   const titles =
     language === 'en'
-      ? [program.title_en, program.title]
-      : [program.title, program.title_en];
-  return titles.find((title) => title !== null && title !== '') ?? code;
+      ? [program.title_en, program.title, program.name_en, program.name]
+      : [program.title, program.title_en, program.name, program.name_en];
+  return (
+    titles.find(
+      (title) => title !== null && title !== undefined && title !== '',
+    ) ?? code
+  );
 };
 
 export const isMandatory = (entry: ProgramCourse): boolean =>

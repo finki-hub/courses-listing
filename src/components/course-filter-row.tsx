@@ -41,14 +41,16 @@ export const CourseFilterRow = (props: CourseFilterRowProps) => {
       { label: t().common.winter, value: 'winter' },
       { label: t().common.summer, value: 'summer' },
     ] as const;
-  const programItems = () =>
-    props.accreditation === null
+  const programItems = () => {
+    const accreditation = props.accreditation;
+    return accreditation === null
       ? []
-      : Array.from(getStudyPrograms(props.accreditation), (program) => ({
-          description: getStudyProgramName(program, t()),
+      : Array.from(getStudyPrograms(accreditation), (program) => ({
+          description: getStudyProgramName(program, t(), accreditation),
           label: STUDY_PROGRAM_LABELS[program] ?? program,
           value: program,
         }));
+  };
   const levelInfo = () =>
     interpolate(t().filters.levelInfo, {
       l1: LEVEL_CREDIT_LIMITS[1] ?? 0,

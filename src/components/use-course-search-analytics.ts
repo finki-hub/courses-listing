@@ -2,15 +2,15 @@ import { createEffect, createMemo, untrack } from 'solid-js';
 
 import type { SortColumn, SortDirection } from '@/lib/course-filters';
 import type {
-  Accreditation,
   CourseLevelFilter,
+  ListingAccreditation,
   SeasonFilter,
 } from '@/types/course';
 
 import { capture } from '../lib/analytics-client.ts';
 
 type SearchContext = {
-  accreditation: Accreditation | null;
+  accreditation: ListingAccreditation | null;
   level: CourseLevelFilter;
   /** Any further filters, serialized; only compared locally, never sent. */
   otherFilters?: string;
