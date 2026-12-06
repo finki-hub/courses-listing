@@ -299,7 +299,6 @@ export const tr = {
     attended: 'kayıtlı',
     creditsMet: '  ✅ {credits} kredi',
     creditsUnmet: '  ❌ {credits} kredi (mevcut: {total})',
-    elective: '  ➖ {course} (seçmeli — ön koşul değil)',
     met: '  ✅ {course} ({status})',
     passed: 'geçilmiş',
     unmet: '  ❌ {course} (gerekli: {status})',

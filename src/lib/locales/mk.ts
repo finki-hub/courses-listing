@@ -303,7 +303,6 @@ export const mk = {
     attended: 'слушан',
     creditsMet: '  ✅ {credits} кредити',
     creditsUnmet: '  ❌ {credits} кредити (имате {total})',
-    elective: '  ➖ {course} (изборен — не е предуслов)',
     met: '  ✅ {course} ({status})',
     passed: 'положен',
     unmet: '  ❌ {course} (потребно: {status})',

@@ -302,7 +302,6 @@ export const sq = {
     attended: 'e regjistruar',
     creditsMet: '  ✅ {credits} kredite',
     creditsUnmet: '  ❌ {credits} kredite (keni {total})',
-    elective: '  ➖ {course} (zgjedhore — nuk është parakusht)',
     met: '  ✅ {course} ({status})',
     passed: 'e kaluar',
     unmet: '  ❌ {course} (kërkohet: {status})',

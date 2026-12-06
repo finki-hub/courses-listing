@@ -46,7 +46,6 @@ test('expert mode enables any course, whatever it requires', () => {
     {
       courseInfoMap,
       courses: COURSES,
-      electiveCourses: new Set(),
       enabledMap: enabled(true),
       fullLevels: new Set(),
       ignorePrerequisites: true,

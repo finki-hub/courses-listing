@@ -44,7 +44,6 @@ const requiredCourse = (name, fourthYear = false) => ({
   prerequisite: undefined,
   programState: fourthYear ? 'задолжителен (4 г.)' : 'задолжителен',
   raw: { name, professors: 'Професор' },
-  rawPrereqNode: { type: 'none' },
   semester: fourthYear ? 7 : 1,
 });
 
@@ -80,7 +79,6 @@ test('live language changes preserve simulator statuses, credit totals and gradu
     languageContext.t = () => translations[language()];
     state = useSimulatorState({
       courseInfoMap: () => new Map(),
-      electiveCourses: () => new Set(),
       hpcCompleted: () => false,
       ignorePrerequisites: () => false,
       parsedCourses: () => courses,

@@ -300,7 +300,6 @@ export const en = {
     attended: 'enrolled',
     creditsMet: '  ✅ {credits} credits',
     creditsUnmet: '  ❌ {credits} credits (you have {total})',
-    elective: '  ➖ {course} (elective — not a prerequisite)',
     met: '  ✅ {course} ({status})',
     passed: 'passed',
     unmet: '  ❌ {course} (required: {status})',

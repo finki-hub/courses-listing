@@ -98,7 +98,7 @@ export const useEnrollmentSimulator = (courses: () => CourseRaw[]) => {
   );
   const [mode, setMode] = createSignal<SimulatorMode>(initialState.view.mode);
 
-  const { courseInfoMap, electiveCourses, parsedCourses } = useSimulatorCourses(
+  const { courseInfoMap, parsedCourses } = useSimulatorCourses(
     courses,
     accreditation,
     program,
@@ -127,7 +127,6 @@ export const useEnrollmentSimulator = (courses: () => CourseRaw[]) => {
   });
   const state = useSimulatorState({
     courseInfoMap,
-    electiveCourses,
     hpcCompleted,
     ignorePrerequisites,
     parsedCourses,

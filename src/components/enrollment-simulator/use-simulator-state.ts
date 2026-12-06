@@ -19,7 +19,6 @@ import {
 
 type UseSimulatorStateParams = {
   courseInfoMap: Accessor<Map<string, CourseInfo>>;
-  electiveCourses: Accessor<Set<string>>;
   hpcCompleted: Accessor<boolean>;
   ignorePrerequisites: Accessor<boolean>;
   parsedCourses: Accessor<SimulatorCourse[]>;
@@ -32,7 +31,6 @@ export const useSimulatorState = (params: UseSimulatorStateParams) => {
   const names = useCourseNames();
   const {
     courseInfoMap,
-    electiveCourses,
     hpcCompleted,
     ignorePrerequisites,
     parsedCourses,
@@ -133,7 +131,6 @@ export const useSimulatorState = (params: UseSimulatorStateParams) => {
         courseInfoMap: courseInfoMap(),
         courseName: names().courseName,
         courses: parsedCourses(),
-        electiveCourses: electiveCourses(),
         enabledMap: enabledMap(),
         fullLevels: fullLevels(),
         ignorePrerequisites: ignorePrerequisites(),

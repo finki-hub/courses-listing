@@ -35,7 +35,6 @@ export type SimulatorCourse = {
   prerequisite: string | undefined;
   programState: string | undefined;
   raw: CourseRaw;
-  rawPrereqNode: PrereqNode;
   semester: number;
 };
 
@@ -268,35 +267,8 @@ export const buildSimulatorCourse = (config: {
     prerequisite: info.prerequisite,
     programState,
     raw,
-    rawPrereqNode: { type: 'none' },
     semester,
   };
-};
-
-export const pruneElectivePrereqs = (
-  node: PrereqNode,
-  electives: Set<string>,
-): PrereqNode => {
-  switch (node.type) {
-    case 'and':
-    case 'or': {
-      const children = node.children
-        .map((c) => pruneElectivePrereqs(c, electives))
-        .filter((c) => c.type !== 'none');
-      if (children.length === 0) return { type: 'none' };
-      return children.length === 1
-        ? (children[0] ?? { type: 'none' })
-        : { children, type: node.type };
-    }
-    case 'course':
-      return electives.has(node.name) ? { type: 'none' } : node;
-    case 'credits':
-    case 'none':
-    case 'unknown':
-      return node;
-    default:
-      return node;
-  }
 };
 
 /** Safety cap for the fixed-point iteration in computeEnabledMap */
@@ -413,13 +385,12 @@ const getPrerequisiteStatusLines = (
   config: {
     courseInfoMap: Map<string, CourseInfo>;
     courseName?: (name: string) => string;
-    electiveCourses: Set<string>;
     statuses: Record<string, CourseStatus>;
     totalCredits: number;
   },
   t: Translations,
 ): string[] => {
-  if (c.prereqNode.type === 'none' && c.rawPrereqNode.type === 'none') {
+  if (c.prereqNode.type === 'none') {
     return [t.reasons.noPrerequisite];
   }
   if (config.totalCredits >= OVERRIDE_CREDITS) {
@@ -433,9 +404,8 @@ const getPrerequisiteStatusLines = (
   };
   return [
     t.reasons.prerequisite,
-    ...describePrereqNode(c.rawPrereqNode, ctx, {
+    ...describePrereqNode(c.prereqNode, ctx, {
       courseName: config.courseName,
-      electives: config.electiveCourses,
       t,
     }),
   ];
@@ -446,7 +416,6 @@ const getPrerequisiteLines = (
   config: {
     courseInfoMap: Map<string, CourseInfo>;
     courseName?: (name: string) => string;
-    electiveCourses: Set<string>;
     ignorePrerequisites?: boolean;
     statuses: Record<string, CourseStatus>;
     totalCredits: number;
@@ -470,7 +439,6 @@ export const computeReasonMap = (
     /** How a course name is shown in the reasons; as written by default. */
     courseName?: (name: string) => string;
     courses: SimulatorCourse[];
-    electiveCourses: Set<string>;
     enabledMap: Record<string, boolean>;
     fullLevels: Set<number>;
     ignorePrerequisites?: boolean;

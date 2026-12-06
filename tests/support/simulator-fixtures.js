@@ -16,7 +16,6 @@ export const makeCourse = ({
   prerequisite: undefined,
   programState: state,
   raw: { name, professors: '', tags, ...enrollment },
-  rawPrereqNode: prereqNode,
   semester,
 });
 

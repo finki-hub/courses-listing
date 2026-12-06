@@ -269,7 +269,6 @@ const createCourse = (name) => ({
   prerequisite: undefined,
   programState: 'изборен',
   raw: { name, professors: 'Професор' },
-  rawPrereqNode: { type: 'none' },
   semester: 3,
 });
 
@@ -309,26 +308,14 @@ test('source prerequisite grammar and evaluation stay intact while descriptions 
     'Втор предмет',
   ]);
   for (const dictionary of Object.values(translations)) {
-    const lines = describePrereqNode(node, context, {
-      electives: new Set(),
-      t: dictionary,
-    });
+    const lines = describePrereqNode(node, context, { t: dictionary });
     assert.equal(lines.length, 2);
     assert.ok(lines.every((line) => line.includes('✅')));
     assert.ok(lines[0].includes(name));
     assert.ok(lines[0].includes(dictionary.prereqDescription.passed));
     assert.equal(
-      describePrereqNode(either, context, {
-        electives: new Set(),
-        t: dictionary,
-      }).length,
+      describePrereqNode(either, context, { t: dictionary }).length,
       1,
-    );
-    assert.ok(
-      describePrereqNode({ name, type: 'course' }, context, {
-        electives: new Set([name]),
-        t: dictionary,
-      })[0].includes('➖'),
     );
   }
 });
@@ -360,7 +347,6 @@ test('simulator reason text translates without changing exclusivity or credit li
       {
         courseInfoMap,
         courses,
-        electiveCourses: new Set(),
         enabledMap,
         fullLevels: new Set(),
         overLimitSet: new Set(),
@@ -424,7 +410,6 @@ test('share URLs preserve source-course positions and statuses in both accredita
         {
           courseInfoMap: new Map(),
           courses,
-          electiveCourses: new Set(),
           enabledMap: {},
           fullLevels: new Set(),
           overLimitSet: new Set(),
