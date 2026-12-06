@@ -11,6 +11,8 @@ import {
 const { getReferenceYear, getUpcomingSeason, rankNextCourses } =
   await import('../src/lib/next-courses.ts');
 
+const POPULAR = 'Голема изборна';
+
 const popular = (previous) => ({
   enrollment: { '2025/2026': String(previous), '2026/2027': String(0) },
 });
@@ -27,7 +29,7 @@ const COURSES = [
   }),
   makeCourse({
     level: 3,
-    name: 'Голема изборна',
+    name: POPULAR,
     semester: 3,
     state: ELECTIVE,
     ...popular(400),
@@ -59,12 +61,12 @@ test('next courses rank required first, then electives by semester and popularit
   assert.deepEqual(ranked({}), [
     'Бази на податоци',
     'Изборна L2',
-    'Голема изборна',
+    POPULAR,
     'Мала изборна',
   ]);
   assert.deepEqual(ranked({ fullLevels: new Set([2]) }), [
     'Бази на податоци',
-    'Голема изборна',
+    POPULAR,
     'Мала изборна',
   ]);
   assert.deepEqual(ranked({ season: 'summer' }), ['Летен']);
@@ -75,8 +77,31 @@ test('popularity uses the latest year with data among the candidates', () => {
   const { items, year } = rankNextCourses(COURSES, CONTEXT);
   assert.equal(year, '2025/2026');
   assert.equal(
-    items.find((item) => item.course.name === 'Голема изборна').enrollment,
+    items.find((item) => item.course.name === POPULAR).enrollment,
     400,
   );
   assert.equal(getReferenceYear([COURSES[0]]), undefined);
+});
+
+test('within a semester, courses that open up more come before popular ones', () => {
+  const opener = makeCourse({
+    level: 3,
+    name: 'Отворач',
+    semester: 3,
+    state: ELECTIVE,
+    ...popular(10),
+  });
+  const follower = {
+    ...makeCourse({ name: 'Следбеник', semester: 5 }),
+    prerequisite: 'Отворач',
+  };
+  const { items } = rankNextCourses([...COURSES, opener, follower], CONTEXT);
+  const electives = items
+    .filter((item) => !item.required && item.course.semester === 3)
+    .map((item) => [item.course.name, item.unlocks]);
+  assert.deepEqual(electives, [
+    ['Отворач', 1],
+    [POPULAR, 0],
+    ['Мала изборна', 0],
+  ]);
 });

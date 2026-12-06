@@ -210,3 +210,29 @@ test.describe('course listing', () => {
     await expect(page.getByRole('dialog')).toHaveCount(0);
   });
 });
+
+test.describe('course listing shortcuts', () => {
+  test('slash focuses the search from anywhere on the page', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    const search = page.getByRole('textbox', { name: 'Search courses' });
+    await expect(search).toBeVisible();
+    await page.locator('main').click({ position: { x: 1, y: 1 } });
+    await page.keyboard.press('/');
+    await expect(search).toBeFocused();
+    // Inside the field, a slash is just typed.
+    await page.keyboard.press('/');
+    await expect(search).toHaveValue('/');
+  });
+
+  test('the course panel explains program abbreviations', async ({ page }) => {
+    await page.goto('/?course=F23L3W140');
+    const dialog = page.getByRole('dialog');
+    await dialog.getByText('What the abbreviations mean').click();
+    await expect(dialog.getByRole('definition').first()).toBeVisible();
+    await expect(
+      dialog.getByRole('definition').filter({ hasText: 'Computer Science' }),
+    ).toHaveCount(1);
+  });
+});

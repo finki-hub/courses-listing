@@ -8,10 +8,14 @@ import { interpolate } from '@/lib/i18n';
 import { useLanguage } from '@/lib/LanguageProvider';
 import { getProgramStateKind, type SimulatorCourse } from '@/lib/simulator';
 import { type PlanIssue } from '@/lib/study-plan';
+import { cn } from '@/lib/utils';
 
+import { CourseNameButton } from './course-detail';
 import { PROGRAM_STATE_TONES } from './course-styles';
 
 type PlanCourseRowProps = {
+  /** Stacks the select under the course, for a narrow column. */
+  compact?: boolean;
   course: SimulatorCourse;
   issues: PlanIssue[];
   onSetSemester: (semester: number | undefined) => void;
@@ -43,9 +47,14 @@ export const PlanCourseRow = (props: PlanCourseRowProps) => {
   };
 
   return (
-    <li class="grid gap-x-4 gap-y-2 px-3 py-2.5 sm:grid-cols-[minmax(0,1fr)_12rem] sm:items-center sm:px-4">
+    <li
+      class={cn(
+        'grid gap-x-4 gap-y-2 px-3 py-2.5 sm:px-4',
+        !props.compact && 'sm:grid-cols-[minmax(0,1fr)_12rem] sm:items-center',
+      )}
+    >
       <div class="min-w-0 space-y-1">
-        <div class="text-sm font-medium leading-snug">{name()}</div>
+        <CourseNameButton course={props.course} />
         <div class="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
           <Show when={kind()}>
             {(k) => (

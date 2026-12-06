@@ -62,14 +62,24 @@ test('program states group by kind in a fixed order and keep the source text', (
   assert.deepEqual(getProgramStateGroups(COURSE, '2023'), [
     {
       kind: 'required',
-      programs: [{ label: 'ПИТ', state: 'задолжителен (сем. 5)' }],
+      programs: [
+        { label: 'ПИТ', program: 'pit', state: 'задолжителен (сем. 5)' },
+      ],
     },
     {
       kind: 'required-4yr',
-      programs: [{ label: 'КИ', state: 'задолжителен (сем. 7)' }],
+      programs: [
+        { label: 'КИ', program: 'ki', state: 'задолжителен (сем. 7)' },
+      ],
     },
-    { kind: 'elective', programs: [{ label: 'КН', state: 'изборен' }] },
-    { kind: 'faculty-list', programs: [{ label: 'ИМБ', state: 'нема' }] },
+    {
+      kind: 'elective',
+      programs: [{ label: 'КН', program: 'kn', state: 'изборен' }],
+    },
+    {
+      kind: 'faculty-list',
+      programs: [{ label: 'ИМБ', program: 'imb', state: 'нема' }],
+    },
   ]);
 });
 

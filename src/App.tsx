@@ -6,17 +6,15 @@ import {
   createSignal,
   Errored,
   For,
+  lazy,
   Loading,
   Match,
   Show,
   Switch,
 } from 'solid-js';
 
-import { CourseEquivalencies } from '@/components/course-equivalencies';
 import { CourseTable } from '@/components/course-table';
-import { EnrollmentSimulator } from '@/components/enrollment-simulator';
 import { LanguageSelect } from '@/components/language-select';
-import { PrerequisiteExplorer } from '@/components/prerequisite-explorer';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { IconLink } from '@/components/ui/icon-controls';
 import {
@@ -43,9 +41,25 @@ import {
 import { isMasterCourse } from '@/lib/master-programs';
 import { PREREQUISITE_FOCUS_PARAM } from '@/lib/prerequisite-graph';
 import { useRevealFocus } from '@/lib/reveal-focus';
+import { useSearchShortcut } from '@/lib/search-shortcut';
 import { PAGE_QUERY_PARAM, SIMULATOR_SHARE_PARAM } from '@/lib/simulator-share';
 import { SIMULATOR_VIEW_PARAMS } from '@/lib/simulator-url-state';
 import { createHeightTracker } from '@/lib/track-height';
+
+// The listing ships with the page; the other tabs load when first opened (or
+// when their tab is hovered or focused), keeping the first download small.
+const EnrollmentSimulator = lazy(
+  () => import('@/components/enrollment-simulator'),
+  { export: 'EnrollmentSimulator' },
+);
+const PrerequisiteExplorer = lazy(
+  () => import('@/components/prerequisite-explorer'),
+  { export: 'PrerequisiteExplorer' },
+);
+const CourseEquivalencies = lazy(
+  () => import('@/components/course-equivalencies'),
+  { export: 'CourseEquivalencies' },
+);
 
 type Page = 'equivalencies' | 'listing' | 'prerequisites' | 'simulator';
 
@@ -57,6 +71,23 @@ const PAGE_VALUES: ReadonlySet<string> = new Set([
 ]);
 
 const isPage = (value: string): value is Page => PAGE_VALUES.has(value);
+
+const PAGE_PRELOADS: Partial<Record<Page, () => Promise<unknown>>> = {
+  equivalencies: CourseEquivalencies.preload,
+  prerequisites: PrerequisiteExplorer.preload,
+  simulator: EnrollmentSimulator.preload,
+};
+
+// Starts loading a lazy tab before it is opened. A failed load is ignored
+// here: `lazy` forgets it, so opening the tab tries again and shows the
+// error boundary if it still fails.
+const preloadPage = async (page: Page): Promise<void> => {
+  try {
+    await PAGE_PRELOADS[page]?.();
+  } catch {
+    // Retried when the tab is opened.
+  }
+};
 
 const PAGE_ICONS: Record<Page, (props: IconProps) => JSX.Element> = {
   equivalencies: ArrowLeftRight,
@@ -114,6 +145,7 @@ const getPageHeader = (
 
 const App = () => {
   useRevealFocus();
+  useSearchShortcut();
   // Publishes the sticky tab bar's height as --tabbar-h, so content that
   // sticks below it (such as the simulator's progress header) sits under it.
   const trackTabBarHeight = createHeightTracker('--tabbar-h');
@@ -241,6 +273,12 @@ const App = () => {
                   onClick={() => {
                     setPage(tab.value);
                   }}
+                  onFocus={() => {
+                    void preloadPage(tab.value);
+                  }}
+                  onPointerEnter={() => {
+                    void preloadPage(tab.value);
+                  }}
                   type="button"
                 >
                   <PageIcon
@@ -258,6 +296,8 @@ const App = () => {
       <main class="container mx-auto space-y-5 py-5 sm:space-y-6 sm:py-8">
         <PageHeader
           description={pageHeader().description}
+          // The listing explains itself; on phones its results come first.
+          descriptionDesktopOnly={page() === 'listing'}
           title={pageHeader().title}
         />
 

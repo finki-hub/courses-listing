@@ -56,6 +56,22 @@ export const useSimulatorActions = (params: SimulatorActionsParams) => {
     params.setStatuses((prev) => markCourses(prev, names, target));
   };
 
+  // Marks the required courses of every semester before `semester` as passed,
+  // regardless of the current filters or locks: earlier required courses
+  // satisfy each other's prerequisites once all are passed.
+  // Returns how many courses it marked.
+  const passRequiredBefore = (semester: number): number => {
+    const names = getBulkTargets(
+      params.courses().filter((course) => course.semester < semester),
+      { enabledMap: {}, statuses: params.statuses() },
+      'passed',
+    );
+    if (names.length > 0) {
+      params.setStatuses((prev) => markCourses(prev, names, 'passed'));
+    }
+    return names.length;
+  };
+
   const reset = () => {
     const staticSnapshot = {
       hpc: params.hpcCompleted(),
@@ -74,6 +90,7 @@ export const useSimulatorActions = (params: SimulatorActionsParams) => {
 
   return {
     bulkMark,
+    passRequiredBefore,
     reset,
     setStatus,
     toggleListened,

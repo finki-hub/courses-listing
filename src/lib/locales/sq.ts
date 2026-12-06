@@ -44,6 +44,7 @@ export const sq = {
     prerequisites: 'Parakushtet',
     professors: 'Profesorët',
     programs: 'Programet e studimit',
+    programsLegend: 'Çfarë do të thonë shkurtesat',
     requiredFor: 'E nevojshme për',
     showAllRequired: 'Shfaq të gjitha {count}',
     showFewerRequired: 'Shfaq më pak',
@@ -246,7 +247,7 @@ export const sq = {
   nextCourses: {
     credits: '{credits} kredite',
     description:
-      'Lëndët që mund t’i merrni më pas: ende të pamarra, me parakushtet e plotësuara dhe brenda kufijve të nivelit. Së pari vijnë lëndët e detyrueshme, pastaj ato zgjedhore sipas semestrit dhe numrit të studentëve që i morën.',
+      'Lëndët që mund t’i merrni më pas: ende të pamarra, me parakushtet e plotësuara dhe brenda kufijve të nivelit. Së pari vijnë lëndët e detyrueshme, pastaj ato zgjedhore sipas semestrit; brenda semestrit, së pari vijnë lëndët që hapin më shumë lëndë, pastaj ato që i morën më shumë studentë.',
     empty: 'Nuk ka lëndë të disponueshme në këtë semestër.',
     enrolled: '{count} studentë në {year}',
     forSeason: {
@@ -254,6 +255,10 @@ export const sq = {
       winter: 'Semestri dimëror',
     },
     markListened: 'Shëno të regjistruar',
+    unlocks: {
+      one: 'Hap {count} lëndë',
+      other: 'Hap {count} lëndë',
+    },
     upcoming: '(i radhës)',
   },
   pageIntro: {
@@ -263,6 +268,8 @@ export const sq = {
       'Shënoni lëndët që keni ndjekur ose kaluar për të parë çfarë mund të regjistroni më pas, për të ndjekur kreditet dhe për të planifikuar semestrat e ardhshëm.',
   },
   planner: {
+    addCourse: 'Shto një lëndë…',
+    addTo: 'Shto një lëndë në {semester}',
     addToPlan: 'Shto në plan',
     description:
       'Planifikoni lëndët që ende nuk i keni marrë në semestrat e mbetur. Lëndët e planifikuara më herët llogariten si të kaluara për ato më vonë; çdo lëndë mund të vendoset vetëm në semestrat e sezonit të saj.',
@@ -466,7 +473,17 @@ export const sq = {
       choose: 'Zgjidhni një program',
       description:
         'Zgjidhni akreditimin dhe programin e studimit ku jeni regjistruar. Mund t’i ndryshoni më vonë.',
+      dismiss: 'Jo tani',
+      passedHint: {
+        one: '{count} lëndë e detyrueshme e semestrave të mëparshëm është shënuar si e kaluar. Shënoni edhe lëndët zgjedhore që keni kaluar.',
+        other:
+          '{count} lëndë të detyrueshme të semestrave të mëparshëm janë shënuar si të kaluara. Shënoni edhe lëndët zgjedhore që keni kaluar.',
+      },
       program: 'Programi i studimit',
+      semester: 'Në cilin semestër jeni?',
+      semesterInfo:
+        'Lëndët e detyrueshme të semestrave të mëparshëm shënohen si të kaluara, kështu që ndryshoni vetëm përjashtimet.',
+      showElectives: 'Shfaq zgjedhoret',
       start: 'Fillo',
       title: 'Konfiguro simulatorin',
     },

@@ -2,6 +2,10 @@ import { expect } from '@playwright/test';
 
 import { test } from './fixtures';
 
+// Options also name the semester, and the code on wider screens.
+const ALGORITHMS_OPTION =
+  /^Algorithms and data structures (?:F23\S+ )?Sem\. \d$/u;
+
 const STRUCTURED_PROGRAMMING = /^Structured programming/u;
 const DATABASES = /^Databases/u;
 
@@ -13,8 +17,7 @@ test.describe('prerequisite map', () => {
       .fill('алгоритми');
     await page
       .getByRole('button', {
-        exact: true,
-        name: 'Algorithms and data structures',
+        name: ALGORITHMS_OPTION,
       })
       .click();
 

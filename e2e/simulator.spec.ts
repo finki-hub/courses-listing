@@ -10,6 +10,9 @@ const FILLED = /^Planned \d+ required courses\./u;
 const THREE_YEAR = /3-year degree is complete in:/u;
 const ENROLL_REQUIRED = /^Enroll required:/u;
 const PASS_REQUIRED = /^Pass required:/u;
+const STRUCTURED = 'Structured programming';
+const PASSED_HINT =
+  /required courses of your earlier semesters are marked as passed/u;
 
 const setUp = async (page: Page) => {
   await page.goto('/?page=simulator');
@@ -36,7 +39,7 @@ test.describe('simulator', () => {
     );
     await expect(algorithms.getByRole('radiogroup')).toHaveCount(0);
 
-    await status(page, 'Structured programming')
+    await status(page, STRUCTURED)
       .getByRole('radio', { name: 'Passed' })
       .check();
     await expect(algorithms).not.toContainText('Prerequisites not met');
@@ -67,7 +70,7 @@ test.describe('simulator', () => {
       .context()
       .grantPermissions(['clipboard-read', 'clipboard-write']);
     await setUp(page);
-    await status(page, 'Structured programming')
+    await status(page, STRUCTURED)
       .getByRole('radio', { name: 'Passed' })
       .check();
     await page.getByRole('button', { name: 'Share' }).click();
@@ -136,6 +139,26 @@ test.describe('simulator', () => {
     await expect(empty).toBeVisible();
   });
 
+  test('a semester takes a course from its own picker', async ({ page }) => {
+    await setUp(page);
+    await page.getByRole('radio', { name: 'Plan' }).check();
+    await page
+      .getByRole('combobox', { name: 'Add a course to Semester 1' })
+      .selectOption({ label: STRUCTURED });
+
+    await expect(
+      page.getByRole('combobox', {
+        name: `Semester for: ${STRUCTURED}`,
+      }),
+    ).toHaveValue('1');
+    // A planned course leaves the pickers.
+    await expect(
+      page
+        .getByRole('combobox', { name: 'Add a course to Semester 1' })
+        .getByRole('option', { name: STRUCTURED }),
+    ).toHaveCount(0);
+  });
+
   test('Escape closes an info tip before the settings sheet', async ({
     page,
   }) => {
@@ -169,5 +192,61 @@ test.describe('simulator', () => {
     await expect(
       page.getByRole('button', { name: PASS_REQUIRED }).first(),
     ).toBeVisible();
+  });
+});
+
+test.describe('simulator setup', () => {
+  test('setup passes the required courses before the chosen semester', async ({
+    page,
+  }) => {
+    await page.goto('/?page=simulator');
+    await page
+      .getByLabel('Study program')
+      .selectOption({ label: 'КН: Computer Science' });
+    await page.getByRole('radio', { exact: true, name: '3' }).check();
+    await page.getByRole('button', { name: 'Start' }).click();
+
+    // Required courses of semesters 1 and 2 are passed, the rest are not.
+    for (const course of [STRUCTURED, 'Object-oriented programming']) {
+      await expect(
+        status(page, course).getByRole('radio', { name: 'Passed' }),
+      ).toBeChecked();
+    }
+    await expect(
+      status(page, 'Physics').getByRole('radio', { name: 'Not taken' }),
+    ).toBeChecked();
+    await expect(
+      status(page, 'Algorithms and data structures').getByRole('radio', {
+        name: 'Not taken',
+      }),
+    ).toBeChecked();
+  });
+
+  test('after setup, a hint leads to the electives', async ({ page }) => {
+    await page.goto('/?page=simulator');
+    await page
+      .getByLabel('Study program')
+      .selectOption({ label: 'КН: Computer Science' });
+    await page.getByRole('radio', { exact: true, name: '3' }).check();
+    await page.getByRole('button', { name: 'Start' }).click();
+
+    const hint = page.getByRole('status').filter({ hasText: PASSED_HINT });
+    await expect(hint).toBeVisible();
+    await hint.getByRole('button', { name: 'Show electives' }).click();
+    await expect(hint).toBeHidden();
+    await expect(status(page, 'Physics')).toBeVisible();
+    await expect(status(page, STRUCTURED)).toHaveCount(0);
+  });
+
+  test('a course name opens its panel', async ({ page }) => {
+    await setUp(page);
+    await page.getByRole('button', { exact: true, name: STRUCTURED }).click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toBeVisible();
+    await expect(
+      dialog.getByRole('heading', { level: 2, name: STRUCTURED }),
+    ).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
   });
 });

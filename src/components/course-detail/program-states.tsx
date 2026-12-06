@@ -3,6 +3,7 @@ import { For } from 'solid-js';
 import { PROGRAM_STATE_TONES } from '@/components/enrollment-simulator/course-styles';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { type ProgramStateGroup } from '@/lib/course-detail';
+import { getStudyProgramName } from '@/lib/i18n';
 import { useLanguage } from '@/lib/LanguageProvider';
 
 type ProgramStatesProps = {
@@ -10,7 +11,8 @@ type ProgramStatesProps = {
 };
 
 // How each study program offers the course: one row per kind, listing the
-// programs; the source wording stays available on hover.
+// programs by their official abbreviations; hovering one gives its full name
+// and the source wording.
 export const ProgramStates = (props: ProgramStatesProps) => {
   const { t } = useLanguage();
   return (
@@ -25,7 +27,17 @@ export const ProgramStates = (props: ProgramStatesProps) => {
               <For each={group.programs}>
                 {(program, index) => (
                   <>
-                    <span title={program.state}>{program.label}</span>
+                    <abbr
+                      class="cursor-help no-underline"
+                      title={[
+                        getStudyProgramName(program.program, t()),
+                        program.state,
+                      ]
+                        .filter(Boolean)
+                        .join(' · ')}
+                    >
+                      {program.label}
+                    </abbr>
                     {index() < group.programs.length - 1 ? ', ' : ''}
                   </>
                 )}

@@ -112,6 +112,8 @@ const readLinkedFocus = (
 // Search for a course, with the matches listed until one is chosen.
 const CoursePicker = (props: {
   courses: string[];
+  /** The code and semester shown beside a course, to tell similar names apart. */
+  describe: (name: string) => { code?: string; semester?: string };
   onChoose: (name: string) => void;
   onSearch: (value: string) => void;
   open: boolean;
@@ -141,13 +143,27 @@ const CoursePicker = (props: {
           <For each={props.courses}>
             {(name) => (
               <button
-                class="hover:bg-muted w-full px-3 py-2 text-left text-sm transition-colors"
+                class="hover:bg-muted flex w-full items-baseline justify-between gap-3 px-3 py-2 text-left text-sm transition-colors"
                 onClick={() => {
                   props.onChoose(name);
                 }}
                 type="button"
               >
-                {names().courseName(name)}
+                <span class="min-w-0">{names().courseName(name)}</span>
+                <span class="text-muted-foreground flex shrink-0 items-baseline gap-2 text-xs">
+                  <Show when={props.describe(name).code}>
+                    {(code) => (
+                      <span class="hidden font-mono sm:inline">{code()}</span>
+                    )}
+                  </Show>
+                  <Show when={props.describe(name).semester}>
+                    {(semester) => (
+                      <span>
+                        {t().common.semesterShort} {semester()}
+                      </span>
+                    )}
+                  </Show>
+                </span>
               </button>
             )}
           </For>
@@ -335,6 +351,11 @@ export const PrerequisiteExplorer = (props: PrerequisiteExplorerProps) => {
 
       <CoursePicker
         courses={pickerCourses()}
+        describe={(name) => {
+          const raw = rawCourseMap().get(name);
+          const info = raw && getAccreditationInfo(raw, accreditation());
+          return { code: info?.code, semester: info?.semester };
+        }}
         onChoose={choose}
         onSearch={(value) => {
           setSearch(value);

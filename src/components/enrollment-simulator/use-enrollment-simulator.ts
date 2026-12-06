@@ -214,6 +214,10 @@ export const useEnrollmentSimulator = (courses: () => CourseRaw[]) => {
     ),
   );
 
+  // Unfiltered, for the semesters' pickers: a search never hides a course.
+  const allPlanCandidates = createMemo(() =>
+    findPlanCandidates(parsedCourses(), statuses(), plan.plan()),
+  );
   const progress = createMemo(() =>
     getSimulatorProgress(
       state.totalCredits(),
@@ -232,6 +236,7 @@ export const useEnrollmentSimulator = (courses: () => CourseRaw[]) => {
   return {
     accreditation,
     actions,
+    allPlanCandidates,
     completeSetup,
     copyShareUrl,
     courses: parsedCourses,
