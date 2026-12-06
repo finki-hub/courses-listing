@@ -1,11 +1,13 @@
 import { createEffect, createSignal, untrack } from 'solid-js';
 
+import { getCoursePageDetail } from '@/lib/course-metadata';
 import {
   COURSE_QUERY_PARAM,
   findCourseByLinkValue,
   getCourseLinkValue,
   replaceUrlParams,
 } from '@/lib/listing-url-state';
+import { setPageDetail } from '@/lib/page-metadata';
 import { type CourseRaw } from '@/types/course';
 
 type FindLinkedCourse = (
@@ -35,6 +37,7 @@ export const useLinkedCourseDialog = (
         if (shown) params.set(COURSE_QUERY_PARAM, getCourseLinkValue(shown));
         else params.delete(COURSE_QUERY_PARAM);
       });
+      setPageDetail(shown ? getCoursePageDetail(shown) : null, document);
     },
   );
 

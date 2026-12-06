@@ -13,7 +13,11 @@ import {
   languageNames,
   translations,
 } from '../src/lib/i18n.ts';
-import { localizeHtml, updatePageMetadata } from '../src/lib/page-metadata.ts';
+import {
+  localizeHtml,
+  setPageDetail,
+  updatePageMetadata,
+} from '../src/lib/page-metadata.ts';
 import {
   readBrowserStorage,
   writeBrowserStorage,
@@ -237,6 +241,44 @@ test('default HTML and runtime metadata use the dictionaries without changing ca
     );
     assert.ok(!tags.has('link[rel="canonical"]'));
   }
+});
+
+test('an open detail replaces the title and canonical URL until it closes', () => {
+  const tags = new Map();
+  const page = {
+    documentElement: { lang: '' },
+    head: {
+      querySelector: (selector) => ({
+        setAttribute: (_key, value) => tags.set(selector, value),
+      }),
+    },
+    title: '',
+  };
+  updatePageMetadata('en', page);
+  setPageDetail(
+    () => ({
+      description: 'Course description',
+      title: 'Course · FINKI Hub / Courses',
+      url: 'https://courses.finki-hub.com/?course=F23L1W020',
+    }),
+    page,
+  );
+  assert.equal(page.title, 'Course · FINKI Hub / Courses');
+  assert.equal(tags.get('meta[name="description"]'), 'Course description');
+  assert.equal(
+    tags.get('link[rel="canonical"]'),
+    'https://courses.finki-hub.com/?course=F23L1W020',
+  );
+  setPageDetail(null, page);
+  assert.equal(page.title, translations.en.appTitle);
+  assert.equal(
+    tags.get('link[rel="canonical"]'),
+    'https://courses.finki-hub.com',
+  );
+  assert.equal(
+    tags.get('meta[property="og:url"]'),
+    'https://courses.finki-hub.com',
+  );
 });
 
 test('production HTML renders Macedonian metadata with no unresolved placeholders', async () => {

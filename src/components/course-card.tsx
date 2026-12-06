@@ -2,6 +2,7 @@ import { Show } from 'solid-js';
 
 import { SaveButton } from '@/components/saved-courses-ui';
 import { ChevronRight } from '@/components/ui/icons';
+import { getCourseHref, isPlainClick } from '@/lib/course-metadata';
 import { interpolate } from '@/lib/i18n';
 import { useLanguage } from '@/lib/LanguageProvider';
 import {
@@ -37,12 +38,14 @@ export const CourseCard = (props: CourseCardProps) => {
   const { language, t } = useLanguage();
   return (
     <div class="bg-card hover:bg-muted/50 flex w-full items-center rounded-lg border transition-colors">
-      <button
+      <a
         class="focus-visible:ring-ring flex min-w-0 flex-1 items-center gap-3 rounded-lg p-3 text-left focus-visible:ring-2 focus-visible:outline-none"
-        onClick={() => {
+        href={getCourseHref(props.course)}
+        onClick={(event) => {
+          if (!isPlainClick(event)) return;
+          event.preventDefault();
           props.onClick();
         }}
-        type="button"
       >
         <span class="min-w-0 flex-1 space-y-1.5">
           <span class="block font-medium">
@@ -91,7 +94,7 @@ export const CourseCard = (props: CourseCardProps) => {
           aria-hidden="true"
           class="text-muted-foreground h-4 w-4 shrink-0"
         />
-      </button>
+      </a>
       <SaveButton
         class="mr-2"
         courseName={getCourseName(

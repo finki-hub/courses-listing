@@ -5,6 +5,7 @@ import { For, Show } from 'solid-js';
 import { SaveButton } from '@/components/saved-courses-ui';
 import { ChevronRight } from '@/components/ui/icons';
 import { TableCell, TableRow } from '@/components/ui/table';
+import { getCourseHref, isPlainClick } from '@/lib/course-metadata';
 import { formatCompactYear, type Offering } from '@/lib/course-offering';
 import { formatNumber, getTagLabel, interpolate } from '@/lib/i18n';
 import { useLanguage } from '@/lib/LanguageProvider';
@@ -195,8 +196,8 @@ type CourseTableRowProps = {
   saved: boolean;
 };
 
-// A result row: the whole row opens the course, and the name is the button
-// that keyboards and screen readers use.
+// A result row: the whole row opens the course, and the name is the link
+// that keyboards, screen readers and crawlers use.
 export const CourseTableRow = (props: CourseTableRowProps) => {
   const { language } = useLanguage();
   const name = () =>
@@ -210,12 +211,17 @@ export const CourseTableRow = (props: CourseTableRowProps) => {
     ),
     name: () => (
       <span class="flex flex-col gap-0.5">
-        <button
+        <a
           class="focus-visible:ring-ring w-fit rounded-sm text-left font-medium focus-visible:ring-2 focus-visible:outline-none"
-          type="button"
+          href={getCourseHref(props.course)}
+          onClick={(event) => {
+            // The row opens the course; a modified click opens a new tab.
+            if (isPlainClick(event)) event.preventDefault();
+            else event.stopPropagation();
+          }}
         >
           {name()}
-        </button>
+        </a>
         <CourseSecondLine facts={props.facts} />
       </span>
     ),

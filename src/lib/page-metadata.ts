@@ -40,23 +40,59 @@ export const localizeHtml = (
   return localized;
 };
 
+export const SITE_URL = 'https://courses.finki-hub.com';
+
+// What a page shows on top of the listing, such as an open course, with its
+// own title, description and canonical URL.
+export type PageDetail = (language: Language) => {
+  description: string;
+  title: string;
+  url: string;
+};
+
+const state: {
+  detail: null | PageDetail;
+  detailShown: boolean;
+  language: Language;
+} = { detail: null, detailShown: false, language: 'mk' };
+
 export const updatePageMetadata = (
   language: Language,
   page: Document,
 ): void => {
+  state.language = language;
   const metadata = getPageMetadata(language);
+  const detail = state.detail?.(language);
+  const title = detail?.title ?? metadata.title;
+  const description = detail?.description ?? metadata.description;
   page.documentElement.lang = language;
-  page.title = metadata.title;
+  page.title = title;
   const tags = [
     ['meta[name="author"]', metadata.author],
-    ['meta[name="description"]', metadata.description],
-    ['meta[property="og:title"]', metadata.title],
-    ['meta[property="og:description"]', metadata.description],
+    ['meta[name="description"]', description],
+    ['meta[property="og:title"]', title],
+    ['meta[property="og:description"]', description],
     ['meta[property="og:locale"]', metadata.locale],
-    ['meta[name="twitter:title"]', metadata.title],
-    ['meta[name="twitter:description"]', metadata.description],
+    ['meta[name="twitter:title"]', title],
+    ['meta[name="twitter:description"]', description],
   ] as const;
   for (const [selector, content] of tags) {
     page.head.querySelector(selector)?.setAttribute('content', content);
   }
+  // The listing keeps the static canonical URL until a detail replaces it.
+  if (detail === undefined && !state.detailShown) return;
+  const url = detail?.url ?? SITE_URL;
+  page.head
+    .querySelector('meta[property="og:url"]')
+    ?.setAttribute('content', url);
+  page.head.querySelector('link[rel="canonical"]')?.setAttribute('href', url);
+  state.detailShown = detail !== undefined;
+};
+
+export const setPageDetail = (
+  detail: null | PageDetail,
+  page: Document,
+): void => {
+  state.detail = detail;
+  updatePageMetadata(state.language, page);
 };
