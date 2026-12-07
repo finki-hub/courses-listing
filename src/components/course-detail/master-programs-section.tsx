@@ -9,8 +9,8 @@ import {
   type ProgramCourse,
 } from '@/lib/master-programs';
 import {
+  type CatalogAccreditation,
   isInactiveAccreditation,
-  type ListingAccreditation,
 } from '@/types/course';
 
 type MasterProgramsSectionProps = {
@@ -103,12 +103,12 @@ export const MasterProgramsSection = (props: MasterProgramsSectionProps) => {
 };
 
 type AccreditationPrograms = {
-  readonly accreditation: ListingAccreditation;
+  readonly accreditation: CatalogAccreditation;
   readonly entries: readonly ProgramCourse[];
 };
 
 const AccreditationHeading = (props: {
-  accreditation: ListingAccreditation;
+  accreditation: CatalogAccreditation;
 }) => {
   const { t } = useLanguage();
   return (
@@ -135,7 +135,7 @@ export const MasterAccreditationPrograms = (props: {
   groups: readonly AccreditationPrograms[];
   loading: boolean;
   programTitle: (code: string) => string;
-  selected: ListingAccreditation;
+  selected: CatalogAccreditation;
 }) => {
   const ordered = () => [
     ...props.groups.filter((group) => group.accreditation === props.selected),

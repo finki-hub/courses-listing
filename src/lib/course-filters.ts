@@ -28,6 +28,7 @@ import {
   getCourseStateForProgram,
   getCourseTags,
   hasChannel,
+  isInActiveAccreditation,
   type SeasonFilter,
 } from '@/types/course';
 
@@ -66,6 +67,8 @@ export type CourseFilterCriteria = {
   readonly accreditation: CatalogAccreditation | null;
   readonly channelOnly?: boolean;
   readonly credits?: null | number;
+  /** Only courses of the accreditations students still study by. */
+  readonly currentOnly?: boolean;
   readonly enrollmentYears?: EnrollmentYears;
   readonly getSeason?: SeasonResolver;
   readonly hideInactive?: boolean;
@@ -248,7 +251,8 @@ export const filterCourses = (
       (criteria.matchesCurriculum?.(course) ??
         matchesCurriculumFilters(course, criteria)) &&
       matchesTags(course, criteria) &&
-      matchesCourseFacts(course, criteria),
+      matchesCourseFacts(course, criteria) &&
+      (criteria.currentOnly !== true || isInActiveAccreditation(course)),
   );
 };
 

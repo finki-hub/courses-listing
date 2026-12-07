@@ -8,9 +8,25 @@ const courseSchema = z.object({
   '2008/2009': optionalString,
   '2009/2010': optionalString,
   '2010/2011': optionalString,
+  // The 2011 and 2013 accreditations: deactivated, without levels.
+  '2011-available': optionalString,
+  '2011-channel': optionalString,
+  '2011-code': optionalString,
+  '2011-credits': optionalString,
+  '2011-level': optionalString,
+  '2011-name': optionalString,
+  '2011-prerequisite': optionalString,
+  '2011-semester': optionalString,
+  '2011-state-asi': optionalString,
+  '2011-state-iki': optionalString,
+  '2011-state-info': optionalString,
+  '2011-state-ke': optionalString,
+  '2011-state-kni': optionalString,
+  '2011-state-mt': optionalString,
+  '2011-state-pet': optionalString,
+  '2011-state-pit': optionalString,
   '2011/2012': optionalString,
   '2012/2013': optionalString,
-  // The 2013 accreditation: deactivated, without codes or levels so far.
   '2013-available': optionalString,
   '2013-channel': optionalString,
   '2013-code': optionalString,
@@ -203,53 +219,38 @@ export const isAccreditation = (v: string): v is Accreditation =>
   v === '2018' || v === '2023';
 
 /**
- * Every accreditation in the catalog, including deactivated ones, for the
- * listing and the course panel.
+ * Every accreditation the listing and the course panel know, including the
+ * deactivated ones. The undergraduate picker offers those the catalog has
+ * curricula for; the master's one those with programs.
  */
-export type CatalogAccreditation = '2013' | Accreditation;
-
-/**
- * Every accreditation the listing can show: the master's programs also go
- * back to 2011, which has no undergraduate curricula in the catalog.
- */
-export type ListingAccreditation = '2011' | CatalogAccreditation;
-
-/** The master's programs' accreditations, newest first. */
-export const MASTER_ACCREDITATIONS: readonly ListingAccreditation[] = [
-  '2023',
-  '2018',
-  '2013',
-  '2011',
-];
-
-// The accreditation whose undergraduate curricula the catalog holds.
-export const getCurriculumAccreditation = (
-  accreditation: ListingAccreditation | null,
-): CatalogAccreditation | null =>
-  accreditation === '2011' ? null : accreditation;
+export type CatalogAccreditation = '2011' | '2013' | Accreditation;
 
 /** Newest first. */
 export const CATALOG_ACCREDITATIONS: readonly CatalogAccreditation[] = [
   '2023',
   '2018',
   '2013',
+  '2011',
 ];
 
 export const ACTIVE_ACCREDITATIONS: readonly Accreditation[] = ['2023', '2018'];
 
+const ACTIVE_SET: ReadonlySet<string> = new Set(ACTIVE_ACCREDITATIONS);
+
 export const isCatalogAccreditation = (v: string): v is CatalogAccreditation =>
-  v === '2013' || isAccreditation(v);
+  (CATALOG_ACCREDITATIONS as readonly string[]).includes(v);
 
 // Fully deactivated: no student studies by it any more.
 export const isInactiveAccreditation = (
-  accreditation: ListingAccreditation,
-): boolean => accreditation === '2013' || accreditation === '2011';
+  accreditation: CatalogAccreditation,
+): boolean => !ACTIVE_SET.has(accreditation);
 
 // ---------------------------------------------------------------------------
 // Study programs
 // ---------------------------------------------------------------------------
 
-const STUDY_PROGRAMS_2013 = [
+// The programs before the 2018 accreditation: 2011 and 2013 share them.
+const STUDY_PROGRAMS_LEGACY = [
   'asi',
   'iki',
   'info',
@@ -311,7 +312,8 @@ export const getCourseStateForProgram = (
 };
 
 const STUDY_PROGRAMS: Record<CatalogAccreditation, readonly string[]> = {
-  '2013': STUDY_PROGRAMS_2013,
+  '2011': STUDY_PROGRAMS_LEGACY,
+  '2013': STUDY_PROGRAMS_LEGACY,
   '2018': STUDY_PROGRAMS_2018,
   '2023': STUDY_PROGRAMS_2023,
 };
@@ -323,6 +325,12 @@ export const getStudyPrograms = (
 // ---------------------------------------------------------------------------
 // Course accessors
 // ---------------------------------------------------------------------------
+
+// In an accreditation students still study by.
+export const isInActiveAccreditation = (course: CourseRaw): boolean =>
+  ACTIVE_ACCREDITATIONS.some((accreditation) =>
+    getAccreditationInfo(course, accreditation),
+  );
 
 // In no accreditation students still study by.
 export const isInDeactivatedOnly = (course: CourseRaw): boolean =>

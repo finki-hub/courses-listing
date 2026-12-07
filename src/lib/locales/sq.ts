@@ -126,6 +126,8 @@ export const sq = {
     clearAll: 'Pastro të gjitha',
     clearFilters: 'Pastro filtrat',
     credits: 'Kreditet:',
+    currentOnlyHint:
+      'Lëndët e akreditimeve të çaktivizuara shfaqen kur zgjidhni vitin e tyre ose kur i kërkoni.',
     elective: 'Zgjedhore',
     hideInactive: 'Fshih lëndët joaktive',
     hideInactiveInfo:

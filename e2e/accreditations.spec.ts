@@ -6,6 +6,7 @@ const COURSE_COUNT = /^\d+ courses?$/u;
 const INACTIVE_NOTE = /^Deactivated accreditation:/u;
 const INTERNET_PROGRAMMING = /^Internet programming(?: |$)/u;
 const MASTER_2013_PARAM = /[?&]acc=2013/u;
+const CURRENT_ONLY_HINT = /^Courses of deactivated accreditations appear/u;
 const DATA_ENGINEERING = /^Data Engineering(?: |$)/u;
 
 // The filters sit in a sheet on phones and beside the results on desktops.
@@ -32,9 +33,8 @@ test.describe('accreditations', () => {
       page.getByRole('group', { exact: true, name: 'Level' }),
     ).toHaveCount(0);
 
-    // 2011 has master's programs only: the listing drops it.
-    await page.goto('/?acc=2011');
-    await expect(page.getByText(COURSE_COUNT)).toHaveText('179 courses');
+    // Only accreditations with curricula in the catalog are offered.
+    await expect(accreditation(page, '2011')).toHaveCount(0);
 
     await page.goto('/?acc=2013');
     await expect(page.getByText(COURSE_COUNT)).toHaveText('1 course');
@@ -62,6 +62,17 @@ test.describe('accreditations', () => {
     await expect(page).toHaveURL(MASTER_2013_PARAM);
     await expect(page.getByText(INACTIVE_NOTE)).toBeVisible();
     await expect(count).toHaveText('1 course');
+  });
+
+  test('browsing every accreditation lists the current courses', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await expect(
+      page.getByRole('link', { name: INTERNET_PROGRAMMING }),
+    ).toHaveCount(0);
+    await openFilters(page);
+    await expect(page.getByText(CURRENT_ONLY_HINT)).toBeVisible();
   });
 
   test('a 2013-only course is marked in the list', async ({ page }) => {

@@ -23,11 +23,8 @@ import { type ListingFilters } from '@/lib/listing-url-state';
 import { DEFAULT_MASTER_ACCREDITATION } from '@/lib/master-programs';
 import { LEVEL_CREDIT_LIMITS } from '@/lib/simulator';
 import {
-  CATALOG_ACCREDITATIONS,
-  getCurriculumAccreditation,
+  type CatalogAccreditation,
   isInactiveAccreditation,
-  type ListingAccreditation,
-  MASTER_ACCREDITATIONS,
   STUDY_PROGRAM_LABELS,
 } from '@/types/course';
 
@@ -161,12 +158,14 @@ const FilterField = (props: FilterFieldProps) => {
 };
 
 export type ListingFilterPanelProps = {
+  /** The accreditations the shown cycle has data for, newest first. */
+  readonly accreditations: readonly CatalogAccreditation[];
   readonly credits: readonly number[];
   readonly filters: ListingFilters;
   /** Master's programs; without them, the accreditation's study programs. */
   readonly masterPrograms?: ReadonlyArray<{ label: string; value: string }>;
   readonly onShareSaved: () => Promise<boolean>;
-  readonly onSwitchAccreditation: (accreditation: ListingAccreditation) => void;
+  readonly onSwitchAccreditation: (accreditation: CatalogAccreditation) => void;
   readonly onToggleTag: (tag: string) => void;
   readonly onUpdate: (patch: Partial<ListingFilters>) => void;
   /** How many courses the student has saved. */
@@ -213,9 +212,14 @@ const CurriculumSection = (props: SectionProps) => {
           }
           onSelect={props.onSwitchAccreditation}
           size="sm"
-          years={master() ? MASTER_ACCREDITATIONS : CATALOG_ACCREDITATIONS}
+          years={props.accreditations}
         />
       </FilterField>
+      <Show when={!master() && props.filters.accreditation === null}>
+        <p class="text-muted-foreground text-xs">
+          {t().filters.currentOnlyHint}
+        </p>
+      </Show>
       <Show when={inactive()}>
         <p
           class={ALERT_STYLES.warning}
@@ -258,7 +262,7 @@ const CurriculumSection = (props: SectionProps) => {
             value={props.filters.semester}
           />
         </FilterField>
-        {/* The 2013 accreditation had no course levels. */}
+        {/* The deactivated accreditations had no course levels. */}
         <Show when={!inactive()}>
           <FilterField
             info={levelInfo()}
@@ -300,18 +304,12 @@ const ProgramSection = (props: SectionProps) => {
   const label = () => stackedLabel(t().filters.program);
   const studyProgramLabel = (code: string) => {
     const short = STUDY_PROGRAM_LABELS[code] ?? code;
-    const name = getStudyProgramName(
-      code,
-      t(),
-      getCurriculumAccreditation(props.filters.accreditation),
-    );
+    const name = getStudyProgramName(code, t(), props.filters.accreditation);
     return name === undefined ? short : `${short}: ${name}`;
   };
   const options = () =>
     props.masterPrograms ??
-    getListingPrograms(
-      getCurriculumAccreditation(props.filters.accreditation),
-    ).map((code) => ({
+    getListingPrograms(props.filters.accreditation).map((code) => ({
       label: studyProgramLabel(code),
       value: code,
     }));

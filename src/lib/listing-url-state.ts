@@ -5,9 +5,9 @@ import type {
   TagMode,
 } from '@/lib/course-filters';
 import type {
+  CatalogAccreditation,
   CourseLevelFilter,
   CourseRaw,
-  ListingAccreditation,
   SeasonFilter,
 } from '@/types/course';
 
@@ -73,7 +73,7 @@ export const LISTING_FILTER_PARAMS: readonly string[] = [
 
 // Everything the listing filters by. Sorting is kept apart.
 export type ListingFilters = {
-  accreditation: ListingAccreditation | null;
+  accreditation: CatalogAccreditation | null;
   channelOnly: boolean;
   credits: null | number;
   /** Undergraduate or master's courses; the other filters follow it. */
@@ -132,7 +132,7 @@ export const DEFAULT_LISTING_FILTERS: Readonly<ListingFilters> = {
 
 const parseAccreditation = (
   value: null | string,
-): ListingAccreditation | null =>
+): CatalogAccreditation | null =>
   value === '2011' || value === '2013' || value === '2018' || value === '2023'
     ? value
     : null;

@@ -43,9 +43,11 @@ import {
 import { isMasterCourse, type ProgramCourse } from '@/lib/master-programs';
 import { useSavedCourses } from '@/lib/saved-courses-store';
 import {
+  CATALOG_ACCREDITATIONS,
+  type CatalogAccreditation,
   type CourseRaw,
   getAccLabel,
-  getCurriculumAccreditation,
+  getAccreditationInfo,
   isInDeactivatedOnly,
 } from '@/types/course';
 
@@ -135,9 +137,7 @@ const createFactsResolver = (deps: FactsDeps) => {
     const students = getStudents(course);
     const share = students / maxStudents();
     const { program } = deps.filters();
-    const accreditation = getCurriculumAccreditation(
-      deps.filters().accreditation,
-    );
+    const accreditation = deps.filters().accreditation;
     return deps.master()
       ? {
           credits: deps.masters.getCredits(course, program),
@@ -265,7 +265,13 @@ const createFilteredCourses = (deps: FilteredDeps) => {
   const { language } = useLanguage();
   const criteria = (): CourseFilterCriteria => ({
     ...deps.filters(),
-    accreditation: getCurriculumAccreditation(deps.filters().accreditation),
+    // Browsing every accreditation lists the current courses; old ones show
+    // under their own accreditation, in a search or among saved courses.
+    currentOnly:
+      !deps.master() &&
+      deps.filters().accreditation === null &&
+      deps.filters().query.trim() === '' &&
+      deps.savedValues() === undefined,
     enrollmentYears: deps.enrollmentYears(),
     getSeason: deps.getSeason(),
     matchesCurriculum: deps.master()
@@ -277,7 +283,7 @@ const createFilteredCourses = (deps: FilteredDeps) => {
   });
   return createMemo(() =>
     sortCourses(filterCourses(deps.courses(), criteria()), {
-      accreditation: getCurriculumAccreditation(deps.filters().accreditation),
+      accreditation: deps.filters().accreditation,
       column: deps.sortColumn(),
       direction: deps.sortDirection(),
       enrollmentYears: deps.enrollmentYears(),
@@ -372,6 +378,7 @@ const TableToolbar = (props: TableToolbarProps) => (
 );
 
 type TableFilterPanelProps = {
+  readonly accreditations: readonly CatalogAccreditation[];
   readonly credits: readonly number[];
   readonly listing: ReturnType<typeof useListingState>;
   /** The master's listing, for the master's cycle. */
@@ -383,6 +390,7 @@ type TableFilterPanelProps = {
 // Every listing filter, for the sidebar or the sheet.
 const TableFilterPanel = (props: TableFilterPanelProps) => (
   <ListingFilterPanel
+    accreditations={props.accreditations}
     credits={props.credits}
     filters={props.listing.filters()}
     masterPrograms={props.masters?.programOptions()}
@@ -404,7 +412,17 @@ const useCycleCourses = (
   const masters = useMasterListing(allCourses, master, () =>
     getMasterAccreditation(filters()),
   );
+  // The undergraduate picker offers the accreditations with curricula in
+  // the catalog, so one appears once its data does.
+  const curricula = createMemo(() =>
+    CATALOG_ACCREDITATIONS.filter((accreditation) =>
+      masters
+        .undergraduateCourses()
+        .some((course) => getAccreditationInfo(course, accreditation)),
+    ),
+  );
   return {
+    accreditations: () => (master() ? masters.accreditations() : curricula()),
     // Program-based filters can't be applied before the programs load, and
     // the master's courses are shown by accreditation, which needs them too.
     awaitingPrograms: () =>
@@ -426,8 +444,8 @@ type CourseTableProps = {
 export const CourseTable = (props: CourseTableProps) => {
   const listing = useListingState();
   const { filters, sortColumn, sortDirection, toggleSort } = listing;
-  const { awaitingPrograms, courses, getSeason, master, masters } =
-    useCycleCourses(() => props.courses, filters);
+  const cycle = useCycleCourses(() => props.courses, filters);
+  const { awaitingPrograms, courses, getSeason, master, masters } = cycle;
 
   const courseDialog = useCycleLinkedCourseDialog(() => props.courses, listing);
   const navigation = useAppNavigation();
@@ -489,6 +507,7 @@ export const CourseTable = (props: CourseTableProps) => {
 
   const filterPanel = () => (
     <TableFilterPanel
+      accreditations={cycle.accreditations()}
       credits={credits()}
       listing={listing}
       masters={master() ? masters : undefined}
@@ -587,9 +606,7 @@ export const CourseTable = (props: CourseTableProps) => {
                 when={filteredCourses().length > 0}
               >
                 <CourseResults
-                  accreditation={getCurriculumAccreditation(
-                    filters().accreditation,
-                  )}
+                  accreditation={filters().accreditation}
                   courses={filteredCourses()}
                   getFacts={getFacts}
                   isSaved={savedCourses.isSaved}
@@ -608,7 +625,7 @@ export const CourseTable = (props: CourseTableProps) => {
       </div>
 
       <CourseDetailDialog
-        accreditation={getCurriculumAccreditation(filters().accreditation)}
+        accreditation={filters().accreditation}
         course={courseDialog.course()}
         courses={masters.undergraduateCourses()}
         masters={masters}

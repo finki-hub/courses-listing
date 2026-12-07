@@ -239,10 +239,14 @@ test('the deactivated 2013 accreditation keeps its program codes apart', () => {
     );
 
   assert.deepEqual(match({ semester: 2 }), ['Old']);
+  // Browsing every accreditation lists only the current courses.
+  assert.deepEqual(match({ currentOnly: true, semester: 2 }), []);
+  assert.equal(match({ currentOnly: true }).includes('Old'), false);
   assert.deepEqual(match({ accreditation: '2013' }), ['Old']);
   assert.deepEqual(match({ accreditation: '2013', program: 'ke' }), ['Old']);
   // Without an accreditation, "ke" is the active program of that code.
   assert.deepEqual(match({ program: 'ke' }), []);
   assert.equal(getListingPrograms(null).includes('asi'), false);
   assert.equal(getListingPrograms('2013').includes('asi'), true);
+  assert.equal(getListingPrograms('2011').includes('asi'), true);
 });

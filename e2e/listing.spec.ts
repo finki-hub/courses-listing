@@ -19,7 +19,7 @@ test.describe('course listing', () => {
   test('search narrows the list and survives a reload', async ({ page }) => {
     await page.goto('/');
     const count = page.getByText(COURSE_COUNT);
-    await expect(count).toHaveText('179 courses');
+    await expect(count).toHaveText('178 courses');
 
     await page
       .getByRole('textbox', { name: 'Search courses' })
