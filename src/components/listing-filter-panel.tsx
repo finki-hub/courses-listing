@@ -266,6 +266,7 @@ export const SemesterField = (props: ListingFilterPanelProps) => {
         onSelect={(season) => {
           props.onUpdate({ season, semester: null });
         }}
+        reselectable
         size="sm"
         value={shownSeason()}
       />

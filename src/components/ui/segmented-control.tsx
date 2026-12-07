@@ -25,13 +25,18 @@ type SegmentedControlProps<T extends number | string> = {
    * where a wrapped row would leave ragged rows.
    */
   columns?: number;
-  /** Choosing the selected option again clears it (via `onClear`). */
+  /** Clicking the selected option again clears it (via `onClear`). */
   deselectable?: boolean;
   /** Stretch options to fill a fixed-width track. */
   fill?: boolean;
   items: Array<SegmentedItem<T>> | ReadonlyArray<SegmentedItem<T>>;
   onClear?: () => void;
   onSelect: (value: T) => void;
+  /**
+   * Clicking the selected option calls `onSelect` again, for a value shown
+   * as implied by another control that the choice then replaces.
+   */
+  reselectable?: boolean;
   /** Smaller controls for dense toolbars. */
   size?: 'md' | 'sm';
   value?: null | T;
@@ -125,11 +130,15 @@ export const SegmentedControl = <T extends number | string>(
       : keys()[0];
   };
 
-  const choose = (key: string) => {
+  // Only a click on the selected option toggles or reselects it: the arrow
+  // keys land on it without changing anything.
+  const choose = (key: string, clicked = false) => {
     const option = options().get(key);
     if (!option) return;
     if (key === selectedKey()) {
-      if (props.deselectable && option.value !== null) props.onClear?.();
+      if (!clicked || option.value === null) return;
+      if (props.deselectable) props.onClear?.();
+      else if (props.reselectable) props.onSelect(option.value);
       return;
     }
     if (option.value === null) props.onClear?.();
@@ -231,7 +240,7 @@ export const SegmentedControl = <T extends number | string>(
               )}
               data-key={key}
               onClick={() => {
-                choose(key);
+                choose(key, true);
               }}
               role="radio"
               tabindex={key === tabKey() ? 0 : -1}

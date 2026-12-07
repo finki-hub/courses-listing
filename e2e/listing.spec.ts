@@ -247,3 +247,29 @@ test.describe('course listing shortcuts', () => {
     ).toHaveCount(1);
   });
 });
+
+test.describe('semester filter', () => {
+  test('a semester number and its season are one choice', async ({ page }) => {
+    await page.goto('/');
+    await openFilter(page, SEMESTER_MENU);
+    const field = page
+      .getByRole('dialog')
+      .getByRole('group', { exact: true, name: 'Semester' });
+    const numbers = field.getByRole('radiogroup', { name: 'Semester no.' });
+    const winter = field.getByRole('radio', { name: 'Winter' });
+
+    await numbers.getByRole('radio', { exact: true, name: '7' }).click();
+    await expect(winter).toBeChecked();
+    // The arrow keys landing on the selected number keep it.
+    await page.keyboard.press('End');
+    await page.keyboard.press('End');
+    const eight = numbers.getByRole('radio', { exact: true, name: '8' });
+    await expect(eight).toBeChecked();
+    await expect(eight).toBeFocused();
+    // The implied season widens the choice to the whole season.
+    await numbers.getByRole('radio', { exact: true, name: '7' }).click();
+    await winter.click();
+    await expect(winter).toBeChecked();
+    await expect(numbers.getByRole('radio', { checked: true })).toHaveCount(0);
+  });
+});
