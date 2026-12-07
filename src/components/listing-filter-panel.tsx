@@ -46,8 +46,8 @@ const DEFAULT_OPEN: Record<FilterSectionKey, boolean> = {
   curriculum: true,
   people: false,
   program: true,
-  status: true,
-  topics: true,
+  status: false,
+  topics: false,
 };
 
 // The shared labels end in a colon for inline rows; stacked labels don't.
@@ -99,7 +99,7 @@ const FilterSection = (props: FilterSectionProps) => {
     ),
   );
   return (
-    <section class="border-b py-3 last:border-b-0">
+    <section class="border-b py-4 last:border-b-0">
       <h3>
         <button
           aria-controls={bodyId}
@@ -121,7 +121,7 @@ const FilterSection = (props: FilterSectionProps) => {
       </h3>
       <Show when={open()}>
         <div
-          class="space-y-4 pt-3"
+          class="space-y-5 pt-4"
           id={bodyId}
         >
           {props.children}
@@ -178,26 +178,20 @@ export type ListingFilterPanelProps = {
 
 type SectionProps = ListingFilterPanelProps & { readonly active: boolean };
 
-const CurriculumSection = (props: SectionProps) => {
-  const { t } = useLanguage();
-  const master = () => props.masterPrograms !== undefined;
-  const inactive = () => {
-    const accreditation = props.filters.accreditation;
-    return accreditation !== null && isInactiveAccreditation(accreditation);
-  };
-  const levelInfo = () =>
-    interpolate(t().filters.levelInfo, {
-      l1: LEVEL_CREDIT_LIMITS[1] ?? 0,
-      l2: LEVEL_CREDIT_LIMITS[2] ?? 0,
-    });
+export const isMasterPanel = (panel: ListingFilterPanelProps) =>
+  panel.masterPrograms !== undefined;
 
+// A deactivated accreditation is selected: it had no course levels.
+export const isInactiveSelection = (filters: ListingFilters) =>
+  filters.accreditation !== null &&
+  isInactiveAccreditation(filters.accreditation);
+
+// The master's view always shows one accreditation's programs.
+export const AccreditationField = (props: ListingFilterPanelProps) => {
+  const { t } = useLanguage();
+  const master = () => isMasterPanel(props);
   return (
-    <FilterSection
-      active={props.active}
-      section="curriculum"
-      title={t().filters.sections.curriculum}
-    >
-      {/* The master's view always shows one accreditation's programs. */}
+    <>
       <FilterField label={t().filters.accreditation}>
         <AccreditationSwitch
           accreditation={
@@ -228,7 +222,7 @@ const CurriculumSection = (props: SectionProps) => {
           />
         </p>
       </Show>
-      <Show when={inactive()}>
+      <Show when={isInactiveSelection(props.filters)}>
         <p
           class={ALERT_STYLES.warningLine}
           role="note"
@@ -244,79 +238,127 @@ const CurriculumSection = (props: SectionProps) => {
           />
         </p>
       </Show>
-      <FilterField label={t().filters.season}>
+    </>
+  );
+};
+
+// Season and semester number are one choice: picking either clears the
+// other, and a semester number shows its season (odd ones are winter).
+export const SemesterField = (props: ListingFilterPanelProps) => {
+  const { t } = useLanguage();
+  const shownSeason = () => {
+    const semester = props.filters.semester;
+    if (semester === null) return props.filters.season;
+    return semester % 2 === 1 ? 'winter' : 'summer';
+  };
+  return (
+    <FilterField label={t().filters.season}>
+      <SegmentedControl
+        allLabel={t().common.all}
+        columns={columnsFor(2)}
+        items={[
+          { label: t().common.winter, value: 'winter' as const },
+          { label: t().common.summer, value: 'summer' as const },
+        ]}
+        onClear={() => {
+          props.onUpdate({ season: null, semester: null });
+        }}
+        onSelect={(season) => {
+          props.onUpdate({ season, semester: null });
+        }}
+        size="sm"
+        value={shownSeason()}
+      />
+      <Show when={!isMasterPanel(props)}>
         <SegmentedControl
-          allLabel={t().common.all}
-          columns={columnsFor(2)}
-          items={[
-            { label: t().common.winter, value: 'winter' as const },
-            { label: t().common.summer, value: 'summer' as const },
-          ]}
+          aria-label={stackedLabel(t().filters.semesterNumber)}
+          columns={SEMESTERS.length}
+          deselectable
+          items={numberItems(SEMESTERS)}
           onClear={() => {
-            props.onUpdate({ season: null });
+            props.onUpdate({ semester: null });
           }}
-          onSelect={(season) => {
-            props.onUpdate({ season });
+          onSelect={(semester) => {
+            props.onUpdate({ season: null, semester });
           }}
           size="sm"
-          value={props.filters.season}
+          value={props.filters.semester}
+        />
+      </Show>
+    </FilterField>
+  );
+};
+
+// Only undergraduate courses of an active accreditation have levels.
+export const hasLevelField = (panel: ListingFilterPanelProps) =>
+  !isMasterPanel(panel) && !isInactiveSelection(panel.filters);
+
+export const LevelField = (props: ListingFilterPanelProps) => {
+  const { t } = useLanguage();
+  const levelInfo = () =>
+    interpolate(t().filters.levelInfo, {
+      l1: LEVEL_CREDIT_LIMITS[1] ?? 0,
+      l2: LEVEL_CREDIT_LIMITS[2] ?? 0,
+    });
+  return (
+    <Show when={hasLevelField(props)}>
+      <FilterField
+        info={levelInfo()}
+        label={t().filters.level}
+      >
+        <CourseLevelFilter
+          columns={columnsFor(COURSE_LEVELS.length)}
+          onSelect={(level) => {
+            props.onUpdate({ level });
+          }}
+          size="sm"
+          value={props.filters.level}
         />
       </FilterField>
-      <Show when={!master()}>
-        <FilterField label={t().filters.semesterNumber}>
-          <SegmentedControl
-            allLabel={t().common.all}
-            columns={columnsFor(SEMESTERS.length)}
-            items={numberItems(SEMESTERS)}
-            onClear={() => {
-              props.onUpdate({ semester: null });
-            }}
-            onSelect={(semester) => {
-              props.onUpdate({ semester });
-            }}
-            size="sm"
-            value={props.filters.semester}
-          />
-        </FilterField>
-        {/* The deactivated accreditations had no course levels. */}
-        <Show when={!inactive()}>
-          <FilterField
-            info={levelInfo()}
-            label={t().filters.level}
-          >
-            <CourseLevelFilter
-              columns={columnsFor(COURSE_LEVELS.length)}
-              onSelect={(level) => {
-                props.onUpdate({ level });
-              }}
-              size="sm"
-              value={props.filters.level}
-            />
-          </FilterField>
-        </Show>
-      </Show>
-      <Show when={props.credits.length > 0}>
-        <FilterField label={t().filters.credits}>
-          <SegmentedControl
-            allLabel={t().common.all}
-            columns={columnsFor(props.credits.length)}
-            items={numberItems(props.credits)}
-            onClear={() => {
-              props.onUpdate({ credits: null });
-            }}
-            onSelect={(credits) => {
-              props.onUpdate({ credits });
-            }}
-            size="sm"
-            value={props.filters.credits}
-          />
-        </FilterField>
-      </Show>
+    </Show>
+  );
+};
+
+export const CreditsField = (props: ListingFilterPanelProps) => {
+  const { t } = useLanguage();
+  return (
+    <Show when={props.credits.length > 0}>
+      <FilterField label={t().filters.credits}>
+        <SegmentedControl
+          allLabel={t().common.all}
+          columns={columnsFor(props.credits.length)}
+          items={numberItems(props.credits)}
+          onClear={() => {
+            props.onUpdate({ credits: null });
+          }}
+          onSelect={(credits) => {
+            props.onUpdate({ credits });
+          }}
+          size="sm"
+          value={props.filters.credits}
+        />
+      </FilterField>
+    </Show>
+  );
+};
+
+const CurriculumSection = (props: SectionProps) => {
+  const { t } = useLanguage();
+  return (
+    <FilterSection
+      active={props.active}
+      section="curriculum"
+      title={t().filters.sections.curriculum}
+    >
+      <AccreditationField {...props} />
+      <SemesterField {...props} />
+      <LevelField {...props} />
+      <CreditsField {...props} />
     </FilterSection>
   );
 };
 
-const ProgramSection = (props: SectionProps) => {
+export const ProgramFields = (props: ListingFilterPanelProps) => {
   const { t } = useLanguage();
   const label = () => stackedLabel(t().filters.program);
   const studyProgramLabel = (code: string) => {
@@ -332,11 +374,7 @@ const ProgramSection = (props: SectionProps) => {
     }));
 
   return (
-    <FilterSection
-      active={props.active}
-      section="program"
-      title={t().filters.sections.program}
-    >
+    <>
       <Select
         aria-label={label()}
         emptyLabel={t().filters.programAll}
@@ -369,22 +407,18 @@ const ProgramSection = (props: SectionProps) => {
           value={props.filters.programState}
         />
       </Show>
-    </FilterSection>
+    </>
   );
 };
 
-const TopicsSection = (props: SectionProps) => {
+export const TopicsFields = (props: ListingFilterPanelProps) => {
   const { t } = useLanguage();
   const tagModes = () => [
     { label: t().filters.tagModeAny, value: 'any' as const },
     { label: t().filters.tagModeAll, value: 'all' as const },
   ];
   return (
-    <FilterSection
-      active={props.active}
-      section="topics"
-      title={t().filters.sections.topics}
-    >
+    <>
       <TagChips
         class="m-0 flex-wrap overflow-visible p-0"
         isSelected={(tag) => props.filters.tags.includes(tag)}
@@ -406,7 +440,7 @@ const TopicsSection = (props: SectionProps) => {
           />
         </FilterField>
       </Show>
-    </FilterSection>
+    </>
   );
 };
 
@@ -450,7 +484,7 @@ const StatusFlagRow = (props: {
   );
 };
 
-const StatusSection = (props: SectionProps) => {
+export const StatusFields = (props: ListingFilterPanelProps) => {
   type FlagKey = 'channelOnly' | 'hideInactive' | 'offeredOnly' | 'savedOnly';
   const { t } = useLanguage();
   const flags = (): ReadonlyArray<{
@@ -481,11 +515,7 @@ const StatusSection = (props: SectionProps) => {
   ];
 
   return (
-    <FilterSection
-      active={props.active}
-      section="status"
-      title={t().filters.sections.status}
-    >
+    <>
       <ul class="space-y-2">
         <For
           each={flags()}
@@ -508,19 +538,15 @@ const StatusSection = (props: SectionProps) => {
           <ShareSavedButton onShare={props.onShareSaved} />
         </div>
       </Show>
-    </FilterSection>
+    </>
   );
 };
 
-const PeopleSection = (props: SectionProps) => {
+export const PeopleFields = (props: ListingFilterPanelProps) => {
   const { t } = useLanguage();
   const staffListId = createUniqueId();
   return (
-    <FilterSection
-      active={props.active}
-      section="people"
-      title={t().filters.sections.people}
-    >
+    <>
       <input
         aria-label={stackedLabel(t().filters.staff)}
         class={FIELD_CLASS}
@@ -535,6 +561,58 @@ const PeopleSection = (props: SectionProps) => {
       <datalist id={staffListId}>
         <For each={props.staff}>{(name) => <option value={name} />}</For>
       </datalist>
+    </>
+  );
+};
+
+const ProgramSection = (props: SectionProps) => {
+  const { t } = useLanguage();
+  return (
+    <FilterSection
+      active={props.active}
+      section="program"
+      title={t().filters.sections.program}
+    >
+      <ProgramFields {...props} />
+    </FilterSection>
+  );
+};
+
+const TopicsSection = (props: SectionProps) => {
+  const { t } = useLanguage();
+  return (
+    <FilterSection
+      active={props.active}
+      section="topics"
+      title={t().filters.sections.topics}
+    >
+      <TopicsFields {...props} />
+    </FilterSection>
+  );
+};
+
+const StatusSection = (props: SectionProps) => {
+  const { t } = useLanguage();
+  return (
+    <FilterSection
+      active={props.active}
+      section="status"
+      title={t().filters.sections.status}
+    >
+      <StatusFields {...props} />
+    </FilterSection>
+  );
+};
+
+const PeopleSection = (props: SectionProps) => {
+  const { t } = useLanguage();
+  return (
+    <FilterSection
+      active={props.active}
+      section="people"
+      title={t().filters.sections.people}
+    >
+      <PeopleFields {...props} />
     </FilterSection>
   );
 };

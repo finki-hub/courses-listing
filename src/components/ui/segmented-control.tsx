@@ -25,6 +25,8 @@ type SegmentedControlProps<T extends number | string> = {
    * where a wrapped row would leave ragged rows.
    */
   columns?: number;
+  /** Choosing the selected option again clears it (via `onClear`). */
+  deselectable?: boolean;
   /** Stretch options to fill a fixed-width track. */
   fill?: boolean;
   items: Array<SegmentedItem<T>> | ReadonlyArray<SegmentedItem<T>>;
@@ -125,7 +127,11 @@ export const SegmentedControl = <T extends number | string>(
 
   const choose = (key: string) => {
     const option = options().get(key);
-    if (!option || key === selectedKey()) return;
+    if (!option) return;
+    if (key === selectedKey()) {
+      if (props.deselectable && option.value !== null) props.onClear?.();
+      return;
+    }
     if (option.value === null) props.onClear?.();
     else props.onSelect(option.value);
   };

@@ -126,6 +126,7 @@ export const en = {
     clearAll: 'Clear all',
     clearFilters: 'Clear filters',
     credits: 'Credits:',
+    currentAccreditations: 'Current',
     currentOnlyHint:
       'Courses of deactivated accreditations appear when you pick their year or search for them.',
     currentOnlyNote: 'Current courses only',

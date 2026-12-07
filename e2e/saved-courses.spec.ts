@@ -1,13 +1,14 @@
 import { expect, type Page } from '@playwright/test';
 
-import { prepareContext, test } from './fixtures';
+import { openFilter, prepareContext, test } from './fixtures';
 
 const SEARCH = { name: 'Search courses' };
 const SAVE_ADVANCED = { name: 'Save Advanced programming' };
 const ADVANCED = 'Advanced programming';
 const ALGORITHMS = 'Algorithms and data';
 const ALL_COURSES = '178 courses';
-const REMOVE_ONLY_SAVED = { name: 'Remove filter: Only saved' };
+const STATUS_MENU = /^Status/u;
+const STATUS_ONE = /^Status\W+1$/u;
 const ONLY_SAVED = /^Only saved \(\d+\)$/u;
 const SAVED_KEY = 'finki-hub-saved-courses';
 const PRESSED = 'aria-pressed';
@@ -81,22 +82,25 @@ test.describe('saving courses', () => {
         .click();
     }
     await search(page, '');
+    await openFilter(page, STATUS_MENU);
     await page.getByRole('checkbox', { name: ONLY_SAVED }).check();
     await expect(page.getByText('2 courses')).toBeVisible();
-    await expect(page.getByRole('button', REMOVE_ONLY_SAVED)).toBeVisible();
+    await expect(page.getByRole('button', { name: STATUS_ONE })).toBeVisible();
     expect(page.url()).toContain('savedonly=1');
 
     await page.reload();
     await expect(page.getByText('2 courses')).toBeVisible();
+    await openFilter(page, STATUS_MENU);
     await expect(
       page.getByRole('checkbox', { name: 'Only saved (2)' }),
     ).toBeChecked();
+    await page.keyboard.press('Escape');
 
     // Removing a course's star removes it from the filtered list.
     await page.getByRole('button', SAVE_ADVANCED).click();
     await expect(page.getByText('1 course')).toBeVisible();
 
-    await page.getByRole('button', REMOVE_ONLY_SAVED).click();
+    await page.getByRole('button', { name: 'Clear all' }).click();
     await expect(page.getByText(ALL_COURSES)).toBeVisible();
   });
 
@@ -116,7 +120,9 @@ test.describe('saving courses', () => {
     const star = page.getByRole('button', { name: 'Save Data Engineering' });
     await star.click();
     await expect(star).toHaveAttribute(PRESSED, 'true');
+    await openFilter(page, STATUS_MENU);
     await page.getByRole('checkbox', { name: ONLY_SAVED }).check();
+    await page.keyboard.press('Escape');
     await search(page, '');
     await expect(page.getByText('1 course')).toBeVisible();
   });
@@ -160,6 +166,7 @@ test.describe('sharing saved courses', () => {
         .first()
         .click();
     }
+    await openFilter(page, STATUS_MENU);
     await page.getByRole('button', { name: 'Share saved courses' }).click();
     const link = await page.evaluate(async () =>
       navigator.clipboard.readText(),
@@ -180,15 +187,18 @@ test.describe('sharing saved courses', () => {
       other.getByText('Showing 2 courses shared with you.'),
     ).toBeVisible();
     await expect(other.getByText('2 courses', { exact: true })).toBeVisible();
+    await openFilter(other, STATUS_MENU);
     await expect(
       other.getByRole('checkbox', { name: 'Only saved (1)' }),
     ).toBeChecked();
+    await other.keyboard.press('Escape');
 
     await other.getByRole('button', { name: 'Add to my saved' }).click();
     await expect(
       other.getByText('Showing 2 courses shared with you.'),
     ).toHaveCount(0);
     // Their own course stayed; the shared ones joined it.
+    await openFilter(other, STATUS_MENU);
     await expect(
       other.getByRole('checkbox', { name: 'Only saved (3)' }),
     ).toBeChecked();

@@ -126,6 +126,7 @@ export const tr = {
     clearAll: 'Tümünü temizle',
     clearFilters: 'Filtreleri temizle',
     credits: 'Kredi:',
+    currentAccreditations: 'Güncel',
     currentOnlyHint:
       'Devre dışı akreditasyonların dersleri, yılları seçildiğinde veya arandığında görünür.',
     currentOnlyNote: 'Yalnızca güncel dersler',

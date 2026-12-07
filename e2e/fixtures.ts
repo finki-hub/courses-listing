@@ -1,4 +1,4 @@
-import { test as base, type BrowserContext } from '@playwright/test';
+import { test as base, type BrowserContext, type Page } from '@playwright/test';
 import { join } from 'node:path';
 
 const DATA_HOST = 'https://data.finki-hub.com/';
@@ -42,3 +42,17 @@ export const test = base.extend<{ language: string }>({
   },
   language: ['en', { option: true }],
 });
+
+// Opens where a filter lives: the Filters sheet on phones, else the
+// filter's own button in the bar above the results.
+export const openFilter = async (page: Page, name: RegExp): Promise<void> => {
+  const sheet = page.getByRole('button', { name: 'Filters' });
+  if (await sheet.isVisible()) {
+    await sheet.click();
+    return;
+  }
+  await page
+    .getByRole('group', { exact: true, name: 'Filters' })
+    .getByRole('button', { name })
+    .click();
+};

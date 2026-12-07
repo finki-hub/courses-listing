@@ -109,7 +109,8 @@ export const ActiveFilterChips = (props: ActiveFilterChipsProps) => {
         </span>
         <ul
           aria-labelledby={labelId}
-          class="flex flex-wrap items-center gap-1.5"
+          // From the desktop width the filter bar shows the values.
+          class="flex flex-wrap items-center gap-1.5 lg:hidden"
         >
           <For each={chips()}>
             {(chip) => {
