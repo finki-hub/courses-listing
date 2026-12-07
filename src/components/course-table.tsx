@@ -55,6 +55,7 @@ import { ActiveFilterChips } from './active-filter-chips';
 import { CourseDetailDialog } from './course-detail-dialog';
 import { CourseResults } from './course-results';
 import { type CourseRowFacts } from './course-table-row';
+import { ListingFilterBar } from './listing-filter-bar';
 import { FiltersFrame, NoResults } from './listing-filter-frames';
 import { ListingFilterPanel } from './listing-filter-panel';
 import { ListingToolbar } from './listing-toolbar';
@@ -387,7 +388,7 @@ type TableFilterPanelProps = {
   readonly staff: readonly string[];
 };
 
-// Every listing filter, for the sidebar or the sheet.
+// Every listing filter, for the sheet.
 const TableFilterPanel = (props: TableFilterPanelProps) => (
   <ListingFilterPanel
     accreditations={props.accreditations}
@@ -402,6 +403,47 @@ const TableFilterPanel = (props: TableFilterPanelProps) => (
     staff={props.staff}
   />
 );
+
+// Every listing filter, in the bar above the results.
+const TableFilterBar = (props: TableFilterPanelProps) => (
+  <ListingFilterBar
+    accreditations={props.accreditations}
+    credits={props.credits}
+    filters={props.listing.filters()}
+    masterPrograms={props.masters?.programOptions()}
+    onShareSaved={props.saved.share}
+    onSwitchAccreditation={props.listing.switchAccreditation}
+    onToggleTag={props.listing.toggleTag}
+    onUpdate={props.listing.updateFilters}
+    savedCount={props.saved.ownCount()}
+    staff={props.staff}
+  />
+);
+
+// The filters' data, read live, for the bar and the sheet.
+const createFilterControls = (deps: {
+  readonly accreditations: () => readonly CatalogAccreditation[];
+  readonly credits: () => readonly number[];
+  readonly listing: ReturnType<typeof useListingState>;
+  readonly masters: () => MasterListing | undefined;
+  readonly saved: ReturnType<typeof useSavedListing>;
+  readonly staff: () => readonly string[];
+}): TableFilterPanelProps => ({
+  get accreditations() {
+    return deps.accreditations();
+  },
+  get credits() {
+    return deps.credits();
+  },
+  listing: deps.listing,
+  get masters() {
+    return deps.masters();
+  },
+  saved: deps.saved,
+  get staff() {
+    return deps.staff();
+  },
+});
 
 // The courses of the cycle shown, and the master's programs.
 const useCycleCourses = (
@@ -507,16 +549,14 @@ export const CourseTable = (props: CourseTableProps) => {
     listing.setFilters(clearFilters(filters()));
   };
 
-  const filterPanel = () => (
-    <TableFilterPanel
-      accreditations={cycle.accreditations()}
-      credits={credits()}
-      listing={listing}
-      masters={master() ? masters : undefined}
-      saved={savedListing}
-      staff={staff()}
-    />
-  );
+  const filterControls = createFilterControls({
+    accreditations: cycle.accreditations,
+    credits,
+    listing,
+    masters: () => (master() ? masters : undefined),
+    saved: savedListing,
+    staff,
+  });
 
   return (
     <div class="space-y-4">
@@ -538,9 +578,10 @@ export const CourseTable = (props: CourseTableProps) => {
         />
       </Show>
 
-      <div class="lg:grid lg:grid-cols-[17rem_minmax(0,1fr)] lg:items-start lg:gap-6">
+      <div class="space-y-4">
         <FiltersFrame
           activeFilters={activeFilters()}
+          bar={<TableFilterBar {...filterControls} />}
           onClear={clearAll}
           onOpenChange={setFiltersOpen}
           open={filtersOpen()}
@@ -548,7 +589,7 @@ export const CourseTable = (props: CourseTableProps) => {
             awaitingPrograms() ? undefined : filteredCourses().length
           }
         >
-          {filterPanel()}
+          <TableFilterPanel {...filterControls} />
         </FiltersFrame>
 
         <div class="min-w-0 space-y-3">

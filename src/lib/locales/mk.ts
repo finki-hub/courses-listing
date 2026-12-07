@@ -126,6 +126,7 @@ export const mk = {
     clearAll: 'Исчисти сè',
     clearFilters: 'Исчисти ги филтрите',
     credits: 'Кредити:',
+    currentAccreditations: 'Тековни',
     currentOnlyHint:
       'Предметите од деактивираните акредитации се прикажуваат кога ќе ја изберете нивната година или кога ќе ги пребарате.',
     currentOnlyNote: 'Само тековни предмети',

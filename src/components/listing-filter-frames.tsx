@@ -9,47 +9,17 @@ import { formatCount } from '@/lib/i18n';
 import { useLanguage } from '@/lib/LanguageProvider';
 import { LARGE_SCREEN_QUERY, useMediaQuery } from '@/lib/use-media-query';
 
-const CLEAR_LINK_CLASS =
-  'text-primary text-xs font-medium underline-offset-2 hover:underline';
-
-type FramesProps = {
-  readonly activeFilters: number;
-  readonly children: JSX.Element;
-  readonly onClear: () => void;
-};
-
-// The filters beside the results on desktop widths.
-const FiltersSidebar = (props: FramesProps) => {
-  const { t } = useLanguage();
-  return (
-    <aside
-      aria-label={t().filters.panelTitle}
-      class="bg-card sticky top-[calc(var(--tabbar-h,3rem)+1rem)] max-h-[calc(100dvh-var(--tabbar-h,3rem)-2rem)] overflow-y-auto rounded-lg border px-4 py-2"
-    >
-      <div class="flex items-center justify-between gap-2 border-b py-2">
-        <h2 class="text-sm font-semibold">{t().filters.panelTitle}</h2>
-        <Show when={props.activeFilters > 0}>
-          <button
-            class={CLEAR_LINK_CLASS}
-            onClick={() => {
-              props.onClear();
-            }}
-            type="button"
-          >
-            {t().filters.clearAll}
-          </button>
-        </Show>
-      </div>
-      {props.children}
-    </aside>
-  );
-};
-
 type FiltersSheetProps = FramesProps & {
   readonly onOpenChange: (open: boolean) => void;
   readonly open: boolean;
   /** Unknown while the master's programs load. */
   readonly resultCount: number | undefined;
+};
+
+type FramesProps = {
+  readonly activeFilters: number;
+  readonly children: JSX.Element;
+  readonly onClear: () => void;
 };
 
 // The filters below desktop widths: a sheet whose footer shows how many
@@ -97,9 +67,12 @@ const FiltersSheet = (props: FiltersSheetProps) => {
   );
 };
 
-// The one filter panel: in the sidebar from the desktop width, else in the
-// sheet, which closes by itself once the window grows to that width.
-export const FiltersFrame = (props: FiltersSheetProps) => {
+// The filters: a bar above the results from the desktop width, else the
+// panel in a sheet, which closes by itself once the window grows to that
+// width.
+export const FiltersFrame = (
+  props: FiltersSheetProps & { readonly bar: JSX.Element },
+) => {
   const wide = useMediaQuery(LARGE_SCREEN_QUERY);
   createEffect(
     () => [wide(), props.open] as const,
@@ -112,7 +85,7 @@ export const FiltersFrame = (props: FiltersSheetProps) => {
       fallback={<FiltersSheet {...props} />}
       when={wide()}
     >
-      <FiltersSidebar {...props} />
+      {props.bar}
     </Show>
   );
 };

@@ -44,7 +44,7 @@ type ListingToolbarProps = {
 };
 
 // What every visit uses: which studies, the search and the order. Filters
-// live in the sidebar, or behind the Filters button below the desktop width.
+// sit in a bar below, or behind the Filters button below the desktop width.
 export const ListingToolbar = (props: ListingToolbarProps) => {
   const { t } = useLanguage();
 
@@ -61,7 +61,7 @@ export const ListingToolbar = (props: ListingToolbarProps) => {
       <div class="flex min-w-0 flex-1 flex-col gap-3 sm:flex-row sm:items-center lg:gap-6">
         <SegmentedControl
           aria-label={stackedLabel(t().masters.cycle)}
-          class="w-full shrink-0 sm:w-auto lg:w-[17rem]"
+          class="w-full shrink-0 sm:w-auto"
           fill
           items={[
             {

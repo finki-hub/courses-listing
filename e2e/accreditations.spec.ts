@@ -1,6 +1,6 @@
 import { expect, type Page } from '@playwright/test';
 
-import { test } from './fixtures';
+import { openFilter, test } from './fixtures';
 
 const COURSE_COUNT = /^\d+ courses?$/u;
 const INACTIVE_NOTE = /^Deactivated accreditation$/u;
@@ -11,11 +11,7 @@ const CURRENT_ONLY_HINT = /^Courses of deactivated accreditations appear/u;
 const WAN = /^WAN мрежи(?: |$)/u;
 const DATA_ENGINEERING = /^Data Engineering(?: |$)/u;
 
-// The filters sit in a sheet on phones and beside the results on desktops.
-const openFilters = async (page: Page) => {
-  const button = page.getByRole('button', { name: 'Filters' });
-  if (await button.isVisible()) await button.click();
-};
+const ACCREDITATION_MENU = /^Accreditation/u;
 
 const accreditation = (page: Page, year: string) =>
   page
@@ -27,7 +23,7 @@ test.describe('accreditations', () => {
     page,
   }) => {
     await page.goto('/');
-    await openFilters(page);
+    await openFilter(page, ACCREDITATION_MENU);
     await accreditation(page, '2013').check();
     await expect(page.getByText(INACTIVE_NOTE)).toBeVisible();
     // Its courses had no levels.
@@ -63,7 +59,7 @@ test.describe('accreditations', () => {
     const count = page.getByText(COURSE_COUNT);
     await expect(count).toHaveText('192 courses');
 
-    await openFilters(page);
+    await openFilter(page, ACCREDITATION_MENU);
     await expect(accreditation(page, '2023')).toBeChecked();
     await accreditation(page, '2013').check();
     await expect(page).toHaveURL(MASTER_2013_PARAM);
@@ -78,7 +74,7 @@ test.describe('accreditations', () => {
     await expect(
       page.getByRole('link', { name: INTERNET_PROGRAMMING }),
     ).toHaveCount(0);
-    await openFilters(page);
+    await openFilter(page, ACCREDITATION_MENU);
     const note = page.getByRole('paragraph').filter({
       hasText: CURRENT_ONLY_NOTE,
     });

@@ -20,17 +20,22 @@ type PageSkeletonProps = {
 };
 
 const ROW_INDEXES = Array.from({ length: 8 }, (_, index) => index);
+const BAR_INDEXES = Array.from({ length: 7 }, (_, index) => index);
 
-// The outline of the course listing: the toolbar, then the filter sidebar
-// (desktop) beside the result rows.
+// The outline of the course listing: the toolbar, the filter bar (desktop)
+// and the result rows.
 const ListingRows = () => (
   <>
     <div class="flex flex-col gap-3 sm:flex-row">
       <Skeleton class="h-10 w-full sm:w-64" />
       <Skeleton class="h-10 w-full sm:flex-1" />
     </div>
-    <div class="lg:grid lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-6">
-      <Skeleton class="hidden h-96 rounded-lg lg:block" />
+    <div class="space-y-4">
+      <div class="hidden gap-2 lg:flex">
+        <For each={BAR_INDEXES}>
+          {() => <Skeleton class="h-9 w-28 rounded-full" />}
+        </For>
+      </div>
       <div class="bg-card space-y-px overflow-hidden rounded-lg border">
         <For each={ROW_INDEXES}>
           {(index) => (
