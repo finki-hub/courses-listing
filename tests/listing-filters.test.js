@@ -250,3 +250,26 @@ test('the deactivated 2013 accreditation keeps its program codes apart', () => {
   assert.equal(getListingPrograms('2013').includes('asi'), true);
   assert.equal(getListingPrograms('2011').includes('asi'), true);
 });
+
+test('2011 credits can be decimal', () => {
+  const old = {
+    '2011-available': 'TRUE',
+    '2011-credits': '7.5',
+    '2011-state-iki': 'изборен (сем. 6)',
+    '2018-available': 'FALSE',
+    '2023-available': 'FALSE',
+    name: 'Old',
+    professors: '',
+  };
+  assert.deepEqual(getDistinctCredits([old]), [7.5]);
+  const match = (criteria) =>
+    names(
+      filterCourses([old], {
+        ...DEFAULT_LISTING_FILTERS,
+        searchTerm: '',
+        tags: new Set(),
+        ...criteria,
+      }),
+    );
+  assert.deepEqual(match({ accreditation: '2011', credits: 7.5 }), ['Old']);
+});

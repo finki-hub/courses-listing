@@ -43,6 +43,8 @@ const TAG_SEPARATOR = ',';
 const FLAG_VALUE = '1';
 const MAX_SEMESTER = 8;
 const POSITIVE_INTEGER = /^[1-9]\d*$/u;
+// Credits can have one decimal (7.5 in the 2011 accreditation).
+const CREDITS = /^[1-9]\d*(?:\.\d)?$/u;
 const MAX_CREDITS = 60;
 const DEFAULT_SORT_COLUMN: SortColumn = 'name';
 const DEFAULT_SORT_DIRECTION: SortDirection = 'asc';
@@ -157,6 +159,12 @@ const parseBoundedInteger = (
   return parsed <= max ? parsed : null;
 };
 
+const parseCredits = (value: null | string): null | number => {
+  if (value === null || !CREDITS.test(value)) return null;
+  const parsed = Number(value);
+  return parsed <= MAX_CREDITS ? parsed : null;
+};
+
 const parseProgramState = (value: null | string): ProgramStateFilter =>
   value === 'elective' || value === 'required' ? value : null;
 
@@ -213,7 +221,7 @@ export const parseListingUrlState = (
   return {
     accreditation: parseAccreditation(params.get(ACCREDITATION_PARAM)),
     channelOnly: params.get(CHANNEL_PARAM) === FLAG_VALUE,
-    credits: parseBoundedInteger(params.get(CREDITS_PARAM), MAX_CREDITS),
+    credits: parseCredits(params.get(CREDITS_PARAM)),
     cycle,
     hideInactive: params.get(HIDE_INACTIVE_PARAM) === FLAG_VALUE,
     level: parseLevel(params.get(LEVEL_PARAM)),

@@ -199,7 +199,8 @@ export const getCourseCredits = (
 ): number => {
   const raw = course[`${accreditation}-credits`];
   if (raw) {
-    const parsed = Number.parseInt(raw, 10);
+    // 2011 credits can be decimal (7.5).
+    const parsed = Number.parseFloat(raw);
     return Number.isNaN(parsed) ? DEFAULT_CREDITS : parsed;
   }
   return DEFAULT_CREDITS;
