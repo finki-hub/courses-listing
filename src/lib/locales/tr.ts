@@ -175,6 +175,8 @@ export const tr = {
   language: 'Dil',
   listing: {
     creditsValue: '{value} kredi',
+    // A course only in deactivated accreditations.
+    deactivatedCourse: 'Devre dışı',
     discordAvailable: 'Discord kanalı var',
     lastOffered: 'Son: {year}',
     lastOfferedSr: 'Bu yıl öğrenci yok. En son {year} yılında açıldı',

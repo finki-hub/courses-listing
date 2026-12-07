@@ -7,6 +7,7 @@ const AGENT_CARD = /^Agent-based systems/u;
 const DATABASES = /^Databases/u;
 const SHOW_ALL = /^Show all \d+$/u;
 const COURSE_COUNT = /^\d+ courses?$/u;
+const SUBJECT_LINK = /^F23L2W001/u;
 const STUDENTS_HEADER = /^Students \d{4}\/\d{2}/u;
 
 test.describe('required for', () => {
@@ -96,4 +97,13 @@ test.describe('last offered', () => {
       'Last: 2025/26',
     );
   });
+});
+
+test('a course code links to its page on the faculty site', async ({
+  page,
+}) => {
+  await page.goto('/?course=F23L2W001');
+  await expect(
+    page.getByRole('dialog').getByRole('link', { name: SUBJECT_LINK }),
+  ).toHaveAttribute('href', 'https://www.finki.ukim.mk/en/subject/F23L2W001');
 });

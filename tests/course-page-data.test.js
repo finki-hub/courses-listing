@@ -68,3 +68,8 @@ test('a course only in the deactivated 2013 accreditation keeps its facts', () =
   assert.equal(course.coursePrerequisites, 'Структурно програмирање');
   assert.match(page.description, OLD_DESCRIPTION);
 });
+
+test('doctoral courses get no pages', () => {
+  const pages = getCoursePages([{ cycle: 'third', name: 'Докторски' }]);
+  assert.deepEqual(Object.keys(pages), []);
+});

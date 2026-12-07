@@ -193,7 +193,7 @@ export const CourseSecondLine = (props: { facts: CourseRowFacts }) => {
           size="sm"
           tone="warning"
         >
-          {t().detail.inactiveAccreditation}
+          {t().listing.deactivatedCourse}
         </StatusBadge>
       </Show>
     </span>

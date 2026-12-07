@@ -130,9 +130,9 @@ export const en = {
     hideInactive: 'Hide inactive courses',
     hideInactiveInfo:
       'Hides courses marked as deactivated and courses that never had enrolled students.',
-    inactiveAccreditation: 'Deactivated: no longer enrolls students',
+    inactiveAccreditation: 'Deactivated: no longer open for enrollment',
     inactiveAccreditationNote:
-      'Deactivated accreditation: kept for reference, no longer enrolls students.',
+      'Deactivated accreditation: kept for reference, no longer open for enrollment.',
     level: 'Level:',
     levelInfo:
       'Each course belongs to one of three levels: L1 introductory, L2 intermediate and L3 advanced.\nAmong electives, the simulator counts at most {l1} credits from L1 and {l2} credits from L2. L3 has no limit.',
@@ -175,6 +175,8 @@ export const en = {
   language: 'Language',
   listing: {
     creditsValue: '{value} credits',
+    // A course only in deactivated accreditations.
+    deactivatedCourse: 'Deactivated',
     discordAvailable: 'Has a Discord channel',
     lastOffered: 'Last: {year}',
     lastOfferedSr: 'No students this year. Last offered in {year}',

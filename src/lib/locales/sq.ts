@@ -39,7 +39,7 @@ export const sq = {
     credits: 'Kredite',
     description: 'Informacion i hollësishëm për lëndën',
     discordChannel: 'Kanal në Discord-in e FINKI Hub',
-    inactiveAccreditation: 'E çaktivizuar',
+    inactiveAccreditation: 'I çaktivizuar',
     noPrerequisites: 'Pa parakushte',
     overview: 'Përmbledhje',
     prerequisites: 'Parakushtet',
@@ -130,9 +130,9 @@ export const sq = {
     hideInactive: 'Fshih lëndët joaktive',
     hideInactiveInfo:
       'Fsheh lëndët e shënuara si të çaktivizuara dhe lëndët që nuk kanë pasur kurrë studentë të regjistruar.',
-    inactiveAccreditation: 'E çaktivizuar: nuk regjistron më studentë',
+    inactiveAccreditation: 'I çaktivizuar: nuk ka më regjistrime sipas tij',
     inactiveAccreditationNote:
-      'Akreditim i çaktivizuar: ruhet për referencë, nuk regjistron më studentë.',
+      'Akreditim i çaktivizuar: ruhet për referencë, nuk ka më regjistrime sipas tij.',
     level: 'Niveli:',
     levelInfo:
       'Çdo lëndë i përket njërit prej tre niveleve: L1 hyrëse, L2 të mesme dhe L3 të avancuara.\nNga lëndët zgjedhore, simulatori numëron më së shumti {l1} kredite nga L1 dhe {l2} kredite nga L2; për L3 nuk ka kufi.',
@@ -175,6 +175,8 @@ export const sq = {
   language: 'Gjuha',
   listing: {
     creditsValue: '{value} kredite',
+    // A course only in deactivated accreditations.
+    deactivatedCourse: 'E çaktivizuar',
     discordAvailable: 'Ka kanal në Discord',
     lastOffered: 'Së fundmi: {year}',
     lastOfferedSr: 'Pa studentë këtë vit. Ofruar së fundmi në {year}',
