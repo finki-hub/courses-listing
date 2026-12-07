@@ -3,6 +3,7 @@ import { For, Show } from 'solid-js';
 import { TriangleAlert } from '@/components/ui/icons';
 import { Select } from '@/components/ui/select';
 import { StatusBadge } from '@/components/ui/status-badge';
+import { ALERT_STYLES } from '@/lib/alert-styles';
 import { useCourseNames } from '@/lib/course-names-context';
 import { interpolate } from '@/lib/i18n';
 import { useLanguage } from '@/lib/LanguageProvider';
@@ -76,7 +77,7 @@ export const PlanCourseRow = (props: PlanCourseRowProps) => {
         </div>
         <For each={props.issues}>
           {(issue) => (
-            <p class="text-warning flex items-center gap-1.5 text-xs font-medium">
+            <p class={ALERT_STYLES.warningLine}>
               <TriangleAlert
                 aria-hidden="true"
                 class="h-3.5 w-3.5 shrink-0"

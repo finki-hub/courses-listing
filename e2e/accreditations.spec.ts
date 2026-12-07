@@ -3,7 +3,7 @@ import { expect, type Page } from '@playwright/test';
 import { test } from './fixtures';
 
 const COURSE_COUNT = /^\d+ courses?$/u;
-const INACTIVE_NOTE = /^Deactivated accreditation:/u;
+const INACTIVE_NOTE = /^Deactivated accreditation$/u;
 const INTERNET_PROGRAMMING = /^Internet programming(?: |$)/u;
 const MASTER_2013_PARAM = /[?&]acc=2013/u;
 const CURRENT_ONLY_HINT = /^Courses of deactivated accreditations appear/u;

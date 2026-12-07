@@ -6,7 +6,7 @@ import { CourseLevelFilter } from '@/components/course-level-filter';
 import { ShareSavedButton } from '@/components/saved-courses-ui';
 import { TagChips } from '@/components/tag-chips';
 import { FIELD_CLASS } from '@/components/ui/field';
-import { ChevronDown } from '@/components/ui/icons';
+import { ChevronDown, TriangleAlert } from '@/components/ui/icons';
 import { InfoTip } from '@/components/ui/info-tip';
 import { SegmentedControl } from '@/components/ui/segmented-control';
 import { Select } from '@/components/ui/select';
@@ -222,10 +222,18 @@ const CurriculumSection = (props: SectionProps) => {
       </Show>
       <Show when={inactive()}>
         <p
-          class={ALERT_STYLES.warning}
+          class={ALERT_STYLES.warningLine}
           role="note"
         >
+          <TriangleAlert
+            aria-hidden="true"
+            class="h-3.5 w-3.5 shrink-0"
+          />
           {t().filters.inactiveAccreditationNote}
+          <InfoTip
+            class="-my-1"
+            text={t().filters.inactiveAccreditationInfo}
+          />
         </p>
       </Show>
       <FilterField label={t().filters.season}>

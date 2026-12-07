@@ -133,8 +133,9 @@ export const sq = {
     hideInactiveInfo:
       'Fsheh lëndët e shënuara si të çaktivizuara dhe lëndët që nuk kanë pasur kurrë studentë të regjistruar.',
     inactiveAccreditation: 'I çaktivizuar: nuk ka më regjistrime sipas tij',
-    inactiveAccreditationNote:
-      'Akreditim i çaktivizuar: ruhet për referencë, nuk ka më regjistrime sipas tij.',
+    inactiveAccreditationInfo:
+      'Ruhet për referencë, nuk ka më regjistrime sipas tij.',
+    inactiveAccreditationNote: 'Akreditim i çaktivizuar',
     level: 'Niveli:',
     levelInfo:
       'Çdo lëndë i përket njërit prej tre niveleve: L1 hyrëse, L2 të mesme dhe L3 të avancuara.\nNga lëndët zgjedhore, simulatori numëron më së shumti {l1} kredite nga L1 dhe {l2} kredite nga L2; për L3 nuk ka kufi.',
