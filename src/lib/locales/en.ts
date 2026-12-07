@@ -133,6 +133,8 @@ export const en = {
     hideInactiveInfo:
       'Hides courses marked as deactivated and courses that never had enrolled students.',
     inactiveAccreditation: 'Deactivated: no longer open for enrollment',
+    inactiveAccreditationInfo:
+      'Kept for reference; no students enroll by it any more.',
     inactiveAccreditationNote: 'Deactivated accreditation',
     level: 'Level:',
     levelInfo:

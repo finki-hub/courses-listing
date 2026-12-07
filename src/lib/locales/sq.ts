@@ -133,6 +133,8 @@ export const sq = {
     hideInactiveInfo:
       'Fsheh lëndët e shënuara si të çaktivizuara dhe lëndët që nuk kanë pasur kurrë studentë të regjistruar.',
     inactiveAccreditation: 'I çaktivizuar: nuk ka më regjistrime sipas tij',
+    inactiveAccreditationInfo:
+      'Ruhet për referencë, nuk ka më regjistrime sipas tij.',
     inactiveAccreditationNote: 'Akreditim i çaktivizuar',
     level: 'Niveli:',
     levelInfo:

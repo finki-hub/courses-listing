@@ -7,4 +7,6 @@ export const ALERT_STYLES = {
   // The degree is within reach: a solid fill, not the soft success tone.
   successBold: `${ALERT_BASE} border-passed bg-passed text-primary-foreground font-semibold`,
   warning: `${ALERT_BASE} border-warning-border bg-warning-soft text-warning`,
+  // A one-line warning with an icon, without a box.
+  warningLine: 'text-warning flex items-center gap-1.5 text-xs font-medium',
 } as const;

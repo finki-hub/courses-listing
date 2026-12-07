@@ -133,6 +133,8 @@ export const tr = {
     hideInactiveInfo:
       'Devre dışı olarak işaretlenen ve hiç öğrenci kaydı olmamış dersleri gizler.',
     inactiveAccreditation: 'Devre dışı: artık öğrenci kaydı yapılmıyor',
+    inactiveAccreditationInfo:
+      'Başvuru için saklanır, artık öğrenci kaydı yapılmıyor.',
     inactiveAccreditationNote: 'Devre dışı akreditasyon',
     level: 'Seviye:',
     levelInfo:

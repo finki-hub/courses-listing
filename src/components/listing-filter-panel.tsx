@@ -10,6 +10,7 @@ import { ChevronDown, TriangleAlert } from '@/components/ui/icons';
 import { InfoTip } from '@/components/ui/info-tip';
 import { SegmentedControl } from '@/components/ui/segmented-control';
 import { Select } from '@/components/ui/select';
+import { ALERT_STYLES } from '@/lib/alert-styles';
 import { getListingPrograms } from '@/lib/course-facts';
 import { type ProgramStateFilter } from '@/lib/course-filters';
 import { getStudyProgramName, interpolate } from '@/lib/i18n';
@@ -221,7 +222,7 @@ const CurriculumSection = (props: SectionProps) => {
       </Show>
       <Show when={inactive()}>
         <p
-          class="text-warning flex items-center gap-1.5 text-xs font-medium"
+          class={ALERT_STYLES.warningLine}
           role="note"
         >
           <TriangleAlert
@@ -229,6 +230,10 @@ const CurriculumSection = (props: SectionProps) => {
             class="h-3.5 w-3.5 shrink-0"
           />
           {t().filters.inactiveAccreditationNote}
+          <InfoTip
+            class="-my-1"
+            text={t().filters.inactiveAccreditationInfo}
+          />
         </p>
       </Show>
       <FilterField label={t().filters.season}>
