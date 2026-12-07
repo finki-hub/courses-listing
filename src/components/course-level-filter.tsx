@@ -13,7 +13,9 @@ const LEVEL_ITEMS = COURSE_LEVELS.map((level) => ({
 
 type CourseLevelFilterProps = {
   readonly class?: string;
+  readonly columns?: number;
   readonly onSelect: (level: CourseLevelFilterValue) => void;
+  readonly size?: 'md' | 'sm';
   readonly value: CourseLevelFilterValue;
 };
 
@@ -24,11 +26,13 @@ export const CourseLevelFilter = (props: CourseLevelFilterProps) => {
     <SegmentedControl
       allLabel={t().common.all}
       class={cn('w-full sm:w-auto', props.class)}
+      columns={props.columns}
       items={LEVEL_ITEMS}
       onClear={() => {
         props.onSelect(null);
       }}
       onSelect={props.onSelect}
+      size={props.size}
       value={props.value}
     />
   );

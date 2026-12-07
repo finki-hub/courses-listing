@@ -34,9 +34,11 @@ const SECTIONS_STORAGE_KEY = 'listing-filter-sections';
 
 const TRAILING_COLON = /:\s*$/u;
 
-// The segmented track hugs its options on wide screens instead of leaving an
-// empty tail after the last one.
-const SEGMENTED_WIDTH = 'w-full sm:w-fit';
+// The panel is narrow: long option lists wrap into even rows of this many.
+const MAX_COLUMNS = 5;
+
+// The columns for `count` options and an "All" one.
+const columnsFor = (count: number) => Math.min(count + 1, MAX_COLUMNS);
 
 // Rarely used groups start collapsed; a group holding an active filter opens.
 const DEFAULT_OPEN: Record<FilterSectionKey, boolean> = {
@@ -202,6 +204,7 @@ const CurriculumSection = (props: SectionProps) => {
               ? (props.filters.accreditation ?? DEFAULT_MASTER_ACCREDITATION)
               : props.filters.accreditation
           }
+          columns
           onClear={
             master()
               ? undefined
@@ -216,8 +219,12 @@ const CurriculumSection = (props: SectionProps) => {
         />
       </FilterField>
       <Show when={!master() && props.filters.accreditation === null}>
-        <p class="text-muted-foreground text-xs">
-          {t().filters.currentOnlyHint}
+        <p class="text-muted-foreground flex items-center gap-1 text-xs">
+          {t().filters.currentOnlyNote}
+          <InfoTip
+            class="-my-1"
+            text={t().filters.currentOnlyHint}
+          />
         </p>
       </Show>
       <Show when={inactive()}>
@@ -239,7 +246,7 @@ const CurriculumSection = (props: SectionProps) => {
       <FilterField label={t().filters.season}>
         <SegmentedControl
           allLabel={t().common.all}
-          class={SEGMENTED_WIDTH}
+          columns={3}
           items={[
             { label: t().common.winter, value: 'winter' as const },
             { label: t().common.summer, value: 'summer' as const },
@@ -258,7 +265,7 @@ const CurriculumSection = (props: SectionProps) => {
         <FilterField label={t().filters.semesterNumber}>
           <SegmentedControl
             allLabel={t().common.all}
-            class={SEGMENTED_WIDTH}
+            columns={columnsFor(SEMESTERS.length)}
             items={numberItems(SEMESTERS)}
             onClear={() => {
               props.onUpdate({ semester: null });
@@ -277,10 +284,11 @@ const CurriculumSection = (props: SectionProps) => {
             label={t().filters.level}
           >
             <CourseLevelFilter
-              class={SEGMENTED_WIDTH}
+              columns={4}
               onSelect={(level) => {
                 props.onUpdate({ level });
               }}
+              size="sm"
               value={props.filters.level}
             />
           </FilterField>
@@ -290,7 +298,7 @@ const CurriculumSection = (props: SectionProps) => {
         <FilterField label={t().filters.credits}>
           <SegmentedControl
             allLabel={t().common.all}
-            class={SEGMENTED_WIDTH}
+            columns={columnsFor(props.credits.length)}
             items={numberItems(props.credits)}
             onClear={() => {
               props.onUpdate({ credits: null });
@@ -345,7 +353,7 @@ const ProgramSection = (props: SectionProps) => {
         <SegmentedControl
           allLabel={t().common.all}
           aria-label={label()}
-          class={SEGMENTED_WIDTH}
+          columns={3}
           items={[
             { label: t().filters.required, value: 'required' as const },
             { label: t().filters.elective, value: 'elective' as const },
@@ -376,13 +384,14 @@ const TopicsSection = (props: SectionProps) => {
         class="m-0 flex-wrap overflow-visible p-0"
         isSelected={(tag) => props.filters.tags.includes(tag)}
         onToggle={props.onToggleTag}
+        size="sm"
       />
       <Show
         when={props.filters.tags.length > 1 || props.filters.tagMode === 'all'}
       >
         <FilterField label={t().filters.tagMode}>
           <SegmentedControl
-            class={SEGMENTED_WIDTH}
+            columns={2}
             items={[
               { label: t().filters.tagModeAny, value: 'any' as const },
               { label: t().filters.tagModeAll, value: 'all' as const },

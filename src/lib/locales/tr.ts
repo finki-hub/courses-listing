@@ -128,6 +128,7 @@ export const tr = {
     credits: 'Kredi:',
     currentOnlyHint:
       'Devre dışı akreditasyonların dersleri, yılları seçildiğinde veya arandığında görünür.',
+    currentOnlyNote: 'Yalnızca güncel dersler',
     elective: 'Seçmeli',
     hideInactive: 'Etkin olmayan dersleri gizle',
     hideInactiveInfo:

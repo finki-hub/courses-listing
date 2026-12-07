@@ -10,6 +10,8 @@ type TagChipsProps = {
   class?: string;
   isSelected: (tag: string) => boolean;
   onToggle: (tag: string) => void;
+  /** Smaller chips for narrow panels. */
+  size?: 'md' | 'sm';
 };
 
 // Every course tag as a toggle chip. On narrow screens the row scrolls
@@ -21,12 +23,14 @@ export const TagChips = (props: TagChipsProps) => {
       class={cn(
         // The padding keeps focus rings inside the phone scroller.
         '-mx-3 -my-1 flex min-w-0 items-center gap-2 overflow-x-auto px-3 py-1 sm:m-0 sm:flex-wrap sm:overflow-visible sm:p-0',
+        props.size === 'sm' && 'gap-1.5',
         props.class,
       )}
     >
       <For each={ALL_TAGS}>
         {(tag) => (
           <ToggleChip
+            class={props.size === 'sm' ? 'min-h-7 px-2.5 text-xs' : undefined}
             onToggle={() => {
               props.onToggle(tag);
             }}

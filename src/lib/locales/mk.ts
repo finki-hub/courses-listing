@@ -128,6 +128,7 @@ export const mk = {
     credits: 'Кредити:',
     currentOnlyHint:
       'Предметите од деактивираните акредитации се прикажуваат кога ќе ја изберете нивната година или кога ќе ги пребарате.',
+    currentOnlyNote: 'Само тековни предмети',
     elective: 'Изборен',
     hideInactive: 'Скриј неактивни предмети',
     hideInactiveInfo:
