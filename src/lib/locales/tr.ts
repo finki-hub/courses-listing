@@ -133,8 +133,7 @@ export const tr = {
     hideInactiveInfo:
       'Devre dışı olarak işaretlenen ve hiç öğrenci kaydı olmamış dersleri gizler.',
     inactiveAccreditation: 'Devre dışı: artık öğrenci kaydı yapılmıyor',
-    inactiveAccreditationNote:
-      'Devre dışı akreditasyon: başvuru için saklanır, artık öğrenci kaydı yapılmıyor.',
+    inactiveAccreditationNote: 'Devre dışı akreditasyon',
     level: 'Seviye:',
     levelInfo:
       'Her ders üç seviyeden birine aittir: L1 giriş, L2 orta ve L3 ileri düzey.\nSeçmeli derslerden simülatör L1 için en fazla {l1}, L2 için en fazla {l2} kredi sayar; L3 için sınır yoktur.',

@@ -6,11 +6,10 @@ import { CourseLevelFilter } from '@/components/course-level-filter';
 import { ShareSavedButton } from '@/components/saved-courses-ui';
 import { TagChips } from '@/components/tag-chips';
 import { FIELD_CLASS } from '@/components/ui/field';
-import { ChevronDown } from '@/components/ui/icons';
+import { ChevronDown, TriangleAlert } from '@/components/ui/icons';
 import { InfoTip } from '@/components/ui/info-tip';
 import { SegmentedControl } from '@/components/ui/segmented-control';
 import { Select } from '@/components/ui/select';
-import { ALERT_STYLES } from '@/lib/alert-styles';
 import { getListingPrograms } from '@/lib/course-facts';
 import { type ProgramStateFilter } from '@/lib/course-filters';
 import { getStudyProgramName, interpolate } from '@/lib/i18n';
@@ -222,9 +221,13 @@ const CurriculumSection = (props: SectionProps) => {
       </Show>
       <Show when={inactive()}>
         <p
-          class={ALERT_STYLES.warning}
+          class="text-warning flex items-center gap-1.5 text-xs font-medium"
           role="note"
         >
+          <TriangleAlert
+            aria-hidden="true"
+            class="h-3.5 w-3.5 shrink-0"
+          />
           {t().filters.inactiveAccreditationNote}
         </p>
       </Show>
