@@ -6,6 +6,7 @@ const COURSE_COUNT = /^\d+ courses?$/u;
 const INACTIVE_NOTE = /^Deactivated accreditation$/u;
 const INTERNET_PROGRAMMING = /^Internet programming(?: |$)/u;
 const MASTER_2013_PARAM = /[?&]acc=2013/u;
+const CURRENT_ONLY_NOTE = /^Current courses only$/u;
 const CURRENT_ONLY_HINT = /^Courses of deactivated accreditations appear/u;
 const WAN = /^WAN мрежи(?: |$)/u;
 const DATA_ENGINEERING = /^Data Engineering(?: |$)/u;
@@ -78,6 +79,12 @@ test.describe('accreditations', () => {
       page.getByRole('link', { name: INTERNET_PROGRAMMING }),
     ).toHaveCount(0);
     await openFilters(page);
+    const note = page.getByRole('paragraph').filter({
+      hasText: CURRENT_ONLY_NOTE,
+    });
+    await expect(note).toBeVisible();
+    // Its info tip tells how to see the deactivated ones.
+    await note.getByRole('button', { name: 'More information' }).click();
     await expect(page.getByText(CURRENT_ONLY_HINT)).toBeVisible();
   });
 

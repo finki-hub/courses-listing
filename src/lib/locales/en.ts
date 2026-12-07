@@ -128,6 +128,7 @@ export const en = {
     credits: 'Credits:',
     currentOnlyHint:
       'Courses of deactivated accreditations appear when you pick their year or search for them.',
+    currentOnlyNote: 'Current courses only',
     elective: 'Elective',
     hideInactive: 'Hide inactive courses',
     hideInactiveInfo:

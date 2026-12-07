@@ -9,6 +9,8 @@ import { SegmentedControl } from './ui/segmented-control';
 
 type AccreditationSwitchProps<T extends CatalogAccreditation> = {
   accreditation: null | T;
+  /** One equal column per option, for narrow panels. */
+  columns?: boolean;
   /** Shows an explicit "All" option that clears the accreditation. */
   onClear?: () => void;
   onSelect: (accreditation: T) => void;
@@ -30,9 +32,12 @@ export const AccreditationSwitch = <T extends CatalogAccreditation>(
       label: year,
       value: year,
     }));
+  const columnCount = () =>
+    items().length + (props.onClear === undefined ? 0 : 1);
   return (
     <SegmentedControl
       allLabel={props.onClear ? t().common.all : undefined}
+      columns={props.columns ? columnCount() : undefined}
       items={items()}
       onClear={props.onClear}
       onSelect={props.onSelect}

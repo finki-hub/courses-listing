@@ -128,6 +128,7 @@ export const sq = {
     credits: 'Kreditet:',
     currentOnlyHint:
       'Lëndët e akreditimeve të çaktivizuara shfaqen kur zgjidhni vitin e tyre ose kur i kërkoni.',
+    currentOnlyNote: 'Vetëm lëndët aktuale',
     elective: 'Zgjedhore',
     hideInactive: 'Fshih lëndët joaktive',
     hideInactiveInfo:

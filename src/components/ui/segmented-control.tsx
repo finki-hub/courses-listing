@@ -20,6 +20,11 @@ type SegmentedControlProps<T extends number | string> = {
   'aria-label'?: string;
   'aria-labelledby'?: string;
   class?: string;
+  /**
+   * A grid of this many equal columns at every width, for narrow panels
+   * where a wrapped row would leave ragged rows.
+   */
+  columns?: number;
   /** Stretch options to fill a fixed-width track. */
   fill?: boolean;
   items: Array<SegmentedItem<T>> | ReadonlyArray<SegmentedItem<T>>;
@@ -181,7 +186,8 @@ export const SegmentedControl = <T extends number | string>(
       class={cn(
         // Phones get a grid of up to four columns, so long lists wrap into
         // even rows instead of squeezing; wider screens get one row.
-        'bg-muted grid max-w-full grid-cols-[repeat(var(--segments),minmax(0,1fr))] gap-0.5 rounded-lg border p-0.5 sm:inline-flex sm:flex-wrap',
+        'bg-muted grid max-w-full grid-cols-[repeat(var(--segments),minmax(0,1fr))] gap-0.5 rounded-lg border p-0.5',
+        props.columns === undefined ? 'sm:inline-flex sm:flex-wrap' : 'w-full',
         props.class,
       )}
       onKeyDown={onKeyDown}
@@ -191,7 +197,8 @@ export const SegmentedControl = <T extends number | string>(
       role="radiogroup"
       style={{
         '--segments': String(
-          Math.max(1, Math.min(keys().length, MAX_MOBILE_COLUMNS)),
+          props.columns ??
+            Math.max(1, Math.min(keys().length, MAX_MOBILE_COLUMNS)),
         ),
       }}
     >
@@ -210,7 +217,8 @@ export const SegmentedControl = <T extends number | string>(
               class={cn(
                 OPTION_BASE,
                 OPTION_SIZES[props.size ?? 'md'],
-                props.fill ? 'sm:flex-1' : 'sm:flex-none',
+                props.columns === undefined &&
+                  (props.fill ? 'sm:flex-1' : 'sm:flex-none'),
                 selected()
                   ? 'bg-raised text-foreground shadow-sm ring-1 ring-border'
                   : 'text-muted-foreground hover:text-foreground hover:bg-raised/60',
