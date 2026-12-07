@@ -24,6 +24,7 @@ import { DEFAULT_MASTER_ACCREDITATION } from '@/lib/master-programs';
 import { LEVEL_CREDIT_LIMITS } from '@/lib/simulator';
 import {
   type CatalogAccreditation,
+  COURSE_LEVELS,
   isInactiveAccreditation,
   STUDY_PROGRAM_LABELS,
 } from '@/types/course';
@@ -246,7 +247,7 @@ const CurriculumSection = (props: SectionProps) => {
       <FilterField label={t().filters.season}>
         <SegmentedControl
           allLabel={t().common.all}
-          columns={3}
+          columns={columnsFor(2)}
           items={[
             { label: t().common.winter, value: 'winter' as const },
             { label: t().common.summer, value: 'summer' as const },
@@ -284,7 +285,7 @@ const CurriculumSection = (props: SectionProps) => {
             label={t().filters.level}
           >
             <CourseLevelFilter
-              columns={4}
+              columns={columnsFor(COURSE_LEVELS.length)}
               onSelect={(level) => {
                 props.onUpdate({ level });
               }}
@@ -353,7 +354,7 @@ const ProgramSection = (props: SectionProps) => {
         <SegmentedControl
           allLabel={t().common.all}
           aria-label={label()}
-          columns={3}
+          columns={columnsFor(2)}
           items={[
             { label: t().filters.required, value: 'required' as const },
             { label: t().filters.elective, value: 'elective' as const },
@@ -374,6 +375,10 @@ const ProgramSection = (props: SectionProps) => {
 
 const TopicsSection = (props: SectionProps) => {
   const { t } = useLanguage();
+  const tagModes = () => [
+    { label: t().filters.tagModeAny, value: 'any' as const },
+    { label: t().filters.tagModeAll, value: 'all' as const },
+  ];
   return (
     <FilterSection
       active={props.active}
@@ -391,11 +396,8 @@ const TopicsSection = (props: SectionProps) => {
       >
         <FilterField label={t().filters.tagMode}>
           <SegmentedControl
-            columns={2}
-            items={[
-              { label: t().filters.tagModeAny, value: 'any' as const },
-              { label: t().filters.tagModeAll, value: 'all' as const },
-            ]}
+            columns={tagModes().length}
+            items={tagModes()}
             onSelect={(tagMode) => {
               props.onUpdate({ tagMode });
             }}
