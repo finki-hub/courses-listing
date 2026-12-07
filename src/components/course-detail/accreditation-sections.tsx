@@ -14,7 +14,12 @@ import {
   groupDetailValues,
   indexCoursesByName,
 } from '@/lib/course-detail';
-import { getStudyProgramName, getTagLabel, interpolate } from '@/lib/i18n';
+import {
+  getStudyProgramName,
+  getTagLabel,
+  interpolate,
+  type Language,
+} from '@/lib/i18n';
 import { useLanguage } from '@/lib/LanguageProvider';
 import {
   CATALOG_ACCREDITATIONS,
@@ -26,7 +31,10 @@ import {
 
 const ACCREDITATIONS = CATALOG_ACCREDITATIONS;
 
-const FINKI_SUBJECT_BASE = 'https://www.finki.ukim.mk/mk/subject/';
+// The faculty's page for a course code, in English where it has one; the
+// Macedonian pages have no language prefix.
+const getSubjectUrl = (code: string, language: Language): string =>
+  `https://www.finki.ukim.mk/${language === 'en' ? 'en/' : ''}subject/${code}`;
 // The full names behind the program abbreviations, folded away: hovering
 // an abbreviation shows its name too, but touch screens cannot hover. An
 // abbreviation the 2013 accreditation used for another program is listed
@@ -183,7 +191,7 @@ type AccreditationSectionsProps = {
 // An undergraduate course across its accreditations: one overview that
 // shows a shared value once, its programs and its prerequisites.
 export const AccreditationSections = (props: AccreditationSectionsProps) => {
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
   const details = createMemo(() =>
     ACCREDITATIONS.flatMap((accreditation) => {
       const entry = getAccreditationDetails(props.course, accreditation);
@@ -229,7 +237,7 @@ export const AccreditationSections = (props: AccreditationSectionsProps) => {
                   {(entry) => (
                     <a
                       class={`${EXTERNAL_LINK_CLASS} font-mono text-xs`}
-                      href={`${FINKI_SUBJECT_BASE}${entry.code ?? ''}`}
+                      href={getSubjectUrl(entry.code ?? '', language())}
                       rel="noopener noreferrer"
                       target="_blank"
                       title={t().detail.subjectPage}

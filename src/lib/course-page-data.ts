@@ -69,8 +69,11 @@ export const getCoursePages = (
   courses: readonly CourseRaw[],
 ): Record<string, CoursePageData> =>
   Object.fromEntries(
-    courses.map((course) => [
-      coursePageKey(getCourseLinkValue(course)),
-      getCoursePageData(course),
-    ]),
+    // The app shows no doctoral courses, so they get no pages either.
+    courses
+      .filter((course) => course.cycle !== 'third')
+      .map((course) => [
+        coursePageKey(getCourseLinkValue(course)),
+        getCoursePageData(course),
+      ]),
   );
