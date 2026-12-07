@@ -217,10 +217,12 @@ export const getCourseIdentityFields = (course: CourseRaw): string[] =>
     course['2023-name'],
     course['2018-name'],
     course['2013-name'],
+    course['2011-name'],
     course.abbreviation,
     course['2023-code'],
     course['2018-code'],
     course['2013-code'],
+    course['2011-code'],
   ].filter((value): value is string => Boolean(value));
 
 // Every value a course can be found by: its identity and teaching staff.

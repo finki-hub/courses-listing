@@ -16,11 +16,13 @@ export const getCoursePageDetail =
       course['2023-credits'],
       course['2018-credits'],
       course['2013-credits'],
+      course['2011-credits'],
     ].find(Boolean);
     const semester = [
       course['2023-semester'],
       course['2018-semester'],
       course['2013-semester'],
+      course['2011-semester'],
     ].find(Boolean);
     const facts = [
       getCourseLinkValue(course) === course.name

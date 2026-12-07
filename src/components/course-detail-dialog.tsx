@@ -236,6 +236,7 @@ export const CourseDetailDialog = (props: CourseDetailDialogProps) => {
       course['2023-name'],
       course['2018-name'],
       course['2013-name'],
+      course['2011-name'],
     ].find(
       (name) => name !== undefined && name !== '' && name !== nameOf(course),
     );

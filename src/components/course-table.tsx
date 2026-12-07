@@ -15,8 +15,8 @@ import {
   getCourseCode,
   getCourseSemester,
   getCurrentEnrollment,
-  getDistinctCredits,
   getLatestEnrollmentYears,
+  getListingCredits,
   getPrimaryCredits,
   type SeasonResolver,
 } from '@/lib/course-facts';
@@ -460,7 +460,9 @@ export const CourseTable = (props: CourseTableProps) => {
   );
   const staff = createMemo(() => getAllStaff(courses()));
   const credits = createMemo(() =>
-    master() ? masters.creditOptions() : getDistinctCredits(courses()),
+    master()
+      ? masters.creditOptions()
+      : getListingCredits(courses(), filters().accreditation),
   );
   const selectedTags = createMemo(() => new Set(filters().tags));
 

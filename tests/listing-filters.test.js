@@ -9,6 +9,7 @@ const {
   getCurrentEnrollment,
   getDistinctCredits,
   getLatestEnrollmentYears,
+  getListingCredits,
   getListingPrograms,
   isInactiveCourse,
 } = await import('../src/lib/course-facts.ts');
@@ -262,6 +263,9 @@ test('2011 credits can be decimal', () => {
     professors: '',
   };
   assert.deepEqual(getDistinctCredits([old]), [7.5]);
+  // Browsing every accreditation offers only the current courses' credits.
+  assert.deepEqual(getListingCredits([old], null), []);
+  assert.deepEqual(getListingCredits([old], '2011'), [7.5]);
   const match = (criteria) =>
     names(
       filterCourses([old], {
@@ -272,4 +276,16 @@ test('2011 credits can be decimal', () => {
       }),
     );
   assert.deepEqual(match({ accreditation: '2011', credits: 7.5 }), ['Old']);
+  // Its name and code find it.
+  const named = { ...old, '2011-code': 'ETF001', '2011-name': 'Стар' };
+  const found = (searchTerm) =>
+    names(
+      filterCourses([named], {
+        ...DEFAULT_LISTING_FILTERS,
+        searchTerm,
+        tags: new Set(),
+      }),
+    );
+  assert.deepEqual(found('стар'), ['Old']);
+  assert.deepEqual(found('etf001'), ['Old']);
 });

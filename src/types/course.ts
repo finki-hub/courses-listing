@@ -364,9 +364,8 @@ export const getCourseName = (
 };
 
 export const hasChannel = (course: CourseRaw): boolean =>
-  course['2023-channel'] === '1' ||
-  course['2018-channel'] === '1' ||
-  course['2013-channel'] === '1' ||
-  course.channel === 'TRUE';
+  CATALOG_ACCREDITATIONS.some(
+    (accreditation) => course[`${accreditation}-channel`] === '1',
+  ) || course.channel === 'TRUE';
 
 export const HIGH_ENROLLMENT_THRESHOLD = 200;

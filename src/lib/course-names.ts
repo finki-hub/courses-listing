@@ -35,6 +35,7 @@ export const buildEnglishNameIndex = (
       course['2023-name'],
       course['2018-name'],
       course['2013-name'],
+      course['2011-name'],
     ]) {
       if (!name) continue;
       const key = nameKey(name);

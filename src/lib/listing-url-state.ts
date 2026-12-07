@@ -11,6 +11,9 @@ import type {
   SeasonFilter,
 } from '@/types/course';
 
+// A relative value import: the URL-state tests run without the @/ alias.
+import { isCatalogAccreditation } from '../types/course.ts';
+
 export const COURSE_QUERY_PARAM = 'course';
 
 const CYCLE_PARAM = 'cycle';
@@ -135,9 +138,7 @@ export const DEFAULT_LISTING_FILTERS: Readonly<ListingFilters> = {
 const parseAccreditation = (
   value: null | string,
 ): CatalogAccreditation | null =>
-  value === '2011' || value === '2013' || value === '2018' || value === '2023'
-    ? value
-    : null;
+  value !== null && isCatalogAccreditation(value) ? value : null;
 
 export const parseSeason = (value: null | string): SeasonFilter =>
   value === 'summer' || value === 'winter' ? value : null;
@@ -338,6 +339,7 @@ export const findCourseByLinkValue = (
         course['2023-name'],
         course['2018-name'],
         course['2013-name'],
+        course['2011-name'],
         course['name-en'],
       ]
         .filter((name) => name !== undefined)
