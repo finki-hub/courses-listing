@@ -20,9 +20,7 @@ import { DEFAULT_MASTER_ACCREDITATION } from '@/lib/master-programs';
 import {
   ALL_TAGS,
   type CatalogAccreditation,
-  getCurriculumAccreditation,
   isInactiveAccreditation,
-  type ListingAccreditation,
 } from '@/types/course';
 
 const SEARCH_URL_DELAY_MS = 300;
@@ -44,8 +42,7 @@ const sanitizeLinkedFilters = (filters: ListingFilters): ListingFilters => {
       tags: [],
     };
   }
-  // 2011 has master's programs only.
-  const accreditation = getCurriculumAccreditation(filters.accreditation);
+  const accreditation = filters.accreditation;
   const keepsProgram =
     filters.program === null ||
     getListingPrograms(accreditation).includes(filters.program);
@@ -135,7 +132,7 @@ export const useListingState = () => {
   // A program missing from the chosen accreditation would match nothing, and
   // the deactivated accreditation reuses some codes for other programs. Its
   // courses have no levels.
-  const switchAccreditation = (value: ListingAccreditation) => {
+  const switchAccreditation = (value: CatalogAccreditation) => {
     // The master's view always shows one accreditation, the newest unless
     // another is chosen, and its program codes belong to one accreditation.
     if (filters().cycle === 'master') {
@@ -146,10 +143,8 @@ export const useListingState = () => {
       });
       return;
     }
-    const previous = getCurriculumAccreditation(filters().accreditation);
-    const chosen = getCurriculumAccreditation(value);
-    if (chosen === null) return;
-    const accreditation = previous === chosen ? null : chosen;
+    const previous = filters().accreditation;
+    const accreditation = previous === value ? null : value;
     const program = filters().program;
     const keepsProgram =
       program === null ||

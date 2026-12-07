@@ -1,14 +1,17 @@
 /* eslint-disable camelcase -- the data files use snake_case keys. */
 import { z } from 'zod/v4';
 
-import type { CourseRaw, ListingAccreditation } from '@/types/course';
-
 import {
   formatCount,
   interpolate,
   type Language,
   type Translations,
 } from '@/lib/i18n';
+import {
+  type CatalogAccreditation,
+  type CourseRaw,
+  isCatalogAccreditation,
+} from '@/types/course';
 
 // Master's programs and which courses they list, from the data platform's
 // degree_programs and degree_program_courses collections.
@@ -115,37 +118,27 @@ export const getProgramEntries = (
 
 // The master's view shows one accreditation's programs at a time, the
 // newest unless another is chosen.
-export const DEFAULT_MASTER_ACCREDITATION: ListingAccreditation = '2023';
+export const DEFAULT_MASTER_ACCREDITATION: CatalogAccreditation = '2023';
 
 const CODE_YEAR = /(?<year>\d{2})_\d+$/u;
-
-const LISTING_ACCREDITATIONS: ReadonlySet<string> = new Set([
-  '2011',
-  '2013',
-  '2018',
-  '2023',
-]);
-
-const isListingAccreditation = (
-  value: string | undefined,
-): value is ListingAccreditation =>
-  value !== undefined && LISTING_ACCREDITATIONS.has(value);
 
 // A program's accreditation, else the year in its code (KN18_1 is 2018).
 // A program that names neither is listed with the newest, so it and its
 // courses never drop out of the master's view.
 export const getProgramAccreditation = (
   program: DegreeProgram,
-): ListingAccreditation => {
+): CatalogAccreditation => {
   const year = CODE_YEAR.exec(program.code)?.groups?.['year'];
   const value =
     program.accreditation ?? (year === undefined ? undefined : `20${year}`);
-  return isListingAccreditation(value) ? value : DEFAULT_MASTER_ACCREDITATION;
+  return value !== undefined && isCatalogAccreditation(value)
+    ? value
+    : DEFAULT_MASTER_ACCREDITATION;
 };
 
 export const getMasterPrograms = (
   programs: readonly DegreeProgram[],
-  accreditation?: ListingAccreditation,
+  accreditation?: CatalogAccreditation,
 ): DegreeProgram[] =>
   programs
     .filter(

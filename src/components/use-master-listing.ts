@@ -24,16 +24,16 @@ import {
   summarizePrograms,
 } from '@/lib/master-programs';
 import {
+  CATALOG_ACCREDITATIONS,
+  type CatalogAccreditation,
   type CourseRaw,
   getCourseName,
-  type ListingAccreditation,
-  MASTER_ACCREDITATIONS,
 } from '@/types/course';
 
 // The accreditation the master's view shows: the chosen one, else the newest.
 export const getMasterAccreditation = (
   filters: ListingFilters,
-): ListingAccreditation =>
+): CatalogAccreditation =>
   filters.accreditation ?? DEFAULT_MASTER_ACCREDITATION;
 
 // Filters that need the programs to decide.
@@ -49,7 +49,7 @@ export const hasProgramFilters = (filters: ListingFilters): boolean =>
 export const useMasterListing = (
   courses: Accessor<readonly CourseRaw[]>,
   isMaster: Accessor<boolean>,
-  accreditation: Accessor<ListingAccreditation>,
+  accreditation: Accessor<CatalogAccreditation>,
 ) => {
   const { language, t } = useLanguage();
   const masterData = useMasterData();
@@ -112,14 +112,14 @@ export const useMasterListing = (
 
   const entries = (course: CourseRaw): readonly ProgramCourse[] =>
     getProgramEntries(index(), course);
-  const accreditationOf = (code: string): ListingAccreditation | undefined => {
+  const accreditationOf = (code: string): CatalogAccreditation | undefined => {
     const program = programs().get(code);
     return program === undefined ? undefined : getProgramAccreditation(program);
   };
   // The programs that list the course in each accreditation, newest first.
   const entriesByAccreditation = (course: CourseRaw) => {
     const all = getProgramEntries(fullIndex(), course);
-    return MASTER_ACCREDITATIONS.map((value) => ({
+    return CATALOG_ACCREDITATIONS.map((value) => ({
       accreditation: value,
       entries: all.filter((entry) => accreditationOf(entry.program) === value),
     })).filter((group) => group.entries.length > 0);
@@ -149,6 +149,17 @@ export const useMasterListing = (
 
   return {
     accreditation,
+    // The accreditations with master's programs; all of them until loaded.
+    accreditations: createMemo(() => {
+      const data = loadedData();
+      if (data === undefined) return CATALOG_ACCREDITATIONS;
+      const present = new Set(
+        getMasterPrograms(data.programs).map((program) =>
+          getProgramAccreditation(program),
+        ),
+      );
+      return CATALOG_ACCREDITATIONS.filter((value) => present.has(value));
+    }),
     creditOptions: createMemo(() =>
       getMasterCreditOptions(masterCourses(), index()),
     ),

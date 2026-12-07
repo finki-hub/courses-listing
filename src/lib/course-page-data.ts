@@ -34,6 +34,7 @@ export const getCoursePageData = (course: CourseRaw): CoursePageData => {
       course['2023-credits'],
       course['2018-credits'],
       course['2013-credits'],
+      course['2011-credits'],
     ),
   );
   const jsonLd = {
@@ -44,11 +45,13 @@ export const getCoursePageData = (course: CourseRaw): CoursePageData => {
       course['2023-code'],
       course['2018-code'],
       course['2013-code'],
+      course['2011-code'],
     ),
     coursePrerequisites: firstValue(
       course['2023-prerequisite'],
       course['2018-prerequisite'],
       course['2013-prerequisite'],
+      course['2011-prerequisite'],
     ),
     description: detail.description,
     inLanguage: 'mk',

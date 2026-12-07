@@ -1,13 +1,13 @@
 import { useLanguage } from '@/lib/LanguageProvider';
 import {
   ACTIVE_ACCREDITATIONS,
+  type CatalogAccreditation,
   isInactiveAccreditation,
-  type ListingAccreditation,
 } from '@/types/course';
 
 import { SegmentedControl } from './ui/segmented-control';
 
-type AccreditationSwitchProps<T extends ListingAccreditation> = {
+type AccreditationSwitchProps<T extends CatalogAccreditation> = {
   accreditation: null | T;
   /** Shows an explicit "All" option that clears the accreditation. */
   onClear?: () => void;
@@ -18,7 +18,7 @@ type AccreditationSwitchProps<T extends ListingAccreditation> = {
 };
 
 // Deactivated accreditations say so in their tooltip and accessible name.
-export const AccreditationSwitch = <T extends ListingAccreditation>(
+export const AccreditationSwitch = <T extends CatalogAccreditation>(
   props: AccreditationSwitchProps<T>,
 ) => {
   const { t } = useLanguage();

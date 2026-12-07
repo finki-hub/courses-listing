@@ -9,6 +9,7 @@ const {
   getCurrentEnrollment,
   getDistinctCredits,
   getLatestEnrollmentYears,
+  getListingCredits,
   getListingPrograms,
   isInactiveCourse,
 } = await import('../src/lib/course-facts.ts');
@@ -239,10 +240,52 @@ test('the deactivated 2013 accreditation keeps its program codes apart', () => {
     );
 
   assert.deepEqual(match({ semester: 2 }), ['Old']);
+  // Browsing every accreditation lists only the current courses.
+  assert.deepEqual(match({ currentOnly: true, semester: 2 }), []);
+  assert.equal(match({ currentOnly: true }).includes('Old'), false);
   assert.deepEqual(match({ accreditation: '2013' }), ['Old']);
   assert.deepEqual(match({ accreditation: '2013', program: 'ke' }), ['Old']);
   // Without an accreditation, "ke" is the active program of that code.
   assert.deepEqual(match({ program: 'ke' }), []);
   assert.equal(getListingPrograms(null).includes('asi'), false);
   assert.equal(getListingPrograms('2013').includes('asi'), true);
+  assert.equal(getListingPrograms('2011').includes('asi'), true);
+});
+
+test('2011 credits can be decimal', () => {
+  const old = {
+    '2011-available': 'TRUE',
+    '2011-credits': '7.5',
+    '2011-state-iki': 'изборен (сем. 6)',
+    '2018-available': 'FALSE',
+    '2023-available': 'FALSE',
+    name: 'Old',
+    professors: '',
+  };
+  assert.deepEqual(getDistinctCredits([old]), [7.5]);
+  // Browsing every accreditation offers only the current courses' credits.
+  assert.deepEqual(getListingCredits([old], null), []);
+  assert.deepEqual(getListingCredits([old], '2011'), [7.5]);
+  const match = (criteria) =>
+    names(
+      filterCourses([old], {
+        ...DEFAULT_LISTING_FILTERS,
+        searchTerm: '',
+        tags: new Set(),
+        ...criteria,
+      }),
+    );
+  assert.deepEqual(match({ accreditation: '2011', credits: 7.5 }), ['Old']);
+  // Its name and code find it.
+  const named = { ...old, '2011-code': 'ETF001', '2011-name': 'Стар' };
+  const found = (searchTerm) =>
+    names(
+      filterCourses([named], {
+        ...DEFAULT_LISTING_FILTERS,
+        searchTerm,
+        tags: new Set(),
+      }),
+    );
+  assert.deepEqual(found('стар'), ['Old']);
+  assert.deepEqual(found('etf001'), ['Old']);
 });

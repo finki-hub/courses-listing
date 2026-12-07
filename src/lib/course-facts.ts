@@ -129,16 +129,33 @@ export const getAllStaff = (courses: readonly CourseRaw[]): string[] =>
     (a, b) => STAFF_COLLATOR.compare(a, b),
   );
 
-export const getDistinctCredits = (courses: readonly CourseRaw[]): number[] =>
+// The credits courses give in the given accreditations.
+export const getDistinctCredits = (
+  courses: readonly CourseRaw[],
+  accreditations: readonly CatalogAccreditation[] = CATALOG_ACCREDITATIONS,
+): number[] =>
   [
     ...new Set(
       courses.flatMap((course) =>
-        CATALOG_ACCREDITATIONS.filter((accreditation) =>
-          getAccreditationInfo(course, accreditation),
-        ).map((accreditation) => getCourseCredits(course, accreditation)),
+        accreditations
+          .filter((accreditation) =>
+            getAccreditationInfo(course, accreditation),
+          )
+          .map((accreditation) => getCourseCredits(course, accreditation)),
       ),
     ),
   ].sort((a, b) => a - b);
+
+// The credit options of the listing: browsing every accreditation lists only
+// the current courses.
+export const getListingCredits = (
+  courses: readonly CourseRaw[],
+  accreditation: CatalogAccreditation | null,
+): number[] =>
+  getDistinctCredits(
+    courses,
+    accreditation === null ? ACTIVE_ACCREDITATIONS : [accreditation],
+  );
 
 // Study programs of the selected accreditation, or of the active ones: the
 // deactivated accreditation reuses some program codes for other programs.

@@ -100,6 +100,8 @@ test('invalid values fall back to defaults', () => {
   );
   assert.equal(parse('sem=0').semester, null);
   assert.equal(parse('credits=61').credits, null);
+  assert.equal(parse('credits=7.5').credits, 7.5);
+  assert.equal(parse('credits=7.55').credits, null);
 });
 
 test('a program state without its program is dropped', () => {

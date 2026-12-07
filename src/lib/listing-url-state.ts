@@ -5,11 +5,14 @@ import type {
   TagMode,
 } from '@/lib/course-filters';
 import type {
+  CatalogAccreditation,
   CourseLevelFilter,
   CourseRaw,
-  ListingAccreditation,
   SeasonFilter,
 } from '@/types/course';
+
+// A relative value import: the URL-state tests run without the @/ alias.
+import { isCatalogAccreditation } from '../types/course.ts';
 
 export const COURSE_QUERY_PARAM = 'course';
 
@@ -43,6 +46,8 @@ const TAG_SEPARATOR = ',';
 const FLAG_VALUE = '1';
 const MAX_SEMESTER = 8;
 const POSITIVE_INTEGER = /^[1-9]\d*$/u;
+// Credits can have one decimal (7.5 in the 2011 accreditation).
+const CREDITS = /^[1-9]\d*(?:\.\d)?$/u;
 const MAX_CREDITS = 60;
 const DEFAULT_SORT_COLUMN: SortColumn = 'name';
 const DEFAULT_SORT_DIRECTION: SortDirection = 'asc';
@@ -73,7 +78,7 @@ export const LISTING_FILTER_PARAMS: readonly string[] = [
 
 // Everything the listing filters by. Sorting is kept apart.
 export type ListingFilters = {
-  accreditation: ListingAccreditation | null;
+  accreditation: CatalogAccreditation | null;
   channelOnly: boolean;
   credits: null | number;
   /** Undergraduate or master's courses; the other filters follow it. */
@@ -132,10 +137,8 @@ export const DEFAULT_LISTING_FILTERS: Readonly<ListingFilters> = {
 
 const parseAccreditation = (
   value: null | string,
-): ListingAccreditation | null =>
-  value === '2011' || value === '2013' || value === '2018' || value === '2023'
-    ? value
-    : null;
+): CatalogAccreditation | null =>
+  value !== null && isCatalogAccreditation(value) ? value : null;
 
 export const parseSeason = (value: null | string): SeasonFilter =>
   value === 'summer' || value === 'winter' ? value : null;
@@ -155,6 +158,12 @@ const parseBoundedInteger = (
   if (value === null || !POSITIVE_INTEGER.test(value)) return null;
   const parsed = Number(value);
   return parsed <= max ? parsed : null;
+};
+
+const parseCredits = (value: null | string): null | number => {
+  if (value === null || !CREDITS.test(value)) return null;
+  const parsed = Number(value);
+  return parsed <= MAX_CREDITS ? parsed : null;
 };
 
 const parseProgramState = (value: null | string): ProgramStateFilter =>
@@ -213,7 +222,7 @@ export const parseListingUrlState = (
   return {
     accreditation: parseAccreditation(params.get(ACCREDITATION_PARAM)),
     channelOnly: params.get(CHANNEL_PARAM) === FLAG_VALUE,
-    credits: parseBoundedInteger(params.get(CREDITS_PARAM), MAX_CREDITS),
+    credits: parseCredits(params.get(CREDITS_PARAM)),
     cycle,
     hideInactive: params.get(HIDE_INACTIVE_PARAM) === FLAG_VALUE,
     level: parseLevel(params.get(LEVEL_PARAM)),
@@ -330,6 +339,7 @@ export const findCourseByLinkValue = (
         course['2023-name'],
         course['2018-name'],
         course['2013-name'],
+        course['2011-name'],
         course['name-en'],
       ]
         .filter((name) => name !== undefined)

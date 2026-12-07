@@ -1,5 +1,7 @@
-import type { CatalogAccreditation } from '../types/course.ts';
-
+import {
+  type CatalogAccreditation,
+  isInactiveAccreditation,
+} from '../types/course.ts';
 import { en } from './locales/en.ts';
 import { mk } from './locales/mk.ts';
 import { sq } from './locales/sq.ts';
@@ -74,16 +76,17 @@ export const getTagLabel = (tag: string, t: Translations): string =>
     ? t.tagLabels[tag as keyof Translations['tagLabels']]
     : tag;
 
-// A program's name in its accreditation: 2013 reused some codes (ke, pit)
-// for programs that differ from the later ones.
-// A program code names different programs in 2013 and later, so the name
-// depends on the accreditation; without one, the active programs' names.
+// A program's name in its accreditation: the deactivated ones (2011, 2013)
+// reused some codes (ke, pit) for programs that differ from the later ones.
+// Without an accreditation, the active programs' names.
 export const getStudyProgramName = (
   program: string,
   t: Translations,
   accreditation: CatalogAccreditation | null,
 ): string | undefined => {
   const names: Record<string, string> =
-    accreditation === '2013' ? t.studyPrograms2013 : t.studyPrograms;
+    accreditation !== null && isInactiveAccreditation(accreditation)
+      ? t.studyPrograms2013
+      : t.studyPrograms;
   return Object.hasOwn(names, program) ? names[program] : undefined;
 };
