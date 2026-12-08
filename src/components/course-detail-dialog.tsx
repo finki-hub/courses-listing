@@ -10,11 +10,12 @@ import {
 import {
   AccreditationSections,
   DetailSection,
-  DiscordLink,
-  Fact,
 } from '@/components/course-detail/accreditation-sections';
 import { EnrollmentHistorySection } from '@/components/course-detail/enrollment-history-section';
-import { MasterAccreditationPrograms } from '@/components/course-detail/master-programs-section';
+import {
+  MasterAccreditationPrograms,
+  MasterOverview,
+} from '@/components/course-detail/master-programs-section';
 import { RequiredForSection } from '@/components/course-detail/required-for-section';
 import { SaveButton } from '@/components/saved-courses-ui';
 import { ArrowLeft, Network } from '@/components/ui/icons';
@@ -30,7 +31,6 @@ import {
   type CatalogAccreditation,
   type CourseRaw,
   getCourseName,
-  hasChannel,
 } from '@/types/course';
 
 type CourseDetailDialogProps = {
@@ -297,28 +297,11 @@ export const CourseDetailDialog = (props: CourseDetailDialogProps) => {
             >
               {(masters) => (
                 <>
-                  <Show
-                    when={
-                      masters().getCredits(course()) !== undefined ||
-                      hasChannel(course())
-                    }
-                  >
-                    <DetailSection title={t().detail.overview}>
-                      <dl class="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3">
-                        <Show when={masters().getCredits(course())}>
-                          {(credits) => (
-                            <Fact label={t().detail.credits}>{credits()}</Fact>
-                          )}
-                        </Show>
-                        <Show when={hasChannel(course())}>
-                          <Fact label={t().common.channel}>
-                            <DiscordLink />
-                          </Fact>
-                        </Show>
-                      </dl>
-                    </DetailSection>
-                  </Show>
-                  <DetailSection title={t().masters.programs}>
+                  <MasterOverview
+                    course={course()}
+                    masters={masters()}
+                  />
+                  <DetailSection title={t().detail.programs}>
                     <MasterAccreditationPrograms
                       error={masters().error()}
                       groups={masters().entriesByAccreditation(course())}

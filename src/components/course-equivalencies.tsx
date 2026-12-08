@@ -117,6 +117,8 @@ export const CourseEquivalencies = (props: CourseEquivalenciesProps) => {
         <SegmentedControl
           allLabel={t().equivalencies.viewAll}
           aria-label={t().equivalencies.view}
+          // Four long labels overflow one row on phones.
+          class="max-sm:grid-cols-2"
           items={EQUIVALENCY_VIEWS.map((value) => ({
             label: viewLabels()[value],
             value,

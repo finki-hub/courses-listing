@@ -38,7 +38,7 @@ export const mk = {
     back: 'Назад кон {course}',
     credits: 'Кредити',
     description: 'Детални информации за предметот',
-    discordChannel: 'Канал на Discord серверот на ФИНКИ Хаб',
+    discordChannel: 'Discord на ФИНКИ Хаб',
     inactiveAccreditation: 'Деактивирана',
     noPrerequisites: 'Нема предуслови',
     overview: 'Преглед',
@@ -244,7 +244,6 @@ export const mk = {
     master: 'Магистерски',
     noEnrollment: 'Не се нуди или нема податоци',
     noPrograms: 'Не е во ниту една програма',
-    programs: 'Програми',
     undergraduate: 'Додипломски',
   },
   metadataDescription:

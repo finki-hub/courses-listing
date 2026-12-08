@@ -42,6 +42,8 @@ type FilterMenuProps = {
   /** A filter narrows the list: the button stands out. */
   readonly active: boolean;
   readonly children: JSX.Element;
+  /** Shown but not usable yet, such as while its options load. */
+  readonly disabled?: boolean;
   readonly label: string;
   /** What the filter is set to, shown on the button. */
   readonly value?: string;
@@ -55,7 +57,12 @@ const FilterMenu = (props: FilterMenuProps) => (
   >
     <PopoverTrigger
       as="button"
-      class={cn(TRIGGER_CLASS, props.active ? ACTIVE_CLASS : IDLE_CLASS)}
+      class={cn(
+        TRIGGER_CLASS,
+        props.active ? ACTIVE_CLASS : IDLE_CLASS,
+        'disabled:pointer-events-none disabled:opacity-50',
+      )}
+      disabled={props.disabled}
       type="button"
     >
       {props.label}
@@ -63,12 +70,7 @@ const FilterMenu = (props: FilterMenuProps) => (
         {(value) => (
           <>
             <span class="sr-only">: </span>
-            <span
-              class={cn(
-                'max-w-44 truncate',
-                props.active ? 'text-foreground font-semibold' : 'font-medium',
-              )}
-            >
+            <span class="text-foreground max-w-44 truncate font-semibold">
               {value()}
             </span>
           </>
@@ -173,9 +175,12 @@ export const ListingFilterBar = (props: ListingFilterPanelProps) => {
           <LevelField {...props} />
         </FilterMenu>
       </Show>
-      <Show when={props.credits.length > 0}>
+      {/* The master's credits come with its programs: the button waits for
+          them in place, so the bar doesn't shift when they arrive. */}
+      <Show when={master() || props.credits.length > 0}>
         <FilterMenu
           active={filters().credits !== null}
+          disabled={props.credits.length === 0}
           label={stackedLabel(t().filters.credits)}
           value={filters().credits?.toString()}
         >

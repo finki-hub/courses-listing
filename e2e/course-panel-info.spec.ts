@@ -107,3 +107,16 @@ test('a course code links to its page on the faculty site', async ({
     page.getByRole('dialog').getByRole('link', { name: SUBJECT_LINK }),
   ).toHaveAttribute('href', 'https://www.finki.ukim.mk/en/subject/F23L2W001');
 });
+
+test.describe("master's last offered", () => {
+  test('a course without history is not called never activated', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ height: 900, width: 1_280 });
+    await page.goto('/?cycle=master');
+    await expect(page.getByText(COURSE_COUNT)).toBeVisible();
+    await expect(page.getByRole('table')).toBeVisible();
+    // The master's enrollment data has gaps, so no history is no proof.
+    await expect(page.getByText('Never activated')).toHaveCount(0);
+  });
+});

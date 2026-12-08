@@ -33,7 +33,9 @@ export const SimulatorSetup = (props: SimulatorSetupProps) => {
   const semesterLabelId = createUniqueId();
 
   return (
-    <div class="space-y-5">
+    // The intro reads as the page header's description, so it sits as close
+    // to the title as the other pages' descriptions (main's gap less 1).
+    <div class="-mt-4 space-y-5 sm:-mt-5">
       <p class="text-muted-foreground max-w-prose text-sm">
         {t().pageIntro.simulator}
       </p>
