@@ -6,6 +6,7 @@ import {
   untrack,
 } from 'solid-js';
 
+import { ResultsSkeleton } from '@/components/ui/skeleton';
 import { ALERT_STYLES } from '@/lib/alert-styles';
 import { capture } from '@/lib/analytics-client';
 import { useAppNavigation } from '@/lib/app-navigation';
@@ -80,14 +81,7 @@ const ProgramsPending = (props: { error: boolean }) => {
   const { t } = useLanguage();
   return (
     <Show
-      fallback={
-        <p
-          class="text-muted-foreground py-12 text-center text-sm"
-          role="status"
-        >
-          {t().masters.loading}
-        </p>
-      }
+      fallback={<ResultsSkeleton label={t().masters.loading} />}
       when={props.error}
     >
       <div class={ALERT_STYLES.error}>{t().masters.loadError}</div>
@@ -144,6 +138,7 @@ const createFactsResolver = (deps: FactsDeps) => {
           credits: deps.masters.getCredits(course, program),
           label: deps.masters.summary(course),
           noStudentsAsUnknown: true,
+          offering: getOffering(course, deps.enrollmentYears()),
           semester: undefined,
           share,
           students,
@@ -568,7 +563,7 @@ export const CourseTable = (props: CourseTableProps) => {
           setFiltersOpen(true);
         }}
         showSort={!curriculum.shown()}
-        studentsYear={master() ? undefined : enrollmentYears().all}
+        studentsYear={enrollmentYears().all}
       />
 
       <Show when={master()}>
@@ -659,7 +654,7 @@ export const CourseTable = (props: CourseTableProps) => {
                   onToggleSort={toggleSort}
                   sortColumn={sortColumn()}
                   sortDirection={sortDirection()}
-                  studentsYear={master() ? undefined : enrollmentYears().all}
+                  studentsYear={enrollmentYears().all}
                 />
               </Show>
             </Show>

@@ -269,14 +269,26 @@ export const AccreditationSections = (props: AccreditationSectionsProps) => {
             label={t().common.level}
             pick={(entry) => entry.level}
           />
+          {/* One year a line, like the codes, so a deactivated badge belongs
+              to its year alone. */}
           <Fact label={t().detail.accreditations}>
-            {details()
-              .map((entry) =>
-                isInactiveAccreditation(entry.accreditation)
-                  ? `${entry.accreditation} (${t().detail.inactiveAccreditation.toLowerCase()})`
-                  : entry.accreditation,
-              )
-              .join(', ')}
+            <span class="flex flex-col gap-0.5">
+              <For each={details()}>
+                {(entry) => (
+                  <span class="flex flex-wrap items-center gap-1.5">
+                    {entry.accreditation}
+                    <Show when={isInactiveAccreditation(entry.accreditation)}>
+                      <StatusBadge
+                        size="sm"
+                        tone="warning"
+                      >
+                        {t().detail.inactiveAccreditation}
+                      </StatusBadge>
+                    </Show>
+                  </span>
+                )}
+              </For>
+            </span>
           </Fact>
           <Show when={details().some((entry) => entry.channel)}>
             <Fact label={t().common.channel}>

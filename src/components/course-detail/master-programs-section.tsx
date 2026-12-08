@@ -1,6 +1,12 @@
 import { For, Show } from 'solid-js';
 
+import {
+  DetailSection,
+  DiscordLink,
+  Fact,
+} from '@/components/course-detail/accreditation-sections';
 import { StatusBadge } from '@/components/ui/status-badge';
+import { type MasterListing } from '@/components/use-master-listing';
 import { interpolate } from '@/lib/i18n';
 import { useLanguage } from '@/lib/LanguageProvider';
 import {
@@ -10,6 +16,8 @@ import {
 } from '@/lib/master-programs';
 import {
   type CatalogAccreditation,
+  type CourseRaw,
+  hasChannel,
   isInactiveAccreditation,
 } from '@/types/course';
 
@@ -194,6 +202,59 @@ export const MasterAccreditationPrograms = (props: {
           )}
         </For>
       </div>
+    </Show>
+  );
+};
+
+// A value every program that sets it agrees on, else none.
+const sharedValue = <T,>(values: ReadonlyArray<null | T>): T | undefined => {
+  const set = new Set(values.filter((value) => value !== null));
+  return set.size === 1 ? set.values().next().value : undefined;
+};
+
+// A master's course at a glance, like an undergraduate one: the code and
+// semester when its programs agree on them, the credits and the channel.
+export const MasterOverview = (props: {
+  course: CourseRaw;
+  masters: MasterListing;
+}) => {
+  const { t } = useLanguage();
+  const entries = () =>
+    props.masters
+      .entriesByAccreditation(props.course)
+      .flatMap((group) => group.entries);
+  const code = () => sharedValue(entries().map((entry) => entry.code));
+  const semester = () => sharedValue(entries().map((entry) => entry.semester));
+  const credits = () => props.masters.getCredits(props.course);
+  const hasFacts = () =>
+    code() !== undefined ||
+    semester() !== undefined ||
+    credits() !== undefined ||
+    hasChannel(props.course);
+  return (
+    <Show when={hasFacts()}>
+      <DetailSection title={t().detail.overview}>
+        <dl class="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3">
+          <Show when={code()}>
+            {(value) => (
+              <Fact label={t().common.code}>
+                <span class="font-mono text-xs">{value()}</span>
+              </Fact>
+            )}
+          </Show>
+          <Show when={credits()}>
+            {(value) => <Fact label={t().detail.credits}>{value()}</Fact>}
+          </Show>
+          <Show when={semester()}>
+            {(value) => <Fact label={t().common.semester}>{value()}</Fact>}
+          </Show>
+          <Show when={hasChannel(props.course)}>
+            <Fact label={t().common.channel}>
+              <DiscordLink />
+            </Fact>
+          </Show>
+        </dl>
+      </DetailSection>
     </Show>
   );
 };

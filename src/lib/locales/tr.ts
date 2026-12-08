@@ -38,7 +38,7 @@ export const tr = {
     back: '{course} dersine dön',
     credits: 'Kredi',
     description: 'Ayrıntılı ders bilgileri',
-    discordChannel: 'FINKI Hub Discord sunucusunda kanal',
+    discordChannel: 'FINKI Hub Discord',
     inactiveAccreditation: 'Devre dışı',
     noPrerequisites: 'Ön koşul yok',
     overview: 'Genel bakış',
@@ -243,7 +243,6 @@ export const tr = {
     master: 'Yüksek lisans',
     noEnrollment: 'Açılmadı veya veri yok',
     noPrograms: 'Hiçbir programda yok',
-    programs: 'Programlar',
     undergraduate: 'Lisans',
   },
   metadataDescription:

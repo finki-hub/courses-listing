@@ -83,10 +83,15 @@ export const CourseStatusRow = (props: CourseStatusRowProps) => {
       )}
     >
       <div class="min-w-0 space-y-1">
-        <CourseNameButton
-          class={cn(locked() && 'text-muted-foreground')}
-          course={props.course}
-        />
+        {/* The info button sits by the name: among the facts it wrapped
+            onto a line of its own on phones. */}
+        <div class="flex items-start gap-1.5">
+          <CourseNameButton
+            class={cn(locked() && 'text-muted-foreground')}
+            course={props.course}
+          />
+          <InfoTip text={props.reason} />
+        </div>
         <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
           <Show when={kind()}>
             {(k) => (
@@ -120,7 +125,6 @@ export const CourseStatusRow = (props: CourseStatusRowProps) => {
               </span>
             )}
           </Show>
-          <InfoTip text={props.reason} />
         </div>
       </div>
 

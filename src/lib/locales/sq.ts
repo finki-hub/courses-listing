@@ -38,7 +38,7 @@ export const sq = {
     back: 'Kthehu te {course}',
     credits: 'Kredite',
     description: 'Informacion i hollësishëm për lëndën',
-    discordChannel: 'Kanal në Discord-in e FINKI Hub',
+    discordChannel: 'Discord-i i FINKI Hub',
     inactiveAccreditation: 'I çaktivizuar',
     noPrerequisites: 'Pa parakushte',
     overview: 'Përmbledhje',
@@ -243,7 +243,6 @@ export const sq = {
     master: 'Master',
     noEnrollment: 'Nuk ofrohet ose pa të dhëna',
     noPrograms: 'Nuk është në asnjë program',
-    programs: 'Programet',
     undergraduate: 'Bachelor',
   },
   metadataDescription:

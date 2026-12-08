@@ -38,7 +38,7 @@ export const en = {
     back: 'Back to {course}',
     credits: 'Credits',
     description: 'Detailed course information',
-    discordChannel: 'Channel on the FINKI Hub Discord',
+    discordChannel: 'FINKI Hub Discord',
     inactiveAccreditation: 'Deactivated',
     noPrerequisites: 'No prerequisites',
     overview: 'Overview',
@@ -243,7 +243,6 @@ export const en = {
     master: "Master's",
     noEnrollment: 'Not offered or no data',
     noPrograms: 'Not listed in any program',
-    programs: 'Programs',
     undergraduate: 'Undergraduate',
   },
   metadataDescription:

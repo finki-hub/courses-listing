@@ -22,6 +22,36 @@ type PageSkeletonProps = {
 const ROW_INDEXES = Array.from({ length: 8 }, (_, index) => index);
 const BAR_INDEXES = Array.from({ length: 7 }, (_, index) => index);
 
+// The outline of the result rows.
+const ResultRows = () => (
+  <div class="bg-card space-y-px overflow-hidden rounded-lg border">
+    <For each={ROW_INDEXES}>
+      {(index) => (
+        <div class="flex items-center gap-4 px-4 py-3.5">
+          <div class="flex-1 space-y-1.5">
+            <Skeleton class={cn('h-4', index % 3 === 0 ? 'w-1/2' : 'w-1/3')} />
+            <Skeleton class="h-3 w-24" />
+          </div>
+          <Skeleton class="hidden h-4 w-10 sm:block" />
+          <Skeleton class="hidden h-4 w-14 sm:block" />
+        </div>
+      )}
+    </For>
+  </div>
+);
+
+// Placeholder results while the rest of the page is already shown, such as
+// the master's courses waiting for their programs.
+export const ResultsSkeleton = (props: { label: string }) => (
+  <div
+    aria-busy="true"
+    role="status"
+  >
+    <ResultRows />
+    <span class="sr-only">{props.label}</span>
+  </div>
+);
+
 // The outline of the course listing: the toolbar, the filter bar (desktop)
 // and the result rows.
 const ListingRows = () => (
@@ -36,22 +66,7 @@ const ListingRows = () => (
           {() => <Skeleton class="h-9 w-28 rounded-full" />}
         </For>
       </div>
-      <div class="bg-card space-y-px overflow-hidden rounded-lg border">
-        <For each={ROW_INDEXES}>
-          {(index) => (
-            <div class="flex items-center gap-4 px-4 py-3.5">
-              <div class="flex-1 space-y-1.5">
-                <Skeleton
-                  class={cn('h-4', index % 3 === 0 ? 'w-1/2' : 'w-1/3')}
-                />
-                <Skeleton class="h-3 w-24" />
-              </div>
-              <Skeleton class="hidden h-4 w-10 sm:block" />
-              <Skeleton class="hidden h-4 w-14 sm:block" />
-            </div>
-          )}
-        </For>
-      </div>
+      <ResultRows />
     </div>
   </>
 );

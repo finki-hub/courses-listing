@@ -43,10 +43,10 @@ test.describe('accreditations', () => {
     await expect(page.getByText(COURSE_COUNT)).toHaveText('1 course');
     await page.getByRole('link', { name: INTERNET_PROGRAMMING }).click();
     const dialog = page.getByRole('dialog', { name: 'Internet programming' });
-    await expect(dialog.getByText('2013 (deactivated)')).toBeVisible();
-    await expect(
-      dialog.getByText('Deactivated', { exact: true }),
-    ).toBeVisible();
+    // The overview and the programs each mark the 2013 accreditation.
+    await expect(dialog.getByText('Deactivated', { exact: true })).toHaveCount(
+      2,
+    );
     await expect(
       dialog.getByTitle('Computer Science and Engineering', { exact: false }),
     ).toBeVisible();
