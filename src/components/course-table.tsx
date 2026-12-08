@@ -30,7 +30,7 @@ import {
   sortCourses,
   type SortDirection,
 } from '@/lib/course-filters';
-import { getOffering } from '@/lib/course-offering';
+import { getOffering, type Offering } from '@/lib/course-offering';
 import { useLanguage } from '@/lib/LanguageProvider';
 import {
   clearFilters,
@@ -128,6 +128,17 @@ const createFactsResolver = (deps: FactsDeps) => {
     Math.max(1, ...deps.shown().map((course) => getStudents(course))),
   );
 
+  // Master's enrollment data has gaps: a course with no history keeps the
+  // dash ("not offered or no data") instead of "never activated".
+  const masterOffering = (course: CourseRaw): Offering | undefined => {
+    const offering = getOffering(
+      course,
+      deps.enrollmentYears(),
+      deps.getSeason(),
+    );
+    return offering.kind === 'never' ? undefined : offering;
+  };
+
   return (course: CourseRaw): CourseRowFacts => {
     const students = getStudents(course);
     const share = students / maxStudents();
@@ -138,7 +149,7 @@ const createFactsResolver = (deps: FactsDeps) => {
           credits: deps.masters.getCredits(course, program),
           label: deps.masters.summary(course),
           noStudentsAsUnknown: true,
-          offering: getOffering(course, deps.enrollmentYears()),
+          offering: masterOffering(course),
           semester: undefined,
           share,
           students,
