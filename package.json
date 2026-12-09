@@ -1,6 +1,6 @@
 {
   "dependencies": {
-    "@kobalte/core": "2.0.0",
+    "@kobalte/core": "2.1.0",
     "@solidjs/web": "^2.0.5",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
