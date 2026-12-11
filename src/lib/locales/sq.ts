@@ -34,8 +34,11 @@ export const sq = {
     accreditations: 'Akreditimet',
     accreditationYear: 'Akreditimi {year}',
     accreditationYears: 'Akreditimet {years}',
+    activatesOn: 'Aktivizohet më {date}',
     assistants: 'Asistentët',
+    availableUntil: 'Mund të jepet deri më {date}',
     back: 'Kthehu te {course}',
+    closedSince: 'I çaktivizuar, afati i fundit {date}',
     credits: 'Kredite',
     description: 'Informacion i hollësishëm për lëndën',
     discordChannel: 'Discord-i i FINKI Hub',
@@ -133,7 +136,7 @@ export const sq = {
     elective: 'Zgjedhore',
     hideInactive: 'Fshih lëndët joaktive',
     hideInactiveInfo:
-      'Fsheh lëndët e shënuara si të çaktivizuara dhe lëndët që nuk kanë pasur kurrë studentë të regjistruar.',
+      'Fsheh lëndët që nuk mund të jepen më sipas asnjë akreditimi: çdo akreditim i çaktivizon lëndët sipas semestrave.',
     inactiveAccreditation: 'I çaktivizuar: nuk ka më regjistrime sipas tij',
     inactiveAccreditationInfo:
       'Ruhet për referencë, nuk ka më regjistrime sipas tij.',

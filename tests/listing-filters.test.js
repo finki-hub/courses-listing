@@ -57,9 +57,12 @@ const SUMMER = makeCourse({
   tags: 'web',
 });
 const RETIRED = makeCourse({
+  '2023-available': 'FALSE',
+  '2023-available-from': '2023-10-01',
+  '2023-available-until': '2026-09-30',
+  '2023-name': 'Retired',
   enrollment: { '2020/2021': '50' },
   name: 'Retired',
-  professors: '(неактивиран предмет)',
 });
 const NEVER = makeCourse({ '2023-semester': '5', name: 'Never' });
 const COURSES = [WINTER, SUMMER, RETIRED, NEVER];
@@ -87,11 +90,15 @@ test('the latest enrollment year is tracked per season', () => {
   assert.equal(getCurrentEnrollment(SUMMER, YEARS), 300);
 });
 
-test('a course is inactive when deactivated or never enrolled', () => {
-  assert.deepEqual(names(COURSES.filter(isInactiveCourse)), [
-    'Retired',
-    'Never',
-  ]);
+test('a course is inactive when no accreditation it is in is open, enrolled or not', () => {
+  assert.deepEqual(
+    names(COURSES.filter((course) => isInactiveCourse(course, '2026-12-11'))),
+    ['Retired'],
+  );
+  // Before its last exam it is still open.
+  assert.equal(isInactiveCourse(RETIRED, '2026-09-30'), false);
+  // A course in no accreditation (a master's one) is not inactive.
+  assert.equal(isInactiveCourse({ name: 'Master', professors: '' }), false);
 });
 
 test('staff and credits options come from the data', () => {
@@ -115,7 +122,11 @@ test('curriculum filters match within the course accreditation', () => {
 });
 
 test('status filters hide inactive, unoffered and channel-less courses', () => {
-  assert.deepEqual(filter({ hideInactive: true }), ['Winter', 'Summer']);
+  assert.deepEqual(filter({ hideInactive: true }), [
+    'Winter',
+    'Summer',
+    'Never',
+  ]);
   assert.deepEqual(filter({ offeredOnly: true }), ['Winter', 'Summer']);
   assert.deepEqual(filter({ channelOnly: true }), ['Winter']);
   assert.deepEqual(filter({ staff: 'Ана Тодоровска' }), ['Summer']);

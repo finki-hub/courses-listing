@@ -5,7 +5,7 @@ import { PrerequisiteText } from '@/components/course-detail/prerequisite-text';
 import { ProgramStates } from '@/components/course-detail/program-states';
 import { ExternalLink } from '@/components/ui/icons';
 import { SectionHeader } from '@/components/ui/page-header';
-import { StatusBadge } from '@/components/ui/status-badge';
+import { StatusBadge, type StatusTone } from '@/components/ui/status-badge';
 import { capture } from '@/lib/analytics-client';
 import {
   type AccreditationDetails,
@@ -25,6 +25,7 @@ import {
   CATALOG_ACCREDITATIONS,
   type CatalogAccreditation,
   type CourseRaw,
+  getAccreditationAvailability,
   getCourseTags,
   isInactiveAccreditation,
 } from '@/types/course';
@@ -182,6 +183,56 @@ export const TagList = (props: { course: CourseRaw }) => {
   );
 };
 
+// courses.json's dates are YYYY-MM-DD; the panel shows them as DD.MM.YYYY.
+const formatDate = (date: string): string =>
+  date.split('-').toReversed().join('.');
+
+// Whether the course can still be taken in the accreditation: until when,
+// since when it is closed, or when it opens. Without dates, a deactivated
+// accreditation is marked as before.
+const AvailabilityBadge = (props: { entry: AccreditationDetails }) => {
+  const { t } = useLanguage();
+  const availability = () =>
+    getAccreditationAvailability({
+      availableFrom: props.entry.availableFrom,
+      availableUntil: props.entry.availableUntil,
+    });
+  const badge = (): undefined | { text: string; tone: StatusTone } => {
+    const current = availability();
+    if (current.kind === 'unknown')
+      return isInactiveAccreditation(props.entry.accreditation)
+        ? { text: t().detail.inactiveAccreditation, tone: 'warning' }
+        : undefined;
+    const date = formatDate(current.date);
+    if (current.kind === 'open')
+      return {
+        text: interpolate(t().detail.availableUntil, { date }),
+        tone: 'info',
+      };
+    if (current.kind === 'closed')
+      return {
+        text: interpolate(t().detail.closedSince, { date }),
+        tone: 'warning',
+      };
+    return {
+      text: interpolate(t().detail.activatesOn, { date }),
+      tone: 'neutral',
+    };
+  };
+  return (
+    <Show when={badge()}>
+      {(current) => (
+        <StatusBadge
+          size="sm"
+          tone={current().tone}
+        >
+          {current().text}
+        </StatusBadge>
+      )}
+    </Show>
+  );
+};
+
 type AccreditationSectionsProps = {
   course: CourseRaw;
   courses?: CourseRaw[];
@@ -277,14 +328,7 @@ export const AccreditationSections = (props: AccreditationSectionsProps) => {
                 {(entry) => (
                   <span class="flex flex-wrap items-center gap-1.5">
                     {entry.accreditation}
-                    <Show when={isInactiveAccreditation(entry.accreditation)}>
-                      <StatusBadge
-                        size="sm"
-                        tone="warning"
-                      >
-                        {t().detail.inactiveAccreditation}
-                      </StatusBadge>
-                    </Show>
+                    <AvailabilityBadge entry={entry} />
                   </span>
                 )}
               </For>

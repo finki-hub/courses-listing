@@ -34,8 +34,11 @@ export const mk = {
     accreditations: 'Акредитации',
     accreditationYear: 'Акредитација {year}',
     accreditationYears: 'Акредитации {years}',
+    activatesOn: 'Се активира на {date}',
     assistants: 'Асистенти',
+    availableUntil: 'Може да се полага до {date}',
     back: 'Назад кон {course}',
+    closedSince: 'Деактивиран, последен рок {date}',
     credits: 'Кредити',
     description: 'Детални информации за предметот',
     discordChannel: 'Discord на ФИНКИ Хаб',
@@ -133,7 +136,7 @@ export const mk = {
     elective: 'Изборен',
     hideInactive: 'Скриј неактивни предмети',
     hideInactiveInfo:
-      'Ги крие предметите означени како неактивирани и предметите што никогаш немале запишани студенти.',
+      'Ги крие предметите што веќе не можат да се полагаат по ниедна акредитација: секоја акредитација ги деактивира предметите по семестри.',
     inactiveAccreditation:
       'Деактивирана: по неа веќе не се запишуваат студенти',
     inactiveAccreditationInfo:

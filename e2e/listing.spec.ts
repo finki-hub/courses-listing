@@ -10,7 +10,7 @@ const COURSE_TITLE = /^Advanced programming · /u;
 const MASTER_PARAM = /[?&]cycle=master/u;
 // The table names the button after the course; phone cards add details.
 const ADVANCED_PROGRAMMING = /^Advanced programming(?: |$)/u;
-const HIDE_INACTIVE_INFO = /Hides courses marked/u;
+const HIDE_INACTIVE_INFO = /Hides courses that can no longer be taken/u;
 const LANGUAGE_BUTTON = /^Language/u;
 const STUDENTS_YEAR_HEADER = /^Students \d{4}\/\d{4}$/u;
 const YEAR_ONLY = /^\d{4}\/\d{4}$/u;

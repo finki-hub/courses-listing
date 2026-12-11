@@ -34,8 +34,11 @@ export const tr = {
     accreditations: 'Akreditasyonlar',
     accreditationYear: '{year} akreditasyonu',
     accreditationYears: '{years} akreditasyonları',
+    activatesOn: '{date} tarihinde etkinleşir',
     assistants: 'Araştırma görevlileri',
+    availableUntil: '{date} tarihine kadar geçilebilir',
     back: '{course} dersine dön',
+    closedSince: 'Devre dışı, son sınav {date}',
     credits: 'Kredi',
     description: 'Ayrıntılı ders bilgileri',
     discordChannel: 'FINKI Hub Discord',
@@ -133,7 +136,7 @@ export const tr = {
     elective: 'Seçmeli',
     hideInactive: 'Etkin olmayan dersleri gizle',
     hideInactiveInfo:
-      'Devre dışı olarak işaretlenen ve hiç öğrenci kaydı olmamış dersleri gizler.',
+      'Artık hiçbir akreditasyonda alınamayan dersleri gizler: her akreditasyon derslerini döneme göre devre dışı bırakır.',
     inactiveAccreditation: 'Devre dışı: artık öğrenci kaydı yapılmıyor',
     inactiveAccreditationInfo:
       'Başvuru için saklanır, artık öğrenci kaydı yapılmıyor.',
