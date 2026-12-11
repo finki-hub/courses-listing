@@ -55,7 +55,26 @@ test('accreditation details read credits, channel and the default credits', () =
   assert.equal(entry.credits, 6);
   assert.equal(entry.channel, true);
   assert.equal(entry.code, 'F23L3W024');
-  assert.equal(details({ '2023-available': 'FALSE' }), undefined);
+  // A deactivated entry is still in the accreditation; one with no entry
+  // there is not.
+  assert.equal(details({ '2023-available': 'FALSE' })?.code, 'F23L3W024');
+  assert.equal(
+    details({
+      '2023-available': 'FALSE',
+      '2023-code': undefined,
+      '2023-name': undefined,
+    }),
+    undefined,
+  );
+});
+
+test('accreditation details carry the dates the course can be taken by', () => {
+  const entry = details({
+    '2023-available-from': '2025-10-01',
+    '2023-available-until': '2034-01-31',
+  });
+  assert.equal(entry.availableFrom, '2025-10-01');
+  assert.equal(entry.availableUntil, '2034-01-31');
 });
 
 test('program states group by kind in a fixed order and keep the source text', () => {
@@ -156,4 +175,26 @@ test('detail values show once when the accreditations agree', () => {
     groupDetailValues([first], () => ' '),
     [],
   );
+});
+
+const { getAccreditationAvailability, getSkopjeToday } =
+  await import('../src/types/course.ts');
+
+test('an accreditation entry is upcoming, open or closed by its dates', () => {
+  const info = { availableFrom: '2018-10-01', availableUntil: '2027-01-31' };
+  assert.deepEqual(getAccreditationAvailability(info, '2018-09-30'), {
+    date: '2018-10-01',
+    kind: 'upcoming',
+  });
+  assert.deepEqual(getAccreditationAvailability(info, '2027-01-31'), {
+    date: '2027-01-31',
+    kind: 'open',
+  });
+  assert.deepEqual(getAccreditationAvailability(info, '2027-02-01'), {
+    date: '2027-01-31',
+    kind: 'closed',
+  });
+  assert.deepEqual(getAccreditationAvailability({}), { kind: 'unknown' });
+  // 23:30 UTC on 30 September 2026 is already 1 October in Skopje.
+  assert.equal(getSkopjeToday(1_790_811_000_000), '2026-10-01');
 });

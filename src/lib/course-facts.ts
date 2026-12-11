@@ -8,12 +8,13 @@ import {
   getAccreditationInfo,
   getCourseCredits,
   getEnrollmentForYear,
+  getSkopjeToday,
   getStudyPrograms,
+  isClosedInAccreditation,
 } from '@/types/course';
 
 // Facts derived from the catalog that the listing filters and sorts by.
 
-const INACTIVE_MARKER = '(неактивиран предмет)';
 const STAFF_COLLATOR = new Intl.Collator('mk');
 
 // How a course's season is known: by default from its accreditation
@@ -113,16 +114,29 @@ export const getCurrentEnrollment = (
   return year === undefined ? 0 : getEnrollmentForYear(course, year);
 };
 
-// Inactive: marked as deactivated in place of its staff, or never enrolled.
-export const isInactiveCourse = (course: CourseRaw): boolean =>
-  course.professors.includes(INACTIVE_MARKER) ||
-  ACADEMIC_YEARS.every((year) => getEnrollmentForYear(course, year) === 0);
+// Inactive: in an accreditation, and closed in every one it is in (each
+// accreditation closes its courses by semester), so no student can take it
+// again. A course not yet open somewhere is not inactive.
+export const isInactiveCourse = (
+  course: CourseRaw,
+  today: string = getSkopjeToday(),
+): boolean => {
+  const entries = CATALOG_ACCREDITATIONS.filter((accreditation) =>
+    getAccreditationInfo(course, accreditation),
+  );
+  return (
+    entries.length > 0 &&
+    entries.every((accreditation) =>
+      isClosedInAccreditation(course, accreditation, today),
+    )
+  );
+};
 
 export const getCourseStaff = (course: CourseRaw): string[] =>
   [course.professors, course.assistants]
     .flatMap((value = '') => value.split('\n'))
     .map((name) => name.trim())
-    .filter((name) => name !== '' && name !== INACTIVE_MARKER);
+    .filter((name) => name !== '');
 
 export const getAllStaff = (courses: readonly CourseRaw[]): string[] =>
   [...new Set(courses.flatMap((course) => getCourseStaff(course)))].sort(

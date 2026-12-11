@@ -34,8 +34,11 @@ export const en = {
     accreditations: 'Accreditations',
     accreditationYear: 'Accreditation {year}',
     accreditationYears: 'Accreditations {years}',
+    activatesOn: 'Activates on {date}',
     assistants: 'Teaching assistants',
+    availableUntil: 'Can be passed until {date}',
     back: 'Back to {course}',
+    closedSince: 'Deactivated, last exam {date}',
     credits: 'Credits',
     description: 'Detailed course information',
     discordChannel: 'FINKI Hub Discord',
@@ -133,7 +136,7 @@ export const en = {
     elective: 'Elective',
     hideInactive: 'Hide inactive courses',
     hideInactiveInfo:
-      'Hides courses marked as deactivated and courses that never had enrolled students.',
+      'Hides courses that can no longer be taken in any accreditation: each accreditation deactivates its courses by semester.',
     inactiveAccreditation: 'Deactivated: no longer open for enrollment',
     inactiveAccreditationInfo:
       'Kept for reference; no students enroll by it any more.',

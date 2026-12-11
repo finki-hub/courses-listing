@@ -12,6 +12,8 @@ import {
 
 export type AccreditationDetails = {
   accreditation: CatalogAccreditation;
+  availableFrom: string | undefined;
+  availableUntil: string | undefined;
   channel: boolean;
   code: string | undefined;
   credits: number;
@@ -67,6 +69,8 @@ export const getAccreditationDetails = (
 
   return {
     accreditation,
+    availableFrom: info.availableFrom,
+    availableUntil: info.availableUntil,
     channel: CHANNEL_VALUES.has(info.channel ?? ''),
     code: info.code,
     credits: getCourseCredits(course, accreditation),

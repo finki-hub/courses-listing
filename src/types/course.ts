@@ -10,6 +10,8 @@ const courseSchema = z.object({
   '2010/2011': optionalString,
   // The 2011 and 2013 accreditations: deactivated, without levels.
   '2011-available': optionalString,
+  '2011-available-from': optionalString,
+  '2011-available-until': optionalString,
   '2011-channel': optionalString,
   '2011-code': optionalString,
   '2011-credits': optionalString,
@@ -28,6 +30,8 @@ const courseSchema = z.object({
   '2011/2012': optionalString,
   '2012/2013': optionalString,
   '2013-available': optionalString,
+  '2013-available-from': optionalString,
+  '2013-available-until': optionalString,
   '2013-channel': optionalString,
   '2013-code': optionalString,
   '2013-credits': optionalString,
@@ -49,6 +53,8 @@ const courseSchema = z.object({
   '2016/2017': optionalString,
   '2017/2018': optionalString,
   '2018-available': z.string(),
+  '2018-available-from': optionalString,
+  '2018-available-until': optionalString,
   '2018-channel': optionalString,
   '2018-code': optionalString,
   '2018-credits': optionalString,
@@ -69,6 +75,8 @@ const courseSchema = z.object({
   '2021/2022': optionalString,
   '2022/2023': optionalString,
   '2023-available': z.string(),
+  '2023-available-from': optionalString,
+  '2023-available-until': optionalString,
   '2023-channel': optionalString,
   '2023-code': optionalString,
   '2023-credits': optionalString,
@@ -150,6 +158,10 @@ export const ACADEMIC_YEARS = [
 export type AcademicYear = (typeof ACADEMIC_YEARS)[number];
 
 export type AccreditationInfo = {
+  // The first and the last day the course can be enrolled and passed in
+  // the accreditation (YYYY-MM-DD), when the catalog gives them.
+  availableFrom?: string;
+  availableUntil?: string;
   channel?: string;
   code?: string;
   level?: string;
@@ -166,14 +178,26 @@ export type CourseLevelFilter = CourseLevel | null;
 
 export type SeasonFilter = 'summer' | 'winter' | null;
 
+// Whether the course is in the accreditation, whether or not it can still
+// be enrolled: the catalog gives its entry there. `-available` says whether
+// it is open today; older files used it for membership alone.
+const isInAccreditation = (
+  course: CourseRaw,
+  accreditation: CatalogAccreditation,
+): boolean =>
+  course[`${accreditation}-available`] === 'TRUE' ||
+  course[`${accreditation}-name`] !== undefined ||
+  course[`${accreditation}-code`] !== undefined;
+
 export const getAccreditationInfo = (
   course: CourseRaw,
   accreditation: CatalogAccreditation,
 ): AccreditationInfo | undefined => {
-  const available = course[`${accreditation}-available`];
-  if (available !== 'TRUE') return undefined;
+  if (!isInAccreditation(course, accreditation)) return undefined;
 
   return {
+    availableFrom: course[`${accreditation}-available-from`],
+    availableUntil: course[`${accreditation}-available-until`],
     channel: course[`${accreditation}-channel`],
     code: course[`${accreditation}-code`],
     level: course[`${accreditation}-level`],
@@ -181,6 +205,49 @@ export const getAccreditationInfo = (
     prerequisite: course[`${accreditation}-prerequisite`],
     semester: course[`${accreditation}-semester`],
   };
+};
+
+const SKOPJE_DATE = new Intl.DateTimeFormat('en-CA', {
+  day: '2-digit',
+  month: '2-digit',
+  timeZone: 'Europe/Skopje',
+  year: 'numeric',
+});
+
+// Today in Skopje, YYYY-MM-DD, as the catalog's dates are written.
+export const getSkopjeToday = (now: number = Date.now()): string =>
+  SKOPJE_DATE.format(now);
+
+export type AccreditationAvailability =
+  { date: string; kind: 'closed' | 'open' | 'upcoming' } | { kind: 'unknown' };
+
+// Whether the course can be enrolled and passed in the accreditation on the
+// day: before, within or after its dates. Without dates it is unknown.
+export const getAccreditationAvailability = (
+  info: AccreditationInfo,
+  today: string = getSkopjeToday(),
+): AccreditationAvailability => {
+  const { availableFrom: from, availableUntil: until } = info;
+  if (from === undefined || until === undefined) return { kind: 'unknown' };
+  if (today < from) return { date: from, kind: 'upcoming' };
+  if (today > until) return { date: until, kind: 'closed' };
+  return { date: until, kind: 'open' };
+};
+
+// Whether the course is in the accreditation but can no longer be taken
+// in it: past its last exam, else by the catalog's flag. An entry that has
+// not opened yet is not closed.
+export const isClosedInAccreditation = (
+  course: CourseRaw,
+  accreditation: CatalogAccreditation,
+  today: string = getSkopjeToday(),
+): boolean => {
+  const info = getAccreditationInfo(course, accreditation);
+  if (!info) return false;
+  const availability = getAccreditationAvailability(info, today);
+  return availability.kind === 'unknown'
+    ? course[`${accreditation}-available`] !== 'TRUE'
+    : availability.kind === 'closed';
 };
 
 export const getEnrollmentForYear = (
