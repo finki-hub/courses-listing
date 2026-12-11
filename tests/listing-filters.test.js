@@ -97,6 +97,22 @@ test('a course is inactive when no accreditation it is in is open, enrolled or n
   );
   // Before its last exam it is still open.
   assert.equal(isInactiveCourse(RETIRED, '2026-09-30'), false);
+  // Nor is one that has not opened yet.
+  assert.equal(
+    isInactiveCourse(
+      {
+        '2018-available': 'FALSE',
+        '2023-available': 'FALSE',
+        '2023-available-from': '2028-10-01',
+        '2023-available-until': '2037-01-31',
+        '2023-name': 'Upcoming',
+        name: 'Upcoming',
+        professors: '',
+      },
+      '2026-12-11',
+    ),
+    false,
+  );
   // A course in no accreditation (a master's one) is not inactive.
   assert.equal(isInactiveCourse({ name: 'Master', professors: '' }), false);
 });

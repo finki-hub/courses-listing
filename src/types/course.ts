@@ -234,9 +234,10 @@ export const getAccreditationAvailability = (
   return { date: until, kind: 'open' };
 };
 
-// Whether the course can be enrolled and passed in the accreditation today:
-// by its dates, else by the catalog's flag.
-export const isOpenInAccreditation = (
+// Whether the course is in the accreditation but can no longer be taken
+// in it: past its last exam, else by the catalog's flag. An entry that has
+// not opened yet is not closed.
+export const isClosedInAccreditation = (
   course: CourseRaw,
   accreditation: CatalogAccreditation,
   today: string = getSkopjeToday(),
@@ -245,8 +246,8 @@ export const isOpenInAccreditation = (
   if (!info) return false;
   const availability = getAccreditationAvailability(info, today);
   return availability.kind === 'unknown'
-    ? course[`${accreditation}-available`] === 'TRUE'
-    : availability.kind === 'open';
+    ? course[`${accreditation}-available`] !== 'TRUE'
+    : availability.kind === 'closed';
 };
 
 export const getEnrollmentForYear = (

@@ -10,7 +10,7 @@ import {
   getEnrollmentForYear,
   getSkopjeToday,
   getStudyPrograms,
-  isOpenInAccreditation,
+  isClosedInAccreditation,
 } from '@/types/course';
 
 // Facts derived from the catalog that the listing filters and sorts by.
@@ -114,18 +114,23 @@ export const getCurrentEnrollment = (
   return year === undefined ? 0 : getEnrollmentForYear(course, year);
 };
 
-// Inactive: in an accreditation, but no longer open in any of them (each
-// accreditation closes its courses by semester), so no student can take it.
+// Inactive: in an accreditation, and closed in every one it is in (each
+// accreditation closes its courses by semester), so no student can take it
+// again. A course not yet open somewhere is not inactive.
 export const isInactiveCourse = (
   course: CourseRaw,
   today: string = getSkopjeToday(),
-): boolean =>
-  CATALOG_ACCREDITATIONS.some((accreditation) =>
+): boolean => {
+  const entries = CATALOG_ACCREDITATIONS.filter((accreditation) =>
     getAccreditationInfo(course, accreditation),
-  ) &&
-  CATALOG_ACCREDITATIONS.every(
-    (accreditation) => !isOpenInAccreditation(course, accreditation, today),
   );
+  return (
+    entries.length > 0 &&
+    entries.every((accreditation) =>
+      isClosedInAccreditation(course, accreditation, today),
+    )
+  );
+};
 
 export const getCourseStaff = (course: CourseRaw): string[] =>
   [course.professors, course.assistants]
