@@ -48,7 +48,7 @@ const splitTopLevel = (text: string, separator: string): string[] => {
       current = '';
       i += separator.length;
     } else {
-      current += text[i];
+      current += text.charAt(i);
       i++;
     }
   }
