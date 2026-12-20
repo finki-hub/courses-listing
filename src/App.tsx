@@ -14,6 +14,7 @@ import {
 } from 'solid-js';
 
 import { CourseTable } from '@/components/course-table';
+import { HubFooter } from '@/components/hub-footer';
 import { LanguageSelect } from '@/components/language-select';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { IconLink } from '@/components/ui/icon-controls';
@@ -335,6 +336,8 @@ const App = () => {
           </Loading>
         </Errored>
       </main>
+
+      <HubFooter />
     </AppNavigationContext>
   );
 };
