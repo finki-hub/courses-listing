@@ -274,6 +274,13 @@
     min-height: 100vh;
   }
 
+  /* Keeps the Hub footer at the bottom of short pages. */
+  #root {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+
   h1,
   h2,
   h3,

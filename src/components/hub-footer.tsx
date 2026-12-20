@@ -49,7 +49,7 @@ export const HubFooter = () => {
 
   return (
     <footer
-      class="bg-card mt-8 border-t print:hidden"
+      class="bg-card mt-auto border-t print:hidden"
       id="hub-footer"
     >
       <div class="text-muted-foreground container mx-auto grid grid-cols-[1fr_auto] items-center gap-x-5 gap-y-3 py-5 text-sm lg:grid-cols-[auto_1fr_auto]">
@@ -61,7 +61,7 @@ export const HubFooter = () => {
             alt=""
             class="size-8 object-contain"
             height="32"
-            src="/logo.png"
+            src="/logo-small.png"
             width="32"
           />
           {copy().home}
