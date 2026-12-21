@@ -1,7 +1,7 @@
+import { Check } from '@lucide/solid';
 import { type JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 
-import { Check } from '@/components/ui/icons';
 import { cn } from '@/lib/utils';
 
 type ToggleChipProps = {

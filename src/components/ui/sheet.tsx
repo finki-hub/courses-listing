@@ -1,8 +1,8 @@
 import { Dialog as DialogPrimitive } from '@kobalte/core/dialog';
+import { X } from '@lucide/solid';
 import { type JSX } from '@solidjs/web';
 import { createEffect, Show } from 'solid-js';
 
-import { X } from '@/components/ui/icons';
 import { useLanguage } from '@/lib/LanguageProvider';
 import { cn } from '@/lib/utils';
 

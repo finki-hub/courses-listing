@@ -1,8 +1,8 @@
+import { ChevronDown } from '@lucide/solid';
 import { type ComponentProps } from '@solidjs/web';
 import { createEffect, For, omit, Show } from 'solid-js';
 
 import { FIELD_CLASS } from '@/components/ui/field';
-import { ChevronDown } from '@/components/ui/icons';
 import { cn } from '@/lib/utils';
 
 export type SelectOption = { label: string; value: string };

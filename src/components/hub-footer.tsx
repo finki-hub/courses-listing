@@ -1,6 +1,3 @@
-import { siDiscord, siGithub } from 'simple-icons';
-import { createMemo, For } from 'solid-js';
-
 import {
   CalendarDays,
   CreditCard,
@@ -8,7 +5,10 @@ import {
   MessagesSquare,
   Terminal,
   Video,
-} from '@/components/ui/icons';
+} from '@lucide/solid';
+import { siDiscord, siGithub } from 'simple-icons';
+import { createMemo, For } from 'solid-js';
+
 import { hubFooter } from '@/lib/hub-footer';
 import { useLanguage } from '@/lib/LanguageProvider';
 

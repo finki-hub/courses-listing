@@ -1,4 +1,11 @@
-import { dynamic, type JSX } from '@solidjs/web';
+import {
+  ArrowLeftRight,
+  Library,
+  ListChecks,
+  type LucideIcon,
+  Network,
+} from '@lucide/solid';
+import { dynamic } from '@solidjs/web';
 import { siGithub } from 'simple-icons';
 import {
   createEffect,
@@ -18,13 +25,6 @@ import { HubFooter } from '@/components/hub-footer';
 import { LanguageSelect } from '@/components/language-select';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { IconLink } from '@/components/ui/icon-controls';
-import {
-  ArrowLeftRight,
-  type IconProps,
-  Library,
-  ListChecks,
-  Network,
-} from '@/components/ui/icons';
 import { PageHeader } from '@/components/ui/page-header';
 import { PageSkeleton } from '@/components/ui/skeleton';
 import { useCourses } from '@/data/use-courses';
@@ -90,7 +90,7 @@ const preloadPage = async (page: Page): Promise<void> => {
   }
 };
 
-const PAGE_ICONS: Record<Page, (props: IconProps) => JSX.Element> = {
+const PAGE_ICONS: Record<Page, LucideIcon> = {
   equivalencies: ArrowLeftRight,
   listing: Library,
   prerequisites: Network,

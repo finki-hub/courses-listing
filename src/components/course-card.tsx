@@ -1,7 +1,7 @@
+import { ChevronRight } from '@lucide/solid';
 import { Show } from 'solid-js';
 
 import { SaveButton } from '@/components/saved-courses-ui';
-import { ChevronRight } from '@/components/ui/icons';
 import { getCourseHref, isPlainClick } from '@/lib/course-metadata';
 import { interpolate } from '@/lib/i18n';
 import { useLanguage } from '@/lib/LanguageProvider';

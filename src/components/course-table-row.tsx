@@ -1,9 +1,9 @@
+import { ChevronRight } from '@lucide/solid';
 import { type JSX } from '@solidjs/web';
 import { siDiscord } from 'simple-icons';
 import { For, Show } from 'solid-js';
 
 import { SaveButton } from '@/components/saved-courses-ui';
-import { ChevronRight } from '@/components/ui/icons';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { TableCell, TableRow } from '@/components/ui/table';
 import { getCourseHref, isPlainClick } from '@/lib/course-metadata';

@@ -1,9 +1,9 @@
+import { SearchX } from '@lucide/solid';
 import { type JSX } from '@solidjs/web';
 import { createEffect, Show } from 'solid-js';
 
 import { NoSavedCourses } from '@/components/saved-courses-ui';
 import { EmptyState } from '@/components/ui/empty-state';
-import { SearchX } from '@/components/ui/icons';
 import { Sheet } from '@/components/ui/sheet';
 import { formatCount } from '@/lib/i18n';
 import { useLanguage } from '@/lib/LanguageProvider';

@@ -1,8 +1,8 @@
+import { ChevronDown } from '@lucide/solid';
 import { type JSX } from '@solidjs/web';
 import { createSignal, createUniqueId, For, Show, untrack } from 'solid-js';
 
 import { EmptyState } from '@/components/ui/empty-state';
-import { ChevronDown } from '@/components/ui/icons';
 import { formatCount, interpolate } from '@/lib/i18n';
 import { useLanguage } from '@/lib/LanguageProvider';
 import {

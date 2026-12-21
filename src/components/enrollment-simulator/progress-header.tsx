@@ -1,7 +1,7 @@
+import { ChevronDown, RotateCcw } from '@lucide/solid';
 import { type JSX } from '@solidjs/web';
 import { createSignal, createUniqueId, For } from 'solid-js';
 
-import { ChevronDown, RotateCcw } from '@/components/ui/icons';
 import { interpolate } from '@/lib/i18n';
 import { useLanguage } from '@/lib/LanguageProvider';
 import {

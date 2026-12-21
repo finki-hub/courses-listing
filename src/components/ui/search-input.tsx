@@ -1,7 +1,8 @@
 import type { JSX } from '@solidjs/web';
 
+import { Search } from '@lucide/solid';
+
 import { FIELD_CLASS } from '@/components/ui/field';
-import { Search } from '@/components/ui/icons';
 import {
   SEARCH_SHORTCUT_ATTRIBUTE,
   SEARCH_SHORTCUT_KEY,
