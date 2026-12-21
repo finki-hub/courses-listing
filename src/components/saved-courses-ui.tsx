@@ -1,7 +1,7 @@
+import { Bookmark, Check, Link2, Star } from '@lucide/solid';
 import { createSignal, onCleanup, Show } from 'solid-js';
 
 import { EmptyState } from '@/components/ui/empty-state';
-import { Bookmark, Check, Link2, Star } from '@/components/ui/icons';
 import { formatCount, interpolate } from '@/lib/i18n';
 import { useLanguage } from '@/lib/LanguageProvider';
 import { cn } from '@/lib/utils';

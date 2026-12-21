@@ -1,3 +1,4 @@
+import { ArrowLeft, Network } from '@lucide/solid';
 import {
   createEffect,
   createMemo,
@@ -11,7 +12,6 @@ import { AccreditationSwitch } from '@/components/accreditation-switch';
 import { CourseDetailDialog } from '@/components/course-detail-dialog';
 import { PrerequisiteMap } from '@/components/prerequisite-map';
 import { EmptyState } from '@/components/ui/empty-state';
-import { ArrowLeft, Network } from '@/components/ui/icons';
 import { SearchInput } from '@/components/ui/search-input';
 import { useLinkedCourseDialog } from '@/components/use-linked-course-dialog';
 import { getCourseIdentityFields } from '@/lib/course-filters';

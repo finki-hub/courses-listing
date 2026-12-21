@@ -1,3 +1,4 @@
+import { ChevronDown, TriangleAlert } from '@lucide/solid';
 import { type JSX } from '@solidjs/web';
 import { createSignal, createUniqueId, For, Show, untrack } from 'solid-js';
 
@@ -6,7 +7,6 @@ import { CourseLevelFilter } from '@/components/course-level-filter';
 import { ShareSavedButton } from '@/components/saved-courses-ui';
 import { TagChips } from '@/components/tag-chips';
 import { FIELD_CLASS } from '@/components/ui/field';
-import { ChevronDown, TriangleAlert } from '@/components/ui/icons';
 import { InfoTip } from '@/components/ui/info-tip';
 import { SegmentedControl } from '@/components/ui/segmented-control';
 import { Select } from '@/components/ui/select';

@@ -1,10 +1,10 @@
+import { SlidersHorizontal } from '@lucide/solid';
 import { type JSX } from '@solidjs/web';
 import { createSignal, Show } from 'solid-js';
 
 import { CourseLevelFilter } from '@/components/course-level-filter';
 import { FilterGroup } from '@/components/filter-group';
 import { TagChips } from '@/components/tag-chips';
-import { SlidersHorizontal } from '@/components/ui/icons';
 import { LabeledCheckbox } from '@/components/ui/labeled-checkbox';
 import { SearchInput } from '@/components/ui/search-input';
 import { SegmentedControl } from '@/components/ui/segmented-control';

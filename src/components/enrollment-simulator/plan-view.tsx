@@ -1,8 +1,8 @@
+import { CalendarRange } from '@lucide/solid';
 import { type JSX } from '@solidjs/web';
 import { createMemo, For, Show } from 'solid-js';
 
 import { EmptyState } from '@/components/ui/empty-state';
-import { CalendarRange } from '@/components/ui/icons';
 import { SectionHeader } from '@/components/ui/page-header';
 import { Select, type SelectOption } from '@/components/ui/select';
 import { useCourseNames } from '@/lib/course-names-context';

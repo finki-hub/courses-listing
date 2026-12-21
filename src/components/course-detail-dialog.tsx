@@ -1,3 +1,4 @@
+import { ArrowLeft, Network } from '@lucide/solid';
 import {
   createEffect,
   createMemo,
@@ -18,7 +19,6 @@ import {
 } from '@/components/course-detail/master-programs-section';
 import { RequiredForSection } from '@/components/course-detail/required-for-section';
 import { SaveButton } from '@/components/saved-courses-ui';
-import { ArrowLeft, Network } from '@/components/ui/icons';
 import { Sheet } from '@/components/ui/sheet';
 import { type MasterListing } from '@/components/use-master-listing';
 import { getLatestEnrollmentYears } from '@/lib/course-facts';

@@ -1,3 +1,4 @@
+import { ChevronDown } from '@lucide/solid';
 import { type JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 
@@ -15,7 +16,6 @@ import {
   StatusFields,
   TopicsFields,
 } from '@/components/listing-filter-panel';
-import { ChevronDown } from '@/components/ui/icons';
 import {
   Popover,
   PopoverContent,

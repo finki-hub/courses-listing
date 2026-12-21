@@ -1,12 +1,12 @@
-import { Show } from 'solid-js';
-
-import { stackedLabel } from '@/components/listing-filter-panel';
-import { IconButton } from '@/components/ui/icon-controls';
 import {
   ArrowDownWideNarrow,
   ArrowUpNarrowWide,
   SlidersHorizontal,
-} from '@/components/ui/icons';
+} from '@lucide/solid';
+import { Show } from 'solid-js';
+
+import { stackedLabel } from '@/components/listing-filter-panel';
+import { IconButton } from '@/components/ui/icon-controls';
 import { SearchInput } from '@/components/ui/search-input';
 import { SegmentedControl } from '@/components/ui/segmented-control';
 import { Select } from '@/components/ui/select';
