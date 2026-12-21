@@ -154,6 +154,30 @@ export const Bookmark = (props: IconProps) => (
   </Icon>
 );
 
+export const CalendarDays = (props: IconProps) => (
+  <Icon
+    name="calendar-days"
+    {...props}
+  >
+    <path d="M8 2v3" />
+    <path d="M16 2v3" />
+    <rect
+      height="18"
+      rx="2"
+      width="18"
+      x="3"
+      y="3"
+    />
+    <path d="M3 9h18" />
+    <path d="M8 13h.01" />
+    <path d="M12 13h.01" />
+    <path d="M16 13h.01" />
+    <path d="M8 17h.01" />
+    <path d="M12 17h.01" />
+    <path d="M16 17h.01" />
+  </Icon>
+);
+
 export const CalendarRange = (props: IconProps) => (
   <Icon
     name="calendar-range"
@@ -200,6 +224,28 @@ export const ChevronRight = (props: IconProps) => (
     {...props}
   >
     <path d="m9 18 6-6-6-6" />
+  </Icon>
+);
+
+export const CreditCard = (props: IconProps) => (
+  <Icon
+    name="credit-card"
+    {...props}
+  >
+    <rect
+      height="14"
+      rx="2"
+      width="20"
+      x="2"
+      y="5"
+    />
+    <line
+      x1="2"
+      x2="22"
+      y1="10"
+      y2="10"
+    />
+    <path d="M6 14h2" />
   </Icon>
 );
 
@@ -319,6 +365,16 @@ export const Lock = (props: IconProps) => (
       y="11"
     />
     <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+  </Icon>
+);
+
+export const MessagesSquare = (props: IconProps) => (
+  <Icon
+    name="messages-square"
+    {...props}
+  >
+    <path d="M16 10a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 14.286V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
+    <path d="M20 9a2 2 0 0 1 2 2v10.286a.71.71 0 0 1-1.212.502l-2.202-2.202A2 2 0 0 0 17.172 19H10a2 2 0 0 1-2-2v-1" />
   </Icon>
 );
 
@@ -474,6 +530,16 @@ export const Sun = (props: IconProps) => (
   </Icon>
 );
 
+export const Terminal = (props: IconProps) => (
+  <Icon
+    name="terminal"
+    {...props}
+  >
+    <path d="M12 19h8" />
+    <path d="m4 17 6-6-6-6" />
+  </Icon>
+);
+
 export const TriangleAlert = (props: IconProps) => (
   <Icon
     name="triangle-alert"
@@ -482,6 +548,22 @@ export const TriangleAlert = (props: IconProps) => (
     <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" />
     <path d="M12 9v4" />
     <path d="M12 17h.01" />
+  </Icon>
+);
+
+export const Video = (props: IconProps) => (
+  <Icon
+    name="video"
+    {...props}
+  >
+    <path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5" />
+    <rect
+      height="12"
+      rx="2"
+      width="14"
+      x="2"
+      y="6"
+    />
   </Icon>
 );
 
