@@ -1,6 +1,10 @@
 import { type JSX } from '@solidjs/web';
-// Lucide icons, inlined for Solid 2. Icon data is ISC-licensed:
-// https://github.com/lucide-icons/lucide
+/*!
+ * Lucide icons, inlined for Solid 2. https://github.com/lucide-icons/lucide
+ * Copyright (c) 2026 Lucide Icons and Contributors (ISC License).
+ * Portions derived from Feather, copyright (c) 2013-present Cole Bemis (MIT License).
+ * Full license texts: public/licenses/lucide.txt, served at /licenses/lucide.txt
+ */
 import { type Component, omit } from 'solid-js';
 
 const DEFAULT_SIZE = 24;
