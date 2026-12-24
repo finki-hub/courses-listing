@@ -18,7 +18,10 @@ test('a line broken in the middle of a sentence is joined', () => {
 
 test('list items stay on their own lines', () => {
   const list = 'Предавања:\n1. Вовед\n\t2. Стек\nСо:\nпристап;\nрутирање';
-  assert.equal(joinWrappedLines(list), list.replace('\t', ''));
+  assert.equal(
+    joinWrappedLines(list),
+    'Предавања:\n1. Вовед\n2. Стек\nСо:\nпристап;\nрутирање',
+  );
 });
 
 test('English shows the English text only where it is English', () => {
