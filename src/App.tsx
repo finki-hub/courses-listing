@@ -235,7 +235,7 @@ const App = () => {
           </h1>
           <div class="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <IconLink
-              class="max-[359px]:hidden"
+              class="max-[360px]:hidden"
               href="https://github.com/finki-hub/courses-listing"
               rel="noopener noreferrer"
               target="_blank"

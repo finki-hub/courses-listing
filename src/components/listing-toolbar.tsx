@@ -115,7 +115,7 @@ export const ListingToolbar = (props: ListingToolbarProps) => {
         </button>
 
         <Show when={props.showSort ?? true}>
-          <div class="ml-auto flex items-center gap-2">
+          <div class="ml-auto flex min-w-0 items-center gap-2">
             <label
               class="text-muted-foreground sr-only text-sm sm:not-sr-only lg:sr-only xl:not-sr-only"
               for="listing-sort"
@@ -123,7 +123,7 @@ export const ListingToolbar = (props: ListingToolbarProps) => {
               {t().listing.sortBy}
             </label>
             <Select
-              class="w-40 max-[359px]:w-32 sm:w-44"
+              class="w-40 min-w-0 sm:w-44"
               id="listing-sort"
               onChange={(value) => {
                 const column = props.sortColumns.find((item) => item === value);
