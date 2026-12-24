@@ -37,7 +37,11 @@ export const capture = (
   properties?: AnalyticsProperties,
 ): void => {
   if (state.client) {
-    state.client.capture(event, properties);
+    try {
+      state.client.capture(event, properties);
+    } catch {
+      // Analytics must never break the page.
+    }
     return;
   }
 

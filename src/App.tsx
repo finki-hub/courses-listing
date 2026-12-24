@@ -46,6 +46,7 @@ import { useSearchShortcut } from '@/lib/search-shortcut';
 import { PAGE_QUERY_PARAM, SIMULATOR_SHARE_PARAM } from '@/lib/simulator-share';
 import { SIMULATOR_VIEW_PARAMS } from '@/lib/simulator-url-state';
 import { createHeightTracker } from '@/lib/track-height';
+import { type CourseRaw } from '@/types/course';
 
 // The listing ships with the page; the other tabs load when first opened (or
 // when their tab is hovered or focused), keeping the first download small.
@@ -144,6 +145,14 @@ const getPageHeader = (
   return headers[page];
 };
 
+const linkPrerequisites = (course: CourseRaw): void => {
+  replaceUrlParams((params) => {
+    params.set(PREREQUISITE_FOCUS_PARAM, getCourseLinkValue(course));
+    // The panel it came from closes; the map's tab must not reopen it.
+    params.delete(COURSE_QUERY_PARAM);
+  });
+};
+
 const App = () => {
   useRevealFocus();
   useSearchShortcut();
@@ -160,6 +169,8 @@ const App = () => {
   const courses = useCourses();
   const [page, setPage] = createSignal<Page>(getInitialPage());
   let previousPage: Page | undefined;
+  // Whether the map's course was chosen in the app, not by a shared link.
+  const [focusedInApp, setFocusedInApp] = createSignal(false);
 
   const pageHeader = () => getPageHeader(page(), t());
 
@@ -197,11 +208,8 @@ const App = () => {
 
   const navigation: AppNavigation = {
     showPrerequisites: (course) => {
-      replaceUrlParams((params) => {
-        params.set(PREREQUISITE_FOCUS_PARAM, getCourseLinkValue(course));
-        // The panel it came from closes; the map's tab must not reopen it.
-        params.delete(COURSE_QUERY_PARAM);
-      });
+      linkPrerequisites(course);
+      setFocusedInApp(true);
       setPage('prerequisites');
     },
   };
@@ -325,7 +333,10 @@ const App = () => {
                     <EnrollmentSimulator courses={undergraduate()} />
                   </Match>
                   <Match when={page() === 'prerequisites'}>
-                    <PrerequisiteExplorer courses={undergraduate()} />
+                    <PrerequisiteExplorer
+                      courses={undergraduate()}
+                      focusedInApp={focusedInApp()}
+                    />
                   </Match>
                   <Match when={page() === 'equivalencies'}>
                     <CourseEquivalencies courses={undergraduate()} />

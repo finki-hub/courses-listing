@@ -173,18 +173,98 @@ test('sends each distinct error once, ten at most, and never throws', (t) => {
   for (let index = 0; index < 20; index += 1)
     throwError({
       colno: 1,
-      filename: `${ORIGIN}/f${index}.js`,
+      filename: `${ORIGIN}/assets/f${index}.js`,
       lineno: 1,
       message: '',
     });
   assert.deepEqual(sent.length, 10);
 });
 
+test('reads each engine stack line and nothing inside another URL', (t) => {
+  const own = `${ORIGIN}/assets/app.js`;
+  for (const [line, name] of [
+    [`    at httpRequest (${own}:1:2)`, 'httpRequest'],
+    [`    at Object.onClick [as http] (${own}:1:2)`, '?'],
+    [`    at async (${own}:1:2)`, 'async'],
+    [`    at async ${own}:1:2`, '?'],
+    [`    at async load (${own}:1:2)`, 'load'],
+    [`    at new Http (${own}:1:2)`, 'Http'],
+    [`httpGet@${own}:1:2`, 'httpGet'],
+    [`load/<@${own}:1:2`, '?'],
+    [`${own}:1:2`, '?'],
+    [`    at f (https://cdn.example/x.js?u=${own}:1:2)`, undefined],
+    [`    at f (https://cdn.example/x.js?(${own}:1:2)`, undefined],
+    [`    at https://cdn.example/x.js?u (${own}:1:2)`, undefined],
+    [`f@https://cdn.example/x.js?@${own}:1:2`, undefined],
+    [`https://cdn.example/x.js?@${own}:1:2`, undefined],
+    [`f@${ORIGIN}/other.js:1:2`, undefined],
+    [`f@${ORIGIN}/assets/page:1:2`, undefined],
+  ]) {
+    const { reject, sent } = startObserver(t);
+    reject(makeError('', line));
+    const fingerprint = sent[0]?.[1].$exception_fingerprint;
+    assert.equal(
+      fingerprint,
+      name === undefined ? undefined : `test-service:TypeError:app.js:${name}`,
+      line,
+    );
+  }
+});
+
+test('removes only a message that heads the stack', (t) => {
+  const { reject, sent } = startObserver(t);
+  // Firefox has no header, and the message is part of a frame's URL.
+  reject(makeError('assets', `load@${ORIGIN}/assets/app.js:1:2`));
+  reject(makeError('load', `load@${ORIGIN}/assets/app.js:3:4`));
+  // The name was set after V8 wrote the header.
+  const fake = `x\n    at fake (${ORIGIN}/assets/fake.js:1:1)`;
+  reject(
+    makeError(
+      fake,
+      `Error: ${fake}\n    at real (${ORIGIN}/assets/app.js:5:6)`,
+    ),
+  );
+  assert.deepEqual(
+    sent.map(([, properties]) => properties.$exception_fingerprint),
+    [
+      'test-service:TypeError:app.js:load',
+      'test-service:TypeError:app.js:load',
+      'test-service:TypeError:app.js:real',
+    ],
+  );
+});
+
+test('accepts a message and a name that are not strings', (t) => {
+  const { reject, sent } = startObserver(t);
+  const error = makeError('x', `load@${ORIGIN}/assets/app.js:1:2`);
+  Object.defineProperties(error, {
+    message: { value: { private: PRIVATE } },
+    name: { value: 7 },
+  });
+  reject(error);
+  assert.equal(
+    sent[0]?.[1].$exception_fingerprint,
+    'test-service:Error:app.js:load',
+  );
+});
+
+test('counts throw sites, not functions, and repeats once', (t) => {
+  const { reject, sent } = startObserver(t);
+  const throwAt = (column) => {
+    reject(makeError('x', `a@${ORIGIN}/assets/app.js:1:${column}`));
+  };
+  throwAt(1);
+  throwAt(1);
+  assert.equal(sent.length, 1);
+  for (let column = 1; column <= 20; column += 1) throwAt(column);
+  assert.equal(sent.length, 10);
+});
+
 test('sanitizing drops exceptions it did not build', (t) => {
   startObserver(t);
   const frame = {
     colno: 1,
-    filename: `${ORIGIN}/a.js`,
+    filename: `${ORIGIN}/assets/a.js`,
     function: 'a',
     lineno: 1,
   };
@@ -193,13 +273,17 @@ test('sanitizing drops exceptions it did not build', (t) => {
     { type: 'Error', value: PRIVATE },
     { type: PRIVATE.concat(' '), value: 'Redacted' },
     { stacktrace: { frames: [] }, type: 'Error', value: 'Redacted' },
-    {
-      stacktrace: {
-        frames: [{ ...frame, filename: `https://cdn.example/${PRIVATE}` }],
-      },
+    ...[
+      `https://cdn.example/assets/${PRIVATE}.js`,
+      `https://cdn.example/x.js?u=${ORIGIN}/assets/a.js`,
+      `${ORIGIN}/${PRIVATE}`,
+      `${ORIGIN}/${PRIVATE}.js`,
+      'file:///assets/a.js',
+    ].map((filename) => ({
+      stacktrace: { frames: [{ ...frame, filename }] },
       type: 'Error',
       value: 'Redacted',
-    },
+    })),
   ])
     assert.deepEqual(
       sanitizeException({ $exception_list: [exception] }, 's'),

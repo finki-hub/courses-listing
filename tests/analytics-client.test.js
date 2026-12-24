@@ -120,6 +120,24 @@ test('the startup queue is bounded', async () => {
   assert.equal(events.at(-1).properties.result_count, 59);
 });
 
+test('a failing capture never reaches the page', async () => {
+  const { capture, startAnalytics } = await loadClient();
+  const client = {
+    capture: () => {
+      throw new Error('broken SDK');
+    },
+  };
+  await startAnalytics(
+    () => Promise.resolve(client),
+    (run) => {
+      run();
+    },
+  );
+  assert.doesNotThrow(() => {
+    capture('search_zero_results');
+  });
+});
+
 test('without requestIdleCallback the load falls back to a timer', async (t) => {
   t.mock.timers.enable({ apis: ['setTimeout'] });
   const { capture, startAnalytics } = await loadClient();

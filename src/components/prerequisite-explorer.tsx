@@ -24,6 +24,7 @@ import {
   getCourseLinkValue,
   replaceUrlParams,
 } from '@/lib/listing-url-state';
+import { createChoiceReporter } from '@/lib/prerequisite-choice';
 import {
   buildPrerequisiteGraph,
   collectLayers,
@@ -45,6 +46,8 @@ import {
 
 type PrerequisiteExplorerProps = {
   courses: CourseRaw[];
+  /** The course in the address was chosen in the app, not opened by a link. */
+  focusedInApp: boolean;
 };
 
 const NAME_COLLATOR = new Intl.Collator('mk');
@@ -220,20 +223,6 @@ const linkFocus = (course: CourseRaw | undefined): void => {
   });
 };
 
-// Reports each course chosen on the map once; not the one a link opened.
-const createChoiceReporter = (openedByLink: boolean) => {
-  const reported = new Set<string>();
-  let skipNext = openedByLink;
-  return ({ name }: CourseRaw): void => {
-    if (!skipNext && !reported.has(name)) {
-      // eslint-disable-next-line camelcase -- PostHog event props are snake_case
-      capture('prerequisite_explorer_used', { result_id: name });
-    }
-    skipNext = false;
-    reported.add(name);
-  };
-};
-
 export const PrerequisiteExplorer = (props: PrerequisiteExplorerProps) => {
   const names = useCourseNames();
   const shown = (name: string): string => names().courseName(name);
@@ -308,12 +297,13 @@ export const PrerequisiteExplorer = (props: PrerequisiteExplorerProps) => {
     toLayers(collectLayers(focus(), graph().unlocks)),
   );
 
-  const reportChoice = createChoiceReporter(linked !== undefined);
+  const openedByLink = Boolean(linked) && !untrack(() => props.focusedInApp);
+  const reportChoice = createChoiceReporter(capture, openedByLink);
   createEffect(
     () => rawCourseMap().get(focus()),
     (raw) => {
-      if (raw) reportChoice(raw);
       linkFocus(raw);
+      reportChoice(raw?.name);
     },
   );
 

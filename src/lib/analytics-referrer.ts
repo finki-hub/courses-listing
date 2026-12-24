@@ -70,8 +70,12 @@ const NAVIGATION_TYPES: ReadonlySet<unknown> = new Set([
 
 export const referrerKind = (referrer: string): ReferrerKind => {
   if (referrer === '') return 'direct';
-  if (!URL.canParse(referrer)) return 'other';
-  const { hostname } = new URL(referrer);
+  let hostname: string;
+  try {
+    ({ hostname } = new URL(referrer));
+  } catch {
+    return 'other';
+  }
   if (GOOGLE_SEARCH.test(hostname)) return 'search';
   const match = REFERRER_DOMAINS.find(([, domains]) =>
     domains.some(
