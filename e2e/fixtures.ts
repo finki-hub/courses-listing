@@ -1,6 +1,8 @@
 import { test as base, type BrowserContext, type Page } from '@playwright/test';
 import { join } from 'node:path';
 
+import descriptions from './fixtures/course_descriptions.json' with { type: 'json' };
+
 const DATA_HOST = 'https://data.finki-hub.com/';
 
 // Snapshots of the published data, trimmed to three master's programs, so the
@@ -18,7 +20,18 @@ export const prepareContext = async (
   language: string,
 ): Promise<void> => {
   await context.route(`${DATA_HOST}**`, async (route) => {
-    const name = new URL(route.request().url()).pathname.split('/').pop();
+    const url = new URL(route.request().url());
+    if (url.pathname === '/items/courses') {
+      const course = url.searchParams.get('filter[name][_eq]');
+      await route.fulfill({
+        headers: { 'access-control-allow-origin': '*' },
+        json: {
+          data: descriptions.filter(({ name }) => name === course),
+        },
+      });
+      return;
+    }
+    const name = url.pathname.split('/').pop();
     const file = name?.endsWith('.json') ? name : `${name ?? ''}.json`;
     await (FIXTURE_FILES.has(file)
       ? route.fulfill({

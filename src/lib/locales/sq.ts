@@ -31,6 +31,7 @@ export const sq = {
     yes: 'Po',
   },
   detail: {
+    about: 'Rreth lëndës',
     accreditations: 'Akreditimet',
     accreditationYear: 'Akreditimi {year}',
     accreditationYears: 'Akreditimet {years}',
@@ -42,6 +43,7 @@ export const sq = {
     credits: 'Kredite',
     description: 'Informacion i hollësishëm për lëndën',
     discordChannel: 'Discord-i i FINKI Hub',
+    goals: 'Qëllimet',
     inactiveAccreditation: 'I çaktivizuar',
     noPrerequisites: 'Pa parakushte',
     overview: 'Përmbledhje',
@@ -52,9 +54,12 @@ export const sq = {
     requiredFor: 'E nevojshme për',
     showAllRequired: 'Shfaq të gjitha {count}',
     showFewerRequired: 'Shfaq më pak',
+    showLess: 'Shfaq më pak',
     showMap: 'Shfaq hartën e parakushteve',
+    showMore: 'Shfaq të gjitha',
     staff: 'Stafi mësimor',
     subjectPage: 'Faqja e lëndës në finki.ukim.mk',
+    topics: 'Përmbajtja',
   },
   enrollment: {
     academicYear: 'Viti akademik',

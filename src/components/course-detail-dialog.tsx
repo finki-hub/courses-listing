@@ -12,6 +12,7 @@ import {
   AccreditationSections,
   DetailSection,
 } from '@/components/course-detail/accreditation-sections';
+import { DescriptionSection } from '@/components/course-detail/description-section';
 import { EnrollmentHistorySection } from '@/components/course-detail/enrollment-history-section';
 import {
   MasterAccreditationPrograms,
@@ -313,6 +314,8 @@ export const CourseDetailDialog = (props: CourseDetailDialogProps) => {
                 </>
               )}
             </Show>
+
+            <DescriptionSection course={course()} />
 
             <StaffSection course={course()} />
 

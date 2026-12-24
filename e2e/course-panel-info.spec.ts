@@ -120,3 +120,53 @@ test.describe("master's last offered", () => {
     await expect(page.getByText('Never activated')).toHaveCount(0);
   });
 });
+
+test.describe('about the course', () => {
+  test('a course shows its goals and topics, folded when long', async ({
+    page,
+  }) => {
+    await page.goto('/?course=F23L3S059');
+    const section = page
+      .getByRole('dialog')
+      .locator('section')
+      .filter({
+        has: page.getByRole('heading', { name: 'About the course' }),
+      });
+    await expect(section.getByRole('heading', { name: 'Goals' })).toBeVisible();
+
+    const topics = section.getByRole('paragraph').last();
+    const folded = await topics.boundingBox();
+    await section.getByRole('button', { name: 'Show all' }).click();
+    await expect(
+      section.getByRole('button', { name: 'Show less' }),
+    ).toHaveAttribute('aria-expanded', 'true');
+    const expanded = await topics.boundingBox();
+    expect(expanded?.height).toBeGreaterThan(folded?.height ?? 0);
+  });
+
+  test('a course without a description has no such section', async ({
+    page,
+  }) => {
+    await page.goto('/?course=F23L3S073');
+    await expect(
+      page.getByRole('dialog').getByRole('heading', { name: 'Teaching staff' }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: 'About the course' }),
+    ).toHaveCount(0);
+  });
+
+  test('a short text is not folded', async ({ page }) => {
+    await page.goto('/?course=F23L2W001');
+    const section = page
+      .getByRole('dialog')
+      .locator('section')
+      .filter({
+        has: page.getByRole('heading', { name: 'About the course' }),
+      });
+    await expect(
+      section.getByRole('heading', { name: 'Topics' }),
+    ).toBeVisible();
+    await expect(section.getByRole('button')).toHaveCount(0);
+  });
+});

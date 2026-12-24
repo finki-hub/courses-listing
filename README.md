@@ -5,7 +5,7 @@ A course browser and enrollment simulator for FCSE.
 ## Features
 
 - **Course listing**: a searchable, sortable table of all FINKI courses, found by name, abbreviation, code or staff, with accreditation, season, level and tag filters
-- **Course details**: staff, accreditation details and enrollment history per course
+- **Course details**: goals and topics, staff, accreditation details and enrollment history per course
 - **Enrollment simulator**: plan your studies with prerequisite validation, credit tracking and per-level credit limits (2018 and 2023 accreditations)
 - **Prerequisite explorer**: see which courses require a given course
 - **Equivalencies**: course equivalencies between the 2018 and 2023 accreditations
