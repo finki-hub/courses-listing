@@ -31,6 +31,7 @@ export const mk = {
     yes: 'Има',
   },
   detail: {
+    about: 'За предметот',
     accreditations: 'Акредитации',
     accreditationYear: 'Акредитација {year}',
     accreditationYears: 'Акредитации {years}',
@@ -42,6 +43,7 @@ export const mk = {
     credits: 'Кредити',
     description: 'Детални информации за предметот',
     discordChannel: 'Discord на ФИНКИ Хаб',
+    goals: 'Цели',
     inactiveAccreditation: 'Деактивирана',
     noPrerequisites: 'Нема предуслови',
     overview: 'Преглед',
@@ -52,9 +54,12 @@ export const mk = {
     requiredFor: 'Потребен за',
     showAllRequired: 'Прикажи ги сите {count}',
     showFewerRequired: 'Прикажи помалку',
+    showLess: 'Прикажи помалку',
     showMap: 'Прикажи мапа на предуслови',
+    showMore: 'Прикажи сè',
     staff: 'Наставен кадар',
     subjectPage: 'Страница на предметот на finki.ukim.mk',
+    topics: 'Содржина',
   },
   enrollment: {
     academicYear: 'Академска година',

@@ -31,6 +31,7 @@ export const tr = {
     yes: 'Var',
   },
   detail: {
+    about: 'Ders hakkında',
     accreditations: 'Akreditasyonlar',
     accreditationYear: '{year} akreditasyonu',
     accreditationYears: '{years} akreditasyonları',
@@ -42,6 +43,7 @@ export const tr = {
     credits: 'Kredi',
     description: 'Ayrıntılı ders bilgileri',
     discordChannel: 'FINKI Hub Discord',
+    goals: 'Amaçlar',
     inactiveAccreditation: 'Devre dışı',
     noPrerequisites: 'Ön koşul yok',
     overview: 'Genel bakış',
@@ -52,9 +54,12 @@ export const tr = {
     requiredFor: 'Şunlar için gerekli',
     showAllRequired: 'Tümünü göster ({count})',
     showFewerRequired: 'Daha az göster',
+    showLess: 'Daha az göster',
     showMap: 'Ön koşul haritasını göster',
+    showMore: 'Tümünü göster',
     staff: 'Öğretim kadrosu',
     subjectPage: 'finki.ukim.mk üzerindeki ders sayfası',
+    topics: 'İçerik',
   },
   enrollment: {
     academicYear: 'Akademik yıl',

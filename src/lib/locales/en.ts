@@ -31,6 +31,7 @@ export const en = {
     yes: 'Yes',
   },
   detail: {
+    about: 'About the course',
     accreditations: 'Accreditations',
     accreditationYear: 'Accreditation {year}',
     accreditationYears: 'Accreditations {years}',
@@ -42,6 +43,7 @@ export const en = {
     credits: 'Credits',
     description: 'Detailed course information',
     discordChannel: 'FINKI Hub Discord',
+    goals: 'Goals',
     inactiveAccreditation: 'Deactivated',
     noPrerequisites: 'No prerequisites',
     overview: 'Overview',
@@ -52,9 +54,12 @@ export const en = {
     requiredFor: 'Required for',
     showAllRequired: 'Show all {count}',
     showFewerRequired: 'Show fewer',
+    showLess: 'Show less',
     showMap: 'Show prerequisite map',
+    showMore: 'Show all',
     staff: 'Teaching staff',
     subjectPage: 'Subject page on finki.ukim.mk',
+    topics: 'Topics',
   },
   enrollment: {
     academicYear: 'Academic year',
