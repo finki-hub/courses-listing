@@ -1,5 +1,6 @@
-import { startAnalytics } from './analytics-client.ts';
-import { createAnalyticsConfig } from './analytics-privacy';
+import { capture, startAnalytics } from './analytics-client.ts';
+import { observeErrors } from './analytics-errors.ts';
+import { createAnalyticsConfig, SERVICE } from './analytics-privacy';
 
 const DEFAULT_HOST = 'https://eu.i.posthog.com';
 
@@ -35,4 +36,5 @@ export const initAnalytics = (): void => {
     );
     return posthog;
   });
+  observeErrors(SERVICE, capture);
 };
