@@ -33,9 +33,9 @@ const V8_LINE =
   /^at (?:async )?(?:(?<call>[^(]*) \()?(?<url>https?:\/\/[^\s()]+):(?<line>\d+):(?<column>\d+)\)?$/u;
 // Firefox and Safari: `fn@url:1:2` or `url:1:2`.
 const GECKO_LINE =
-  /^(?:(?<call>[^@]*)@)?(?<url>https?:\/\/[^\s()]+):(?<line>\d+):(?<column>\d+)$/u;
+  /^(?:(?<call>[^:@]*)@)?(?<url>https?:\/\/[^\s()]+):(?<line>\d+):(?<column>\d+)$/u;
 const CALL_PREFIX = /^(?:async\*|new )/u;
-const ERROR_NAME_PREFIX = /^[$A-Z_a-z][\w$]*: /u;
+const V8_FRAME = /^\s+at /u;
 
 const isRecord = (value: unknown): value is Properties =>
   typeof value === 'object' && value !== null;
@@ -81,7 +81,8 @@ const toFrame = (source: FrameSource): Frame | undefined => {
 const parseLine = (rawLine: string): Frame | undefined => {
   if (rawLine.length > MAX_LINE_LENGTH) return undefined;
   const line = rawLine.trim();
-  const { groups } = V8_LINE.exec(line) ?? GECKO_LINE.exec(line) ?? {};
+  const pattern = line.startsWith('at ') ? V8_LINE : GECKO_LINE;
+  const { groups } = pattern.exec(line) ?? {};
   if (!groups) return undefined;
   const call = groups['call'] ?? '';
   // Then the matched URL is part of another one, not the frame's own.
@@ -94,23 +95,32 @@ const parseLine = (rawLine: string): Frame | undefined => {
   });
 };
 
-// V8 starts the stack with `Name: message` or the message, which must not be
-// read as frames. Firefox and Safari stacks have no such header.
-const withoutHeader = (stack: string, message: string): string => {
-  if (message === '') return stack;
-  const prefix = ERROR_NAME_PREFIX.exec(stack)?.[0] ?? '';
-  for (const header of [prefix + message, message]) {
-    const rest = stack.slice(header.length);
-    if (stack.startsWith(header) && (rest === '' || rest.startsWith('\n')))
-      return rest;
-  }
-  return stack;
+// The frame lines of a stack. V8 starts one with `Name: message`, which must
+// never be read as frames, so a V8 stack is only used below a header that holds
+// exactly this message. Firefox and Safari write no header.
+const frameLines = (stack: string, message: unknown): string[] => {
+  const lines = stack.split('\n');
+  const [first = ''] = lines;
+  if (!first.includes(': ') && lines.every((line) => !V8_FRAME.test(line)))
+    return lines;
+  if (typeof message !== 'string') return [];
+  const height = message.split('\n').length;
+  const header = lines.slice(0, height).join('\n');
+  const name = header.slice(0, header.length - message.length);
+  const isExact =
+    message === ''
+      ? !header.includes(': ') && !V8_FRAME.test(header)
+      : header.endsWith(message) &&
+        (name === '' || name.indexOf(': ') === name.length - 2);
+  return isExact
+    ? lines.slice(height).filter((line) => V8_FRAME.test(line))
+    : [];
 };
 
 // Oldest call first, the order the SDK's own parser sends.
-const parseStack = (stack: string, message: string): Frame[] => {
+const parseStack = (stack: string, message: unknown): Frame[] => {
   const frames: Frame[] = [];
-  const lines = withoutHeader(stack, message).split('\n').slice(0, MAX_LINES);
+  const lines = frameLines(stack, message).slice(0, MAX_LINES);
   for (const line of lines) {
     const frame = parseLine(line);
     if (frame) frames.unshift(frame);
@@ -174,6 +184,9 @@ export const sanitizeException = (
   return frames.length > 0 ? exceptionProperties(service, type, frames) : null;
 };
 
+const typeOf = (name: unknown): string =>
+  typeof name === 'string' && ERROR_TYPE.test(name) ? name : 'Error';
+
 const fromError = (service: string, error: Error) => {
   // Any script can set these to a value of another type.
   const {
@@ -181,11 +194,10 @@ const fromError = (service: string, error: Error) => {
     name,
     stack,
   }: Partial<Record<'message' | 'name' | 'stack', unknown>> = error;
-  const type =
-    typeof name === 'string' && ERROR_TYPE.test(name) ? name : 'Error';
+  const type = typeOf(name);
   if (typeof stack !== 'string' || stack === '')
     return exceptionProperties(service, type);
-  const frames = parseStack(stack, typeof message === 'string' ? message : '');
+  const frames = parseStack(stack, message);
   // Without a frame of this site, it comes from an extension or another origin.
   return frames.length > 0 ? exceptionProperties(service, type, frames) : null;
 };
@@ -193,12 +205,15 @@ const fromError = (service: string, error: Error) => {
 const fromErrorEvent = (service: string, event: ErrorEvent) => {
   if (event.message.includes('ResizeObserver loop')) return null;
   const error: unknown = event.error;
-  if (error instanceof Error) return fromError(service, error);
-  // A thrown non-Error has no stack, only where it was thrown. A cross-origin
-  // "Script error." has neither.
+  const described = error instanceof Error ? fromError(service, error) : null;
+  if (described?.$exception_list[0]?.stacktrace) return described;
+  // Without a usable stack, the browser still says where it was thrown, except
+  // for a cross-origin "Script error.".
   const { colno, filename, lineno } = event;
   const frame = toFrame({ colno, filename, function: '?', lineno });
-  return frame ? exceptionProperties(service, 'Error', [frame]) : null;
+  if (!frame) return filename === '' ? described : null;
+  const type = error instanceof Error ? typeOf(error.name) : 'Error';
+  return exceptionProperties(service, type, [frame]);
 };
 
 // The same error thrown at the same place, within one page load.

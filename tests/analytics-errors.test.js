@@ -201,7 +201,9 @@ test('reads each engine stack line and nothing inside another URL', (t) => {
     [`f@${ORIGIN}/assets/page:1:2`, undefined],
   ]) {
     const { reject, sent } = startObserver(t);
-    reject(makeError('', line));
+    // V8 always writes a header.
+    const header = line.startsWith(' ') ? 'TypeError\n' : '';
+    reject(makeError('', header + line));
     const fingerprint = sent[0]?.[1].$exception_fingerprint;
     assert.equal(
       fingerprint,
@@ -329,4 +331,37 @@ test('reduces a referrer to a fixed category', () => {
     assert.deepEqual(referrerKind(referrer), kind);
   assert.deepEqual(pageviewReferrerKind('pushState'), 'internal');
   assert.deepEqual(pageviewReferrerKind(PRIVATE), 'direct');
+});
+
+test('never reads a native V8 message as a frame', (t) => {
+  const { sent, throwError } = startObserver(t);
+  const frame = `at ${PRIVATE} (${ORIGIN}/assets/app.js:1:1)`;
+  const CustomError = class extends Error {};
+  Object.defineProperty(CustomError.prototype, 'name', {
+    value: 'Custom Error',
+  });
+  const named = new CustomError(`x\n    ${frame}`);
+  const changed = new Error(`x\n    ${frame}`);
+  // V8 writes the header when the error is made.
+  assert.ok(changed.stack?.includes(PRIVATE));
+  changed.message = 'changed';
+  for (const error of [named, changed])
+    throwError({ error, filename: '', message: '' });
+  assert.deepEqual(sent, []);
+});
+
+test('uses the event location for an error without a usable stack', (t) => {
+  const { sent, throwError } = startObserver(t);
+  const error = makeError('x', '');
+  const filename = `${ORIGIN}/assets/app.js`;
+  for (const lineno of [1, 2])
+    throwError({ colno: 3, error, filename, lineno, message: '' });
+  throwError({
+    colno: 3,
+    error,
+    filename: 'https://cdn.example/assets/app.js',
+    lineno: 9,
+    message: '',
+  });
+  assert.equal(sent.length, 2);
 });
