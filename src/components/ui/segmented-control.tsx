@@ -233,7 +233,7 @@ export const SegmentedControl = <T extends number | string>(
                 OPTION_BASE,
                 OPTION_SIZES[props.size ?? 'md'],
                 props.columns === undefined &&
-                  (props.fill ? 'sm:flex-1' : 'sm:flex-none'),
+                  (props.fill ? 'sm:flex-auto' : 'sm:flex-none'),
                 selected()
                   ? 'bg-raised text-foreground shadow-sm ring-1 ring-border'
                   : 'text-muted-foreground hover:text-foreground hover:bg-raised/60',

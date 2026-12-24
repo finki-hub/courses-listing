@@ -235,6 +235,7 @@ const App = () => {
           </h1>
           <div class="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <IconLink
+              class="max-[360px]:hidden"
               href="https://github.com/finki-hub/courses-listing"
               rel="noopener noreferrer"
               target="_blank"
@@ -265,7 +266,7 @@ const App = () => {
         data-app-tabbar
         ref={trackTabBarHeight}
       >
-        <div class="container mx-auto grid grid-cols-4 sm:flex sm:gap-1">
+        <div class="container mx-auto grid grid-cols-[repeat(4,auto)] sm:flex sm:gap-1">
           <For each={tabs()}>
             {(tab) => {
               const active = () => page() === tab.value;
