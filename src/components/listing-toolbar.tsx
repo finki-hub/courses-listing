@@ -123,7 +123,7 @@ export const ListingToolbar = (props: ListingToolbarProps) => {
               {t().listing.sortBy}
             </label>
             <Select
-              class="w-40 sm:w-44"
+              class="w-40 max-[359px]:w-32 sm:w-44"
               id="listing-sort"
               onChange={(value) => {
                 const column = props.sortColumns.find((item) => item === value);
