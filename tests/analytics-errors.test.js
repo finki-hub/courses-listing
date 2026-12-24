@@ -345,7 +345,8 @@ test('never reads a native V8 message as a frame', (t) => {
   // V8 writes the header when the error is made.
   assert.ok(changed.stack?.includes(PRIVATE));
   changed.message = 'changed';
-  for (const error of [named, changed])
+  const misplaced = makeError('x', `yx\n    ${frame}`);
+  for (const error of [named, changed, misplaced])
     throwError({ error, filename: '', message: '' });
   assert.deepEqual(sent, []);
 });

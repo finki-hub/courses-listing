@@ -36,6 +36,7 @@ const GECKO_LINE =
   /^(?:(?<call>[^:@]*)@)?(?<url>https?:\/\/[^\s()]+):(?<line>\d+):(?<column>\d+)$/u;
 const CALL_PREFIX = /^(?:async\*|new )/u;
 const V8_FRAME = /^\s+at /u;
+const HEADER_NAME = /^[^:]+: $/u;
 
 const isRecord = (value: unknown): value is Properties =>
   typeof value === 'object' && value !== null;
@@ -110,8 +111,7 @@ const frameLines = (stack: string, message: unknown): string[] => {
   const isExact =
     message === ''
       ? !header.includes(': ') && !V8_FRAME.test(header)
-      : header.endsWith(message) &&
-        (name === '' || name.indexOf(': ') === name.length - 2);
+      : header.endsWith(message) && (name === '' || HEADER_NAME.test(name));
   return isExact
     ? lines.slice(height).filter((line) => V8_FRAME.test(line))
     : [];
