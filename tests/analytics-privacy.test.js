@@ -31,6 +31,7 @@ test('allowlist rebuilds both payload levels and preserves only event-specific f
     ['course_saved', { result_id: 'F23L3W140', saved: true }],
     ['master_layout_changed', { layout: 'curriculum' }],
     ['plan_filled', { result_count: 12 }],
+    ['prerequisite_explorer_used', { result_id: 'F23L3W140' }],
     [
       'related_course_opened',
       { result_id: 'Public course', source: 'required_for' },
@@ -541,14 +542,18 @@ test('pageviews keep only the origin of the page URL', () => {
     {
       event: '$pageview',
       properties: {
+        $browser: 'Firefox',
         $current_url: 'https://user:pass@courses.example:8443/path/?q=1#frag',
         $device_id: ID,
+        $device_type: 'Mobile',
         $host: PRIVATE,
+        $os: 'x'.repeat(65),
         $pathname: PRIVATE,
         $referrer: PRIVATE_URL,
         $referring_domain: PRIVATE,
         $session_id: ID,
         navigation_type: PRIVATE,
+        referrer_kind: PRIVATE,
         sim: PRIVATE,
       },
       uuid: ID,
@@ -559,8 +564,10 @@ test('pageviews keep only the origin of the page URL', () => {
   assert.deepEqual(result, {
     event: '$pageview',
     properties: {
+      $browser: 'Firefox',
       $current_url: 'https://courses.example:8443/',
       $device_id: ID,
+      $device_type: 'Mobile',
       $geoip_disable: true,
       $host: 'courses.example:8443',
       $lib: 'web',
@@ -569,6 +576,7 @@ test('pageviews keep only the origin of the page URL', () => {
       $session_id: ID,
       analytics_schema_version: 2,
       app_revision: REVISION,
+      referrer_kind: 'direct',
       service: 'courses-listing',
       token: TOKEN,
     },
