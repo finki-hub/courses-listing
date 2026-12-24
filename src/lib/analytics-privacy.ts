@@ -1,7 +1,11 @@
 /* eslint-disable camelcase -- PostHog's configuration and wire fields use snake_case. */
 import type { CaptureResult, PostHogConfig } from 'posthog-js';
 
+import { sanitizeException } from './analytics-errors.ts';
+import { pageviewReferrerKind } from './analytics-referrer.ts';
 import { withAppRevision } from './analytics-revision.ts';
+
+export const SERVICE = 'courses-listing';
 
 const UUID_PATTERN = /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/iu;
 const VERSION_PATTERN = /^\d+\.\d+\.\d+$/u;
@@ -12,6 +16,8 @@ const ID_FIELDS = [
   '$window_id',
   'search_attempt_id',
 ];
+const DEVICE_FIELDS = ['$browser', '$device_type', '$os'];
+const MAX_DEVICE_LENGTH = 64;
 
 const isUuid = (value: unknown): value is string =>
   typeof value === 'string' && UUID_PATTERN.test(value);
@@ -60,6 +66,8 @@ const EVENT_FIELDS: Record<
   string,
   Record<string, (value: unknown) => boolean>
 > = {
+  // Rebuilt by sanitizeException, which needs the whole exception.
+  $exception: {},
   $pageview: {},
   $web_vitals: WEB_VITALS_FIELDS,
   catalog_query_intent: { result_count: isCount },
@@ -67,6 +75,7 @@ const EVENT_FIELDS: Record<
   course_saved: { result_id: isString, saved: isBoolean },
   master_layout_changed: { layout: isOneOf('curriculum', 'list') },
   plan_filled: { result_count: isCount },
+  prerequisite_explorer_used: { result_id: isString },
   related_course_opened: {
     result_id: isString,
     source: isOneOf('prerequisite', 'required_for'),
@@ -87,12 +96,34 @@ const copyTechnicalFields = (
   for (const field of ID_FIELDS) {
     if (isUuid(input[field])) properties[field] = input[field];
   }
+  for (const field of DEVICE_FIELDS) {
+    const value = input[field];
+    if (value !== '' && isString(value) && value.length <= MAX_DEVICE_LENGTH)
+      properties[field] = value;
+  }
   if (
     typeof input['$lib_version'] === 'string' &&
     VERSION_PATTERN.test(input['$lib_version'])
   ) {
     properties['$lib_version'] = input['$lib_version'];
   }
+};
+
+// Fields rebuilt from other input than their own; null drops the event.
+const derivedFields = (
+  event: string,
+  input: Record<string, unknown>,
+): null | Record<string, unknown> => {
+  if (event === '$exception') return sanitizeException(input, SERVICE);
+  if (!PAGE_EVENTS.has(event)) return {};
+  const page = pageFields(input['$current_url']);
+  if (!page) return null;
+  return event === '$pageview'
+    ? {
+        ...page,
+        referrer_kind: pageviewReferrerKind(input['navigation_type']),
+      }
+    : page;
 };
 
 // Rebuild both levels rather than recursively redacting an open-ended SDK payload.
@@ -116,7 +147,7 @@ export const sanitizeAnalyticsEvent = (
     $lib: 'web',
     $process_person_profile: false,
     analytics_schema_version: 2,
-    service: 'courses-listing',
+    service: SERVICE,
     token,
   };
 
@@ -124,11 +155,9 @@ export const sanitizeAnalyticsEvent = (
     if (validate(input[field])) properties[field] = input[field];
   }
 
-  if (PAGE_EVENTS.has(event.event)) {
-    const page = pageFields(input['$current_url']);
-    if (!page) return null;
-    Object.assign(properties, page);
-  }
+  const derived = derivedFields(event.event, input);
+  if (!derived) return null;
+  Object.assign(properties, derived);
 
   copyTechnicalFields(input, properties);
 
@@ -164,7 +193,6 @@ export const createAnalyticsConfig = (
   disable_capture_url_hashes: true,
   disable_conversations: true,
   disable_external_dependency_loading: true,
-  disable_product_tours: true,
   disable_scroll_properties: true,
   disable_session_recording: true,
   disable_surveys: true,

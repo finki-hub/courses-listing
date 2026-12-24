@@ -14,6 +14,7 @@ import { PrerequisiteMap } from '@/components/prerequisite-map';
 import { EmptyState } from '@/components/ui/empty-state';
 import { SearchInput } from '@/components/ui/search-input';
 import { useLinkedCourseDialog } from '@/components/use-linked-course-dialog';
+import { capture } from '@/lib/analytics-client';
 import { getCourseIdentityFields } from '@/lib/course-filters';
 import { useCourseNames } from '@/lib/course-names-context';
 import { interpolate } from '@/lib/i18n';
@@ -23,6 +24,7 @@ import {
   getCourseLinkValue,
   replaceUrlParams,
 } from '@/lib/listing-url-state';
+import { createChoiceReporter } from '@/lib/prerequisite-choice';
 import {
   buildPrerequisiteGraph,
   collectLayers,
@@ -44,6 +46,8 @@ import {
 
 type PrerequisiteExplorerProps = {
   courses: CourseRaw[];
+  /** The course in the address was chosen in the app, not opened by a link. */
+  focusedInApp: boolean;
 };
 
 const NAME_COLLATOR = new Intl.Collator('mk');
@@ -210,6 +214,15 @@ const PrerequisitesStart = () => {
   );
 };
 
+// Puts the chosen course in the address, for sharing it.
+const linkFocus = (course: CourseRaw | undefined): void => {
+  replaceUrlParams((params) => {
+    if (course)
+      params.set(PREREQUISITE_FOCUS_PARAM, getCourseLinkValue(course));
+    else params.delete(PREREQUISITE_FOCUS_PARAM);
+  });
+};
+
 export const PrerequisiteExplorer = (props: PrerequisiteExplorerProps) => {
   const names = useCourseNames();
   const shown = (name: string): string => names().courseName(name);
@@ -284,13 +297,13 @@ export const PrerequisiteExplorer = (props: PrerequisiteExplorerProps) => {
     toLayers(collectLayers(focus(), graph().unlocks)),
   );
 
+  const openedByLink = Boolean(linked) && !untrack(() => props.focusedInApp);
+  const reportChoice = createChoiceReporter(capture, openedByLink);
   createEffect(
     () => rawCourseMap().get(focus()),
     (raw) => {
-      replaceUrlParams((params) => {
-        if (raw) params.set(PREREQUISITE_FOCUS_PARAM, getCourseLinkValue(raw));
-        else params.delete(PREREQUISITE_FOCUS_PARAM);
-      });
+      linkFocus(raw);
+      reportChoice(raw?.name);
     },
   );
 

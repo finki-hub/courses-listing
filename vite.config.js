@@ -7,7 +7,9 @@ import process from 'node:process';
 import { getCoursePages } from './src/lib/course-page-data.ts';
 import { localizeHtml } from './src/lib/page-metadata.ts';
 
-const posthogModulePattern = /node_modules[\\/]posthog-js[\\/]/u;
+// Web vitals keep their own chunk, so it can fail on its own.
+const posthogModulePattern =
+  /node_modules[\\/]posthog-js[\\/](?!dist[\\/]web-vitals)/u;
 
 const SITE_URL = 'https://courses.finki-hub.com';
 const COURSES_URL = 'https://data.finki-hub.com/catalog/courses.json';
