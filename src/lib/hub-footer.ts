@@ -6,6 +6,7 @@ export const hubFooter = {
     otherPlatforms: 'Other platforms',
     platforms: {
       chat: 'Chat',
+      exams: 'Exams',
       payments: 'Payments',
       recordings: 'Recordings',
       shell: 'Shell',
@@ -20,6 +21,7 @@ export const hubFooter = {
     otherPlatforms: 'Други платформи',
     platforms: {
       chat: 'Чат',
+      exams: 'Испити',
       payments: 'Уплатници',
       recordings: 'Снимки',
       shell: 'Школка',
@@ -34,6 +36,7 @@ export const hubFooter = {
     otherPlatforms: 'Platforma të tjera',
     platforms: {
       chat: 'Biseda',
+      exams: 'Provimet',
       payments: 'Pagesat',
       recordings: 'Regjistrimet',
       shell: 'Terminali',
@@ -48,6 +51,7 @@ export const hubFooter = {
     otherPlatforms: 'Diğer platformlar',
     platforms: {
       chat: 'Sohbet',
+      exams: 'Sınavlar',
       payments: 'Ödemeler',
       recordings: 'Kayıtlar',
       shell: 'Terminal',
