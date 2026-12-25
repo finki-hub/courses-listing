@@ -52,7 +52,7 @@ const STUDENTS_HEAD: ColumnHead = {
   cellClass: `${NUMBER_CELL} md:table-cell`,
   class: 'hidden w-32 text-right md:table-cell',
   key: 'students',
-  label: (t, year) => year ?? t.enrollment.students,
+  label: (t, year = t.enrollment.students) => year,
   sort: 'popularity',
   title: (t) => t.listing.studentsInfo,
 };
