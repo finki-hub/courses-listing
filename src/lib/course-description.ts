@@ -28,7 +28,7 @@ const STARTS_LOWERCASE = /^\p{Lowercase_Letter}/u;
 const ENDS_ITEM = /[:;]$/u;
 
 const countMatches = (text: string, pattern: RegExp) =>
-  text.matchAll(pattern).toArray().length;
+  [...text.matchAll(pattern)].length;
 
 // Some English fields hold a copy of the Macedonian text.
 const isEnglish = (text: string) =>

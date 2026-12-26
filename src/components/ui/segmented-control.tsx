@@ -115,7 +115,7 @@ export const SegmentedControl = <T extends number | string>(
   });
   // Rows are keyed by value, so rebuilt option arrays keep their buttons
   // (and focus) instead of replacing them.
-  const keys = createMemo(() => options().keys().toArray());
+  const keys = createMemo(() => [...options().keys()]);
 
   const selectedKey = (): string | undefined => {
     if (props.value !== null && props.value !== undefined) {

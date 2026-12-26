@@ -61,7 +61,7 @@ ${name}`,
         }
       }
     }
-    return seen.values().toArray();
+    return [...seen.values()];
   });
   return (
     <Show when={programs().length > 0}>

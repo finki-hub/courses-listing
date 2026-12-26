@@ -34,7 +34,7 @@ export const buildRequiredFor = (
       semester: Number.isNaN(semester) ? 0 : semester,
     });
   }
-  const { unlocks } = buildPrerequisiteGraph(graphCourses.values().toArray());
+  const { unlocks } = buildPrerequisiteGraph([...graphCourses.values()]);
   return new Map(
     [...unlocks].map(([name, needing]) => [
       name,
