@@ -15,6 +15,13 @@ const config = [
   typescript,
   prettier,
   perfectionist,
+  {
+    rules: {
+      // Older browsers lack these methods and nothing polyfills them, so the
+      // page would crash.
+      'unicorn/prefer-iterator-to-array': 'off',
+    },
+  },
 ];
 
 export default config;

@@ -272,11 +272,11 @@ export const PrerequisiteExplorer = (props: PrerequisiteExplorerProps) => {
   });
 
   const graph = createMemo(() =>
-    buildPrerequisiteGraph(accCourses().values().toArray()),
+    buildPrerequisiteGraph([...accCourses().values()]),
   );
 
   const pickerCourses = createMemo(() =>
-    sortByShownName(accCourses().keys().toArray(), shown).filter(
+    sortByShownName([...accCourses().keys()], shown).filter(
       createPickerMatcher(rawCourseMap(), search()),
     ),
   );
