@@ -27,19 +27,21 @@ export const buildEnglishNameIndex = (
     ...courses.filter((course) => !isMasterCourse(course)),
     ...courses.filter((course) => isMasterCourse(course)),
   ];
+  const add = (name: string | undefined, english: string | undefined) => {
+    if (!name || !english) return;
+    const key = nameKey(name);
+    if (!index.has(key)) index.set(key, english);
+  };
+  // A name means the course that has it now before one that had it earlier.
+  for (const course of ordered) add(course.name, course['name-en']);
   for (const course of ordered) {
-    const english = course['name-en'];
-    if (!english) continue;
     for (const name of [
-      course.name,
       course['2023-name'],
       course['2018-name'],
       course['2013-name'],
       course['2011-name'],
     ]) {
-      if (!name) continue;
-      const key = nameKey(name);
-      if (!index.has(key)) index.set(key, english);
+      add(name, course['name-en']);
     }
   }
   return index;

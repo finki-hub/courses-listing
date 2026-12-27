@@ -300,7 +300,7 @@ export const tr = {
     graduation4yr: 'Bu planla 4 yıllık derece şu yarıyılda tamamlanır:',
     issues: {
       exclusive:
-        'Тимски проект ve Самостоен проект derslerinden yalnızca biri sayılır.',
+        'Team project ve Personal project derslerinden yalnızca biri sayılır.',
       levelLimit:
         'Seviyesinin seçmeli ders sınırını aşıyor; kredileri sayılmayacak.',
       past: 'Geçmiş bir yarıyıla planlandı.',
@@ -371,7 +371,7 @@ export const tr = {
     exclusiveBlocked:
       '❌ Ders alınamaz ({course} için zaten kayıt yapılmış veya ders geçilmiş)',
     exclusiveRule:
-      '⛔ {course} için zaten kayıt yapılmış veya ders geçilmiş — Тимски проект ve Самостоен проект birbirini dışlar; yalnızca birine kayıt yaptırılabilir ve o ders geçilebilir.',
+      '⛔ {course} için zaten kayıt yapılmış veya ders geçilmiş — Team project ve Personal project birbirini dışlar; yalnızca birine kayıt yaptırılabilir ve o ders geçilebilir.',
     facultyList: 'ℹ️ Fakülte listesi – ön koşul yok',
     limitFull: '⚠️ L{level} sınırına ulaşıldı ({limit} kredi)',
     noPrerequisite: '✅ Ön koşul yok',
