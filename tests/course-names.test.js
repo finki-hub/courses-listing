@@ -10,6 +10,8 @@ const {
   translatesCourseNames,
 } = await import('../src/lib/course-names.ts');
 const { en } = await import('../src/lib/locales/en.ts');
+const { sq } = await import('../src/lib/locales/sq.ts');
+const { tr } = await import('../src/lib/locales/tr.ts');
 
 const COURSES = [
   {
@@ -72,5 +74,23 @@ test('a prerequisite translates its courses and the words between them', () => {
   assert.equal(
     localize('Компјутерски мрежи и безбедност'),
     'Computer networks and security',
+  );
+});
+
+test('Albanian and Turkish keep course names but translate the words', () => {
+  const text = 'Компјутерски мрежи и безбедност или 150 кредити';
+  const localizeWords = (language) =>
+    localizePrerequisiteText(text, {
+      knownNames,
+      translate: (name) => name,
+      words: language.prerequisiteText,
+    });
+  assert.equal(
+    localizeWords(sq),
+    'Компјутерски мрежи и безбедност ose 150 kredite',
+  );
+  assert.equal(
+    localizeWords(tr),
+    'Компјутерски мрежи и безбедност veya 150 kredi',
   );
 });

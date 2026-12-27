@@ -471,3 +471,9 @@ test('share URLs preserve source-course positions and statuses in both accredita
     }
   }
 });
+
+test('numbers use Macedonian and Albanian separators without locale data', (context) => {
+  context.mock.method(Intl.NumberFormat, 'supportedLocalesOf', () => []);
+  assert.equal(formatNumber(1_234.5, 'mk'), '1.234,5');
+  assert.equal(formatNumber(1_234.5, 'sq'), '1\u{A0}234,5');
+});

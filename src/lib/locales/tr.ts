@@ -144,7 +144,7 @@ export const tr = {
       'Artık hiçbir akreditasyonda alınamayan dersleri gizler: her akreditasyon derslerini döneme göre devre dışı bırakır.',
     inactiveAccreditation: 'Devre dışı: artık öğrenci kaydı yapılmıyor',
     inactiveAccreditationInfo:
-      'Başvuru için saklanır, artık öğrenci kaydı yapılmıyor.',
+      'Bilgi amaçlı saklanır, artık öğrenci kaydı yapılmıyor.',
     inactiveAccreditationNote: 'Devre dışı akreditasyon',
     level: 'Seviye:',
     levelInfo:
@@ -152,7 +152,7 @@ export const tr = {
     more: 'Daha fazla filtre',
     offeredInfo:
       'Yarıyılı için veri bulunan en son akademik yılda kayıtlı öğrencisi olan dersler.',
-    offeredOnly: 'Bu yıl açılıyor',
+    offeredOnly: 'Bu yıl kayıtlı öğrencisi olan',
     panelTitle: 'Filtreler',
     program: 'Program:',
     programAll: 'Tüm programlar',
@@ -167,7 +167,7 @@ export const tr = {
     sections: {
       curriculum: 'Müfredat',
       people: 'Öğretim kadrosu',
-      program: 'Çalışma programı',
+      program: 'Öğrenim programı',
       status: 'Durum',
       topics: 'Konular',
     },
@@ -295,7 +295,7 @@ export const tr = {
     filled:
       '{count} zorunlu ders planlandı. Diploma kredilerine ulaşmak için seçmeli dersler ekleyin.',
     fillInfo:
-      'Almadığınız veya planlamadığınız her zorunlu dersi önerilen yarıyılına, önkoşulları daha sonra geliyorsa aynı dönemin daha sonraki bir yarıyılına yerleştirir. Seçmeli dersleri size bırakır.',
+      'Almadığınız veya planlamadığınız her zorunlu dersi önerilen yarıyılına, ön koşulları daha sonra geliyorsa aynı dönemin daha sonraki bir yarıyılına yerleştirir. Seçmeli dersleri size bırakır.',
     graduation3yr: 'Bu planla 3 yıllık derece şu yarıyılda tamamlanır:',
     graduation4yr: 'Bu planla 4 yıllık derece şu yarıyılda tamamlanır:',
     issues: {
@@ -379,7 +379,7 @@ export const tr = {
     overLimit: '❌ L{level} sınırı aşıldı (en fazla {limit} kredi)',
     passed: '✅ Durum: Geçildi',
     prerequisite: '📋 Ön koşul:',
-    prerequisitesIgnored: '⚠️ Önkoşullar yok sayılıyor (uzman modu)',
+    prerequisitesIgnored: '⚠️ Ön koşullar yok sayılıyor (uzman modu)',
     required: 'ℹ️ Zorunlu ders',
   },
   saved: {
@@ -468,10 +468,10 @@ export const tr = {
       edit: 'Programı ve ek kredileri değiştir',
       expert: 'Uzman',
       extras: 'Ek krediler',
-      ignorePrerequisites: 'Önkoşulları yok say',
+      ignorePrerequisites: 'Ön koşulları yok say',
       ignorePrerequisitesInfo:
-        'Önkoşullarından bağımsız olarak herhangi bir dersi kayıtlı veya geçilmiş olarak işaretlemenizi sağlar. Başka bir programa veya akreditasyona geçtiyseniz ve dersleriniz simülatörün normalde izin vermeyeceği bir sıradaysa kullanışlıdır. Seviye sınırları yine geçerlidir.',
-      prerequisitesIgnored: 'Önkoşullar yok sayılıyor',
+        'Ön koşullarından bağımsız olarak herhangi bir dersi kayıtlı veya geçilmiş olarak işaretlemenizi sağlar. Başka bir programa veya akreditasyona geçtiyseniz ve dersleriniz simülatörün normalde izin vermeyeceği bir sıradaysa kullanışlıdır. Seviye sınırları yine geçerlidir.',
+      prerequisitesIgnored: 'Ön koşullar yok sayılıyor',
       prerequisitesIgnoredHint:
         'Herhangi bir ders kayıtlı veya geçilmiş olarak işaretlenebilir.',
       title: 'Öğreniminiz',
@@ -538,7 +538,7 @@ export const tr = {
     ai: 'Yapay zekâ',
     coding: 'Programlama',
     databases: 'Veritabanları',
-    delemangi: "⭐ Stefan'ın seçtikleri",
+    delemangi: '⭐ Delemangi',
     devops: 'DevOps',
     filler: 'Tamamlayıcı',
     hardware: 'Donanım',

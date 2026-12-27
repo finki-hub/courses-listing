@@ -90,7 +90,7 @@ export const localizePrerequisiteText = (
   let position = 0;
   for (const mention of mentions) {
     result += localizeConnectors(text.slice(position, mention.start), words);
-    result += translate(mention.name);
+    result += translate(text.slice(mention.start, mention.end));
     position = mention.end;
   }
   return result + localizeConnectors(text.slice(position), words);

@@ -2,7 +2,6 @@ import {
   formatNumber,
   interpolate,
   type Language,
-  languageLocales,
   type Translations,
 } from '@/lib/i18n';
 import {
@@ -306,9 +305,7 @@ export const formatEnrollmentDelta = (
 ) =>
   delta === null
     ? '—'
-    : new Intl.NumberFormat(languageLocales[language], {
-        signDisplay: 'exceptZero',
-      }).format(delta);
+    : formatNumber(delta, language, { signDisplay: 'exceptZero' });
 
 export const formatEnrollmentDeltaPercent = (
   percent: null | number,
@@ -316,11 +313,11 @@ export const formatEnrollmentDeltaPercent = (
 ) =>
   percent === null
     ? '—'
-    : new Intl.NumberFormat(languageLocales[language], {
+    : formatNumber(percent, language, {
         maximumFractionDigits: 0,
         signDisplay: 'exceptZero',
         style: 'percent',
-      }).format(percent);
+      });
 
 export const formatEnrollmentValue = (
   value: null | number,
