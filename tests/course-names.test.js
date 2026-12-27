@@ -77,6 +77,17 @@ test('a prerequisite translates its courses and the words between them', () => {
   );
 });
 
+test('words inside unknown and repeated course names are left alone', () => {
+  assert.equal(
+    localize('Алгоритми и структури, Компјутерски мрежи'),
+    'Алгоритми и структури, Computer networks',
+  );
+  assert.equal(
+    localize('Компјутерски мрежи и 150 кредити и (Без превод)'),
+    'Computer networks and 150 credits and (Без превод)',
+  );
+});
+
 test('Albanian and Turkish keep course names but translate the words', () => {
   const text = 'Компјутерски мрежи и безбедност или 150 кредити';
   const localizeWords = (language) =>

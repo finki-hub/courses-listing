@@ -58,16 +58,27 @@ const CREDITS_WORD = /(?<!\d)(?<amount>\d+)\s*кредити/gu;
 const AND_WORD = /(?<=^|\s|\))и(?=\s|\(|$)/gu;
 const OR_WORD = /(?<=^|\s|\))или(?=\s|\(|$)/gu;
 
+const ENDS_TERM = /(?:^|\)|\d\s*кредити)$/u;
+const STARTS_TERM = /^(?:$|\(|\d+\s*кредити)/u;
+
+// Course names can contain "и" too, so it only counts as a connector between
+// whole terms: the edges of the part (next to a course), parentheses and credits.
+const isBetweenTerms = (part: string, start: number, end: number): boolean =>
+  ENDS_TERM.test(part.slice(0, start).trimEnd()) &&
+  STARTS_TERM.test(part.slice(end).trimStart());
+
 export const localizeConnectors = (
   part: string,
   words: PrerequisiteWords,
 ): string =>
   part
+    .replaceAll(AND_WORD, (word, start: number) =>
+      isBetweenTerms(part, start, start + word.length) ? words.and : word,
+    )
     .replaceAll(CREDITS_WORD, (_match, amount: string) =>
       interpolate(words.credits, { credits: amount }),
     )
-    .replaceAll(OR_WORD, () => words.or)
-    .replaceAll(AND_WORD, () => words.and);
+    .replaceAll(OR_WORD, () => words.or);
 
 // A prerequisite as written, with its course names translated and its "и",
 // "или" and "N кредити" in the language of the words.

@@ -49,12 +49,15 @@ export type CountTranslations = {
 
 // Chrome ships no Macedonian or Albanian number and date data, so Intl silently
 // falls back to the browser's own locale. Those languages are then formatted as
-// en-US with their own separators.
+// en-US with their own separators. Albanian groups only from five digits.
 const FALLBACK_SEPARATORS: Partial<
-  Record<Language, { decimal: string; group: string }>
+  Record<
+    Language,
+    { decimal: string; group: string; useGrouping: 'auto' | 'min2' }
+  >
 > = {
-  mk: { decimal: ',', group: '.' },
-  sq: { decimal: ',', group: '\u{A0}' },
+  mk: { decimal: ',', group: '.', useGrouping: 'auto' },
+  sq: { decimal: ',', group: '\u{A0}', useGrouping: 'min2' },
 };
 
 export const formatNumber = (
@@ -66,7 +69,10 @@ export const formatNumber = (
   const separators = FALLBACK_SEPARATORS[language];
   return !separators || Intl.NumberFormat.supportedLocalesOf(locale).length > 0
     ? new Intl.NumberFormat(locale, options).format(value)
-    : new Intl.NumberFormat('en-US', options)
+    : new Intl.NumberFormat('en-US', {
+        ...options,
+        useGrouping: separators.useGrouping,
+      })
         .formatToParts(value)
         .map(({ type, value: text }) =>
           type === 'decimal' || type === 'group' ? separators[type] : text,
