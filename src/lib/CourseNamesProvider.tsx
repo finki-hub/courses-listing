@@ -5,7 +5,6 @@ import {
   createCourseNameTranslator,
   localizeConnectors,
   localizePrerequisiteText,
-  translatesCourseNames,
 } from '@/lib/course-names';
 import {
   type CourseNames,
@@ -25,10 +24,8 @@ export const CourseNamesProvider = (
   const knownNames = createMemo(() => Array.from(index().keys()));
   const names = createMemo<CourseNames>(() => {
     if (language() === 'mk') return KEEP_AS_WRITTEN;
-    // Albanian and Turkish keep the names but translate the words between them.
-    const translate = translatesCourseNames(language())
-      ? createCourseNameTranslator(index())
-      : KEEP_AS_WRITTEN.courseName;
+    // Only English has official names, so the other languages use them too.
+    const translate = createCourseNameTranslator(index());
     const words = t().prerequisiteText;
     return {
       courseName: translate,

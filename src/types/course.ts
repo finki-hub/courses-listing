@@ -416,15 +416,15 @@ export const getAccLabel = (course: CourseRaw): string =>
     getAccreditationInfo(course, accreditation),
   ).join(', ');
 
-// The official English name in English; otherwise the catalog name, the
-// accreditation's own when one is selected.
+// The catalog name in Macedonian, the accreditation's own when one is
+// selected. The other languages show the official English name, if any.
 export const getCourseName = (
   course: CourseRaw,
   accreditation: CatalogAccreditation | null,
   language: Language = 'mk',
 ): string => {
   const english = course['name-en'];
-  if (language === 'en' && english) return english;
+  if (language !== 'mk' && english) return english;
   return accreditation === null
     ? course.name
     : (getAccreditationInfo(course, accreditation)?.name ?? course.name);

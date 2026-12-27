@@ -1,4 +1,4 @@
-import { interpolate, type Language } from '@/lib/i18n';
+import { interpolate } from '@/lib/i18n';
 import { isMasterCourse } from '@/lib/master-programs';
 import { findCourseMentions } from '@/lib/prerequisite';
 import { type CourseRaw } from '@/types/course';
@@ -44,10 +44,6 @@ export const buildEnglishNameIndex = (
   }
   return index;
 };
-
-// Only English has official course names; other languages keep the catalog's.
-export const translatesCourseNames = (language: Language): boolean =>
-  language === 'en';
 
 export const createCourseNameTranslator =
   (index: ReadonlyMap<string, string>): CourseNameTranslator =>

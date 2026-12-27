@@ -33,11 +33,11 @@ dictionaries, preserve named placeholders such as `{count}`, and use `t()` from
 locale-aware number helpers for dynamic text. Page metadata uses the same
 dictionaries, with Macedonian defaults rendered by Vite before JavaScript runs.
 
-Course names, people, codes and official study-program abbreviations remain as
-supplied by the catalog. In English, every tab shows a course by its official
-English name (`name-en` in `courses.json`, from FINKI's English subject pages)
-when it has one, and prerequisites show those names with "and", "or" and
-"credits" in English; search matches both names. Prerequisite parsing, saved
+People, codes and official study-program abbreviations remain as supplied by the
+catalog. In every language but Macedonian, every tab shows a course by its
+official English name (`name-en` in `courses.json`, from FINKI's English subject
+pages) when it has one, and prerequisites show those names with "and", "or" and
+"credits" in the interface language; search matches both names. Prerequisite parsing, saved
 simulator progress and share links use the original Macedonian names, which
 `src/lib/CourseNamesProvider.tsx` translates for display only.
 

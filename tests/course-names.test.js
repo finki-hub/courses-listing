@@ -7,8 +7,8 @@ const {
   buildEnglishNameIndex,
   createCourseNameTranslator,
   localizePrerequisiteText,
-  translatesCourseNames,
 } = await import('../src/lib/course-names.ts');
+const { getCourseName } = await import('../src/types/course.ts');
 const { en } = await import('../src/lib/locales/en.ts');
 const { sq } = await import('../src/lib/locales/sq.ts');
 const { tr } = await import('../src/lib/locales/tr.ts');
@@ -50,10 +50,13 @@ test('every name a course goes by translates to its English name', () => {
   assert.equal(translate('Непознат'), 'Непознат');
 });
 
-test('only English translates course names', () => {
-  assert.equal(translatesCourseNames('en'), true);
-  for (const language of ['mk', 'sq', 'tr']) {
-    assert.equal(translatesCourseNames(language), false);
+test('every language but Macedonian shows the English name', () => {
+  const renamed = COURSES[0];
+  const untranslated = COURSES.at(-1);
+  assert.equal(getCourseName(renamed, null, 'mk'), 'Сајбер безбедност');
+  for (const language of ['en', 'sq', 'tr']) {
+    assert.equal(getCourseName(renamed, null, language), 'Cybersecurity');
+    assert.equal(getCourseName(untranslated, null, language), 'Без превод');
   }
 });
 
