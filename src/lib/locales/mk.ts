@@ -193,7 +193,7 @@ export const mk = {
     deactivatedCourse: 'Деактивиран',
     discordAvailable: 'Има Discord канал',
     lastOffered: 'Последно: {year}',
-    lastOfferedSr: 'Нема слушатели оваа година. Последно се нудел во {year}',
+    lastOfferedSr: 'Нема слушачи оваа година. Последно се нудел во {year}',
     moreTags: '+{count}',
     noResultsText: 'Отстранете филтер или пребарајте нешто друго.',
     noResultsTitle: 'Ниту еден предмет не одговара на филтрите',
@@ -363,7 +363,7 @@ export const mk = {
   },
   programStateShort: {
     elective: 'Изб.',
-    'faculty-list': 'Факс. листа',
+    'faculty-list': 'Фак. листа',
     required: 'Зад.',
     'required-4yr': 'Зад. (4г.)',
   },
@@ -428,7 +428,7 @@ export const mk = {
     eligible4yr:
       '🎓 Ги исполнувате условите за дипломирање со 4 годишни студии (≥ 234 кредити и сите задолжителни предмети положени, освен Дипломска работа)',
     filters: 'Филтри',
-    graduated: '🎉 Честитки дипломирање!',
+    graduated: '🎉 Честитки за дипломирањето!',
     hpcInfo:
       'Означете ако сте го положиле курсот HPC, кој не е дел од каталогот на предмети. Додава {credits} кредити на вкупниот збир.',
     linkCopied: 'Врската е копирана',

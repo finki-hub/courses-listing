@@ -37,7 +37,7 @@ export const hubFooter = {
       payments: 'Pagesat',
       recordings: 'Regjistrimet',
       shell: 'Terminali',
-      theses: 'Punime diplome',
+      theses: 'Punimet',
       timetables: 'Oraret',
     },
   },

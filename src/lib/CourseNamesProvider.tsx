@@ -24,8 +24,11 @@ export const CourseNamesProvider = (
   const index = createMemo(() => buildEnglishNameIndex(props.courses));
   const knownNames = createMemo(() => Array.from(index().keys()));
   const names = createMemo<CourseNames>(() => {
-    if (!translatesCourseNames(language())) return KEEP_AS_WRITTEN;
-    const translate = createCourseNameTranslator(index());
+    if (language() === 'mk') return KEEP_AS_WRITTEN;
+    // Albanian and Turkish keep the names but translate the words between them.
+    const translate = translatesCourseNames(language())
+      ? createCourseNameTranslator(index())
+      : KEEP_AS_WRITTEN.courseName;
     const words = t().prerequisiteText;
     return {
       courseName: translate,
