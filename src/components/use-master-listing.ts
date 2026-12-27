@@ -165,7 +165,8 @@ export const useMasterListing = (
     ),
     curriculum: (code: string) =>
       buildCurriculum(loadedData()?.programCourses ?? [], code, {
-        locale: languageLocales[language()],
+        // Every other language shows the English names.
+        locale: languageLocales[language() === 'mk' ? 'mk' : 'en'],
         nameOf: (row) => {
           const course = findCourse(row);
           return course === undefined

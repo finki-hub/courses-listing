@@ -303,7 +303,7 @@ export const sq = {
     graduation4yr: 'Me këtë plan, studimet katërvjeçare përfundojnë në:',
     issues: {
       exclusive:
-        'Llogaritet vetëm njëra nga Тимски проект dhe Самостоен проект.',
+        'Llogaritet vetëm njëra nga Team project dhe Personal project.',
       levelLimit:
         'Mbi kufirin e lëndëve zgjedhore të nivelit të saj; kreditet nuk do të llogariten.',
       past: 'E planifikuar për një semestër që ka kaluar.',
@@ -374,7 +374,7 @@ export const sq = {
     exclusiveBlocked:
       '❌ Nuk mund të regjistrohet ({course} është regjistruar ose kaluar tashmë)',
     exclusiveRule:
-      '⛔ {course} është regjistruar ose kaluar tashmë — Тимски проект dhe Самостоен проект përjashtojnë njëri-tjetrin; mund të regjistrohet dhe kalohet vetëm njëri.',
+      '⛔ {course} është regjistruar ose kaluar tashmë — Team project dhe Personal project përjashtojnë njëri-tjetrin; mund të regjistrohet dhe kalohet vetëm njëri.',
     facultyList: 'ℹ️ Lista e fakultetit – pa parakusht',
     limitFull: '⚠️ Kufiri L{level} është arritur ({limit} kredite)',
     noPrerequisite: '✅ Pa parakusht',

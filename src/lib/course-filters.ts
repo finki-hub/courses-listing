@@ -1,5 +1,3 @@
-import type { Language } from '@/lib/i18n';
-
 import {
   type EnrollmentYears,
   getCourseSemester,
@@ -9,6 +7,7 @@ import {
   isInactiveCourse,
   type SeasonResolver,
 } from '@/lib/course-facts';
+import { type Language, languageLocales } from '@/lib/i18n';
 import { getCourseLinkValue } from '@/lib/listing-url-state';
 import {
   matchesNormalizedTerm,
@@ -259,6 +258,7 @@ export const filterCourses = (
 };
 
 const SORT_COLLATOR = new Intl.Collator();
+const ENGLISH_NAME_COLLATOR = new Intl.Collator(languageLocales.en);
 
 const getPrimaryCreditsOf =
   (accreditation: CatalogAccreditation | null) =>
@@ -305,7 +305,10 @@ const compareCourses = (
       );
     case 'name':
       return (
-        SORT_COLLATOR.compare(
+        (config.language === 'mk'
+          ? SORT_COLLATOR
+          : ENGLISH_NAME_COLLATOR
+        ).compare(
           getCourseName(a, config.accreditation, config.language),
           getCourseName(b, config.accreditation, config.language),
         ) * dir

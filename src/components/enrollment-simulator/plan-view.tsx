@@ -6,7 +6,7 @@ import { EmptyState } from '@/components/ui/empty-state';
 import { SectionHeader } from '@/components/ui/page-header';
 import { Select, type SelectOption } from '@/components/ui/select';
 import { useCourseNames } from '@/lib/course-names-context';
-import { interpolate } from '@/lib/i18n';
+import { interpolate, languageLocales } from '@/lib/i18n';
 import { useLanguage } from '@/lib/LanguageProvider';
 import { type SimulatorCourse } from '@/lib/simulator';
 import {
@@ -33,8 +33,6 @@ type PlanViewProps = {
   start: number;
 };
 
-const LABEL_COLLATOR = new Intl.Collator();
-
 const PlanCard = (props: { children: JSX.Element; header: JSX.Element }) => (
   <section class="bg-card overflow-hidden rounded-xl border">
     <div class="space-y-2 border-b px-3 py-3 sm:px-4">{props.header}</div>
@@ -48,7 +46,7 @@ const PlanCard = (props: { children: JSX.Element; header: JSX.Element }) => (
 // semester can take a course from its own picker, so planning needs no
 // scrolling back and forth.
 export const PlanView = (props: PlanViewProps) => {
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
   const names = useCourseNames();
 
   const row = (course: SimulatorCourse, compact = false) => (
@@ -75,13 +73,16 @@ export const PlanView = (props: PlanViewProps) => {
   // season), regardless of the filters that narrow the list beside the
   // semesters. Built once per change, for every semester at once.
   const addableBySemester = createMemo(() => {
+    const collator = new Intl.Collator(
+      language() === 'mk' ? undefined : languageLocales.en,
+    );
     const options = props.addable
       .map((course) => ({
         label: names().courseName(course.name),
         semesters: getPlanOptions(course, props.start),
         value: course.name,
       }))
-      .toSorted((a, b) => LABEL_COLLATOR.compare(a.label, b.label));
+      .toSorted((a, b) => collator.compare(a.label, b.label));
     const bySemester = new Map<number, SelectOption[]>();
     for (const { label, semesters, value } of options) {
       for (const semester of semesters) {

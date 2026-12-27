@@ -7,8 +7,8 @@ const {
   buildEnglishNameIndex,
   createCourseNameTranslator,
   localizePrerequisiteText,
-  translatesCourseNames,
 } = await import('../src/lib/course-names.ts');
+const { getCourseName } = await import('../src/types/course.ts');
 const { en } = await import('../src/lib/locales/en.ts');
 const { sq } = await import('../src/lib/locales/sq.ts');
 const { tr } = await import('../src/lib/locales/tr.ts');
@@ -33,6 +33,14 @@ const COURSES = [
   },
   // A master's course with an undergraduate name keeps the undergraduate one.
   { cycle: 'second', name: 'Компјутерски мрежи', 'name-en': 'Networks (MSc)' },
+  // One course had the name that another has now.
+  {
+    '2018-name': 'Роботика',
+    cycle: 'first',
+    name: 'Вештачка интелигенција за игри',
+    'name-en': 'AI for Games',
+  },
+  { cycle: 'first', name: 'Роботика', 'name-en': 'Robotics' },
   { cycle: 'first', name: 'Без превод' },
 ];
 
@@ -47,13 +55,17 @@ test('every name a course goes by translates to its English name', () => {
   assert.equal(translate('  сајбер БЕЗБЕДНОСТ '), 'Cybersecurity');
   assert.equal(translate('Компјутерски мрежи'), 'Computer networks');
   assert.equal(translate('Без превод'), 'Без превод');
+  assert.equal(translate('Роботика'), 'Robotics');
   assert.equal(translate('Непознат'), 'Непознат');
 });
 
-test('only English translates course names', () => {
-  assert.equal(translatesCourseNames('en'), true);
-  for (const language of ['mk', 'sq', 'tr']) {
-    assert.equal(translatesCourseNames(language), false);
+test('every language but Macedonian shows the English name', () => {
+  const renamed = COURSES[0];
+  const untranslated = COURSES.at(-1);
+  assert.equal(getCourseName(renamed, null, 'mk'), 'Сајбер безбедност');
+  for (const language of ['en', 'sq', 'tr']) {
+    assert.equal(getCourseName(renamed, null, language), 'Cybersecurity');
+    assert.equal(getCourseName(untranslated, null, language), 'Без превод');
   }
 });
 
@@ -88,20 +100,20 @@ test('words inside unknown and repeated course names are left alone', () => {
   );
 });
 
-test('Albanian and Turkish keep course names but translate the words', () => {
+test('Albanian and Turkish show English course names between their own words', () => {
   const text = 'Компјутерски мрежи и безбедност или 150 кредити';
   const localizeWords = (language) =>
     localizePrerequisiteText(text, {
       knownNames,
-      translate: (name) => name,
+      translate,
       words: language.prerequisiteText,
     });
   assert.equal(
     localizeWords(sq),
-    'Компјутерски мрежи и безбедност ose 150 kredite',
+    'Computer networks and security ose 150 kredite',
   );
   assert.equal(
     localizeWords(tr),
-    'Компјутерски мрежи и безбедност veya 150 kredi',
+    'Computer networks and security veya 150 kredi',
   );
 });
