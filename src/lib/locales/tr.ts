@@ -400,7 +400,10 @@ export const tr = {
     attended: 'Kayıtlı',
     attendedPlural: 'Kayıtlı',
     attendedShort: 'K',
-    bulk: { listened: 'Zorunluları kaydet', passed: 'Zorunluları geç' },
+    bulk: {
+      listened: 'Zorunluları kayıtlı işaretle',
+      passed: 'Zorunluları geçildi işaretle',
+    },
     bulkLabel: {
       listened:
         '{semester}. yarıyılın alınabilir zorunlu derslerini kayıtlı olarak işaretle',
@@ -525,14 +528,14 @@ export const tr = {
     ssp: 'Professional Studies in Programming',
   },
   studyPrograms2013: {
-    asi: 'Akademik Bilişim Çalışmaları',
-    iki: 'Bilişim ve Bilgisayar Mühendisliği',
-    info: 'Mesleki Bilişim Çalışmaları',
-    ke: 'Bilgisayar Eğitimi',
-    kni: 'Bilgisayar Bilimi ve Mühendisliği',
-    mt: 'Bilgisayar Ağ Teknolojileri',
-    pet: 'Uygulamalı E-Teknolojiler',
-    pit: 'Mesleki Bilgi Teknolojileri Çalışmaları',
+    asi: 'Academic Informatics Studies',
+    iki: 'Informatics and Computer Engineering',
+    info: 'Professional Informatics Studies',
+    ke: 'Computer Education',
+    kni: 'Computer Science and Engineering',
+    mt: 'Computer Networks Technologies',
+    pet: 'Applied E-Technologies',
+    pit: 'Professional Information Technologies Studies',
   },
   tagLabels: {
     ai: 'Yapay zekâ',
